@@ -41,6 +41,9 @@ public class Use : IAgentAction
             while (!session.Done) yield return null; // bounded by the controller's own timeouts
             if (session.Error != null) { context.ReportActionError(session.Error, agent, action); yield break; }
 
+            // Written from what was really used, because the action's only parameter is the target
+            context.contextLibrary.AddToHistory(DescribeUse(agent.name, resolved));
+
             // A used-up item stays on the target: free the hand and hide it, so it also drops out of the context
             if (resolved.UsesHeldItem && resolved.Profile.ConsumesHeldItem && resolved.Target != resolved.HeldObject)
             {
@@ -53,5 +56,13 @@ public class Use : IAgentAction
 
         result = new AnimAction(action, start, behavior(), end);
         return null;
+    }
+
+    // History sentence for a finished use, for example "Nurse used MonitorLeads on Tom"
+    static string DescribeUse(string agentName, ResolvedUseInteraction use)
+    {
+        if (!use.UsesHeldItem) return $"{agentName} used {use.Target.name}";
+        if (use.Target == use.HeldObject) return $"{agentName} used {use.HeldObject.name}";
+        return $"{agentName} used {use.HeldObject.name} on {use.Target.name}";
     }
 }

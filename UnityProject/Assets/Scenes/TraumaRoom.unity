@@ -436,13 +436,13 @@ MonoBehaviour:
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
-  includeChatHistory: 1
+  includeHistory: 1
   includePlayingAnimations: 1
   agents:
   - {fileID: 347292160}
   - {fileID: 1908651656}
   <Player>k__BackingField: {fileID: 800959787}
-  maxMessageHistory: 30
+  historyInContext: 30
   showGizmos: 1
 --- !u!4 &163989117
 Transform:

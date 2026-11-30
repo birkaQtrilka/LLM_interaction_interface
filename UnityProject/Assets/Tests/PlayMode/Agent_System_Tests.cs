@@ -230,6 +230,15 @@ public class Agent_System_Tests
     }
 
     [UnityTest]
+    public IEnumerator FailedAction_IsWrittenToHistoryAsFailed()
+    {
+        rig.System.ReportActionError("Tom is out of reach", null, T.Action(1, "use", parameters: new[] { "Tom" }));
+        yield return null;
+
+        CollectionAssert.Contains(rig.Ctx.History, "Nurse failed: use(Tom). Tom is out of reach");
+    }
+
+    [UnityTest]
     public IEnumerator PlanArriving_SupersedesErrorsReportedWhileWaiting()
     {
         rig.Backend.DelayFrames = 5;

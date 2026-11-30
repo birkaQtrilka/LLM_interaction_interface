@@ -167,6 +167,10 @@ public class AgentSystem : MonoBehaviour
     /// </summary>
     public void ReportActionError(string error, NPC agent = null, ActionData action = null)
     {
+        // A failed action goes into the history too, so the NPCs and the judge never read it as done
+        if (action != null && !string.IsNullOrEmpty(error))
+            contextLibrary.AddToHistory($"{action.agent} failed: {action.name}({string.Join(", ", action.parameters ?? new string[0])}). {error}");
+
         int planId = 0;
         if (action != null)
             planId = animationLibrary.GetAnimation(a => a.data.id == action.id)?.planId ?? 0;
