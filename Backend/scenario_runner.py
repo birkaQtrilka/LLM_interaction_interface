@@ -6,13 +6,13 @@ from prompts import get_judge_prompt
 AskModel = Callable[[list[dict]], tuple[dict, dict]]
 
 
-def build_judge_messages(scenario: dict, checkpoint_id: int, world: str, finished_actions: list[str]) -> list[dict]:
+def build_judge_messages(scenario: dict, checkpoint_id: int, world: str, history: list[str]) -> list[dict]:
     checkpoint = scenario["checkpoints"][checkpoint_id - 1]
-    if finished_actions:
-        finished = "\n".join(f"- {a}" for a in finished_actions)
+    if history:
+        events = "\n".join(f"- {e}" for e in history)
     else:
-        finished = "(none)"
-    user = f"Context:\n{world}\n\nActions finished since this state began:\n{finished}"
+        events = "(none)"
+    user = f"Context:\n{world}\n\nEverything that happened in this session, oldest first:\n{events}"
     return [
         {"role": "system", "content": get_judge_prompt(scenario, checkpoint)},
         {"role": "user", "content": user},

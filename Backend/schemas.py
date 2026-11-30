@@ -44,8 +44,8 @@ class ScenarioCheckRequestBody(BaseModel):
     # Required, because an advance is written to this session's log
     session_id: str
     world: str = ""
-    # Actions finished since the current state began, as "Agent name(parameters)"
-    finished_actions: list[str] = Field(default_factory=list)
+    # Every event of the session, oldest first: spoken lines, finished and failed actions
+    history: list[str] = Field(default_factory=list)
     log_directory: str = ""
     description: str = ""
 

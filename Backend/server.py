@@ -311,7 +311,7 @@ def scenario_check(body: ScenarioCheckRequestBody) -> ScenarioCheckResponse:
     if SCENARIO_FINISHED:
         return ScenarioCheckResponse(advanced=False, finished=True, checkpoint=current, name=name, reason="The scenario has already finished")
 
-    messages = build_judge_messages(SCENARIO, current, body.world, body.finished_actions)
+    messages = build_judge_messages(SCENARIO, current, body.world, body.history)
     system = messages[0]["content"]
     user = messages[1]["content"]
     try:

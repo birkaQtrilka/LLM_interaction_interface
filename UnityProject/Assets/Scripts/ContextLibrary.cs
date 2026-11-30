@@ -136,7 +136,7 @@ public class ContextLibrary : MonoBehaviour
             }
         }
 
-        if (history.Count > 0 && includeHistory)
+        if (history.Count > 0 && includeHistory && !query.skipHistory)
         {
             context += "\nThese are the last events, oldest first: ";
             int first = Mathf.Max(0, history.Count - (int)historyInContext);

@@ -34,12 +34,11 @@ public class ScenarioJudgeTests
         public ScenarioStep[] steps;
     }
 
-    // lines are "speaker to addressee: text", the same format as the chat history
+    // lines are history entries in the game's format: "speaker to addressee: text" or an event like "Nurse used MonitorLeads on Tom"
     [Serializable]
     class ScenarioStep
     {
         public string[] lines;
-        public string[] actions;
         public bool advance;
         // True when the scenario must have ended after this step
         public bool finish;
@@ -113,7 +112,7 @@ public class ScenarioJudgeTests
         }
 
         int expected = 1;
-        // Lines pile up across steps, like the chat history in the game
+        // Lines pile up across steps, like the session history in the game
         var lines = new List<string>();
         for (int s = 0; s < c.steps.Length; s++)
         {
@@ -122,7 +121,7 @@ public class ScenarioJudgeTests
             if (step.lines != null) lines.AddRange(step.lines);
 
             CoroutineResult<ScenarioCheckResponse> result = new();
-            yield return backend.CheckScenario(World(lines), step.actions ?? new string[0], result);
+            yield return backend.CheckScenario("", lines.ToArray(), result);
             if (result.Status != ContextStatus.Success)
             {
                 report.AppendLine($"  {trial}.{s + 1}  ERROR {result.Error}");
@@ -148,17 +147,6 @@ public class ScenarioJudgeTests
                 yield break;
             }
         }
-    }
-
-    // Same header and line format as ContextLibrary.GetContext, so the judge reads what it reads in the game
-    static string World(List<string> lines)
-    {
-        var world = new StringBuilder("\nThese are the last spoken lines, oldest first: ");
-        foreach (string line in lines)
-        {
-            world.Append("\n- ").Append(line);
-        }
-        return world.ToString();
     }
 
     static ScenarioCaseFile LoadCases()

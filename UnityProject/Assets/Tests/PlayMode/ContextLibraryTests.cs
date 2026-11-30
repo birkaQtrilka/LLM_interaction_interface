@@ -51,6 +51,17 @@ public class ContextLibraryTests
     }
 
     [Test]
+    public void SkipHistory_LeavesHistoryOutOfContext()
+    {
+        ctx.AddToHistory("Nurse used MonitorLeads on Tom");
+
+        string s = Context(new ContextQuery { skipHistory = true });
+
+        StringAssert.DoesNotContain("MonitorLeads", s);
+        Assert.AreEqual(1, ctx.History.Count);
+    }
+
+    [Test]
     public void Spots_OnlyIncludedWhenRequested()
     {
         ctx.spots.Add(new ContextItem { transform = Spawn("Bed").transform });

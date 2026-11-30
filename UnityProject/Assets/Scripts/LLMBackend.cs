@@ -33,7 +33,7 @@ public class LLMBackend : MonoBehaviour, ILLMBackend
     {
         public string session_id;
         public string world;
-        public string[] finished_actions;
+        public string[] history;
         public string log_directory;
         public string description;
     }
@@ -266,9 +266,9 @@ public class LLMBackend : MonoBehaviour, ILLMBackend
     }
 
     // Asks the backend if the current checkpoint is reached. The backend advances it and logs the move
-    public IEnumerator CheckScenario(string world, string[] finishedActions, CoroutineResult<ScenarioCheckResponse> res)
+    public IEnumerator CheckScenario(string world, string[] history, CoroutineResult<ScenarioCheckResponse> res)
     {
-        string json = JsonUtility.ToJson(new ScenarioCheckRequestBody { session_id = sessionId ?? "", world = world, finished_actions = finishedActions, log_directory = logDirectory ?? "", description = sessionDescription ?? "" });
+        string json = JsonUtility.ToJson(new ScenarioCheckRequestBody { session_id = sessionId ?? "", world = world, history = history, log_directory = logDirectory ?? "", description = sessionDescription ?? "" });
         yield return StartCoroutine(PostJson("/v1/scenario/check", json, text =>
         {
             ScenarioCheckResponse response = JsonUtility.FromJson<ScenarioCheckResponse>(text);

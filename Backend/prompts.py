@@ -49,12 +49,13 @@ The user is the {case['player_role']}. Patient: {case['patient']}
 The case is in the state "{checkpoint['name']}". This state is complete when this has happened:
 {checkpoint['advances_when']}
 
-You get the world context, which includes the last spoken lines, and the actions the agents finished since this state began.
+You get the world context and the history of the whole session: spoken lines, actions that finished, and actions that failed.
+Work done before this state began counts too.
 
 RULES:
 1. Answer met true only if the evidence shows that it has already happened.
 2. An order, a request, a plan, or an agent saying it will do something is not enough.
-3. An agent saying it has done it, or a finished action that does it, counts as evidence.
+3. An agent saying it has done it, or a history entry that shows it was done, counts as evidence. An entry with "failed" means it did not happen.
 4. If the condition itself is that someone asks, orders or calls for something, then that request said out loud is the evidence, and rule 2 does not apply.
 5. If only part of it has happened, answer false.
 6. If you are unsure, answer false.

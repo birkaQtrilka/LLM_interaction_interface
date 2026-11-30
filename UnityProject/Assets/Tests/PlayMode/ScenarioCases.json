@@ -7,9 +7,28 @@
       ]
     },
     {
+      "label": "monitor leads connected, to Shock signs",
+      "steps": [
+        { "lines": ["user to Nurse: Connect the monitor leads to Tom.", "Nurse used MonitorLeads on Tom"], "advance": true }
+      ]
+    },
+    {
+      "label": "IV and lab done before the advance still count, to Loss of consciousness",
+      "steps": [
+        { "lines": ["user to Nurse: Place a second IV line and draw blood for the lab.", "Nurse used IVCannula on Tom", "Nurse used LabTubes on Tom", "user to Nurse: Connect the monitor leads to Tom.", "Nurse used MonitorLeads on Tom"], "advance": true },
+        { "lines": [], "advance": true }
+      ]
+    },
+    {
+      "label": "monitor leads failed, stays at Arrival",
+      "steps": [
+        { "lines": ["user to Nurse: Connect the monitor leads to Tom.", "Nurse failed: use(Tom). Tom is out of reach"], "advance": false }
+      ]
+    },
+    {
       "label": "still on the airway, stays at Arrival",
       "steps": [
-        { "lines": ["user to Anesthesiologist: How is his airway?", "Anesthesiologist to user: The airway is clear, there is nothing in his mouth."], "actions": ["Nurse moveTo(BedSide)"], "advance": false }
+        { "lines": ["user to Anesthesiologist: How is his airway?", "Anesthesiologist to user: The airway is clear, there is nothing in his mouth."], "advance": false }
       ]
     },
     {

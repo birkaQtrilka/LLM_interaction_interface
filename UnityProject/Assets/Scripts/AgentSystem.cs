@@ -55,7 +55,6 @@ public class AgentSystem : MonoBehaviour
     // How long nothing may run before the scenario check is sent. Between Round 1 and Round 2 of a turn IsBusy is briefly false
     [SerializeField] float settleSeconds = 0.5f;
     // Evidence for the judge: actions finished since the current checkpoint began
-    readonly List<string> finishedSinceAdvance = new();
     bool checkPending;
 
     public void SetBackend(ILLMBackend backend) => injectedBackend = backend;
@@ -108,9 +107,6 @@ public class AgentSystem : MonoBehaviour
 
     void OnAnimationEnded(AnimationInstance anim)
     {
-        // Spoken lines are already in the chat history the judge gets, so only physical actions are listed
-        if (anim.data.name != "talk")
-            finishedSinceAdvance.Add($"{anim.data.agent} {anim.data.name}({string.Join(", ", anim.data.parameters ?? new string[0])})");
         // After the end there is nothing left to judge
         if (!checkPending && !ScenarioFinished)
             StartCoroutine(CheckScenarioWhenSettled());
@@ -133,9 +129,13 @@ public class AgentSystem : MonoBehaviour
 
     IEnumerator CheckScenario()
     {
-        string world = contextLibrary.GetContext(ContextQuery.GetFullContext(), animationLibrary.animations);
+        ContextQuery query = ContextQuery.GetFullContext();
+        query.skipHistory = true;
+        string world = contextLibrary.GetContext(query, animationLibrary.animations);
+        // The whole session, so work done before the current state began still counts
+        string[] history = contextLibrary.History.ToArray();
         CoroutineResult<ScenarioCheckResponse> res = new();
-        yield return StartCoroutine(llm.CheckScenario(world, finishedSinceAdvance.ToArray(), res));
+        yield return StartCoroutine(llm.CheckScenario(world, history, res));
         if (res.Status != ContextStatus.Success)
         {
             AddChat("System: Scenario check failed: " + res.Error);
@@ -151,8 +151,6 @@ public class AgentSystem : MonoBehaviour
             Debug.Log("Scenario finished");
             ScenarioEnded?.Invoke();
         }
-        // The list is evidence for one state, so the next state starts with an empty list
-        if (r.advanced) finishedSinceAdvance.Clear();
     }
 
     private void OnUserMessage(string txt)
