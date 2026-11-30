@@ -150,6 +150,8 @@ Transform:
   m_Children:
   - {fileID: 920010002}
   - {fileID: 637145351}
+  - {fileID: 92196551}
+  - {fileID: 1369059590}
   - {fileID: 920010004}
   - {fileID: 920010006}
   m_Father: {fileID: 0}
@@ -256,6 +258,37 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3683238572489164998, guid: a327e22e405be49acbcfe825091a69cf, type: 3}
   m_PrefabInstance: {fileID: 73234862}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &92196550
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 92196551}
+  m_Layer: 0
+  m_Name: BedSideFeet
+  m_TagString: MoveSpot
+  m_Icon: {fileID: 6519382022992737161, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &92196551
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 92196550}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -34.831, y: 2.818, z: -16.228}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 28044571}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &163989115
 GameObject:
   m_ObjectHideFlags: 0
@@ -978,8 +1011,8 @@ GameObject:
   m_Component:
   - component: {fileID: 637145351}
   m_Layer: 0
-  m_Name: BedSide
-  m_TagString: Untagged
+  m_Name: BedSideRight
+  m_TagString: MoveSpot
   m_Icon: {fileID: 6519382022992737161, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -993,7 +1026,7 @@ Transform:
   m_GameObject: {fileID: 637145350}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -35.64, y: 2.818, z: -15.25}
+  m_LocalPosition: {x: -36.109, y: 2.818, z: -15.486}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1362,7 +1395,7 @@ GameObject:
   - component: {fileID: 920010002}
   m_Layer: 0
   m_Name: HeadOfBed
-  m_TagString: Untagged
+  m_TagString: MoveSpot
   m_Icon: {fileID: 6519382022992737161, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1376,7 +1409,7 @@ Transform:
   m_GameObject: {fileID: 920010001}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -37.119, y: 2.818, z: -16.28}
+  m_LocalPosition: {x: -37.428, y: 2.818, z: -16.235}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1393,7 +1426,7 @@ GameObject:
   - component: {fileID: 920010004}
   m_Layer: 0
   m_Name: IV
-  m_TagString: Untagged
+  m_TagString: MoveSpot
   m_Icon: {fileID: 6519382022992737161, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1424,7 +1457,7 @@ GameObject:
   - component: {fileID: 920010006}
   m_Layer: 0
   m_Name: DoorSpot
-  m_TagString: Untagged
+  m_TagString: MoveSpot
   m_Icon: {fileID: 6519382022992737161, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -4354,6 +4387,37 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.43172455, y: 1.7964935, z: 0.2874875}
   m_Center: {x: -0.047107697, y: -0.103199005, z: -0.10553193}
+--- !u!1 &1369059589
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1369059590}
+  m_Layer: 0
+  m_Name: BedSideLeft
+  m_TagString: MoveSpot
+  m_Icon: {fileID: 6519382022992737161, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1369059590
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1369059589}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -36.109, y: 2.818, z: -16.896}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 28044571}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1439192342
 PrefabInstance:
   m_ObjectHideFlags: 0
