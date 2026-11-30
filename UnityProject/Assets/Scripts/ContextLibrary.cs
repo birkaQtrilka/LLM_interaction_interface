@@ -2,19 +2,25 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Serialization;
 using static PathReachHandler;
 
 public class ContextLibrary : MonoBehaviour
 {
     [ DisplayFields("transform") ] public List<ContextItem> spots = new();
     [NoFoldout] public List<ContextItem> environment = new();
-    [SerializeField] bool includeChatHistory = true;
+    [FormerlySerializedAs("includeChatHistory")]
+    [SerializeField] bool includeHistory = true;
     [SerializeField] bool includePlayingAnimations = true;
-                                                    
+
     public List<NPC> agents = new();
     [field: SerializeField] public Transform Player { get; private set; }
-    public uint maxMessageHistory = 10;
-    private readonly LinkedList<string> messageHistory = new();
+    [Tooltip("How many of the newest history entries go into the NPC context. The full history is kept for the whole session")]
+    [FormerlySerializedAs("maxMessageHistory")]
+    public uint historyInContext = 10;
+    // What happened this session, oldest first: spoken lines and finished actions, in the order they happened
+    private readonly List<string> history = new();
+    public IReadOnlyList<string> History => history;
     [Header("Debug Visuals")]
     public bool showGizmos = true;
 
@@ -77,14 +83,16 @@ public class ContextLibrary : MonoBehaviour
             }
         }
     }
-    // speaker and addressee are agent names, or "user" for the player. Same format as the chat window
+    // A spoken line, from the player or an NPC. speaker and addressee are agent names, or "user" for the player. Same format as the chat window
     public void AddMessageToHistory(string speaker, string addressee, string message)
     {
-        messageHistory.AddLast($"{speaker} to {addressee}: {message}");
-        if (messageHistory.Count > maxMessageHistory)
-        {
-            messageHistory.RemoveFirst();
-        }
+        AddToHistory($"{speaker} to {addressee}: {message}");
+    }
+
+    // One entry per event, written as a short sentence, for example "Nurse used MonitorLeads on Tom"
+    public void AddToHistory(string entry)
+    {
+        history.Add(entry);
     }
 
     public string GetContext(ContextQuery query, List<AnimationInstance> animations)
@@ -128,12 +136,13 @@ public class ContextLibrary : MonoBehaviour
             }
         }
 
-        if (messageHistory.Count > 0 && includeChatHistory)
+        if (history.Count > 0 && includeHistory)
         {
-            context += "\nThese are the last spoken lines, oldest first: ";
-            foreach (var msg in messageHistory)
+            context += "\nThese are the last events, oldest first: ";
+            int first = Mathf.Max(0, history.Count - (int)historyInContext);
+            for (int i = first; i < history.Count; i++)
             {
-                context += $"\n- {msg}";
+                context += $"\n- {history[i]}";
             }
         }
         return context;
