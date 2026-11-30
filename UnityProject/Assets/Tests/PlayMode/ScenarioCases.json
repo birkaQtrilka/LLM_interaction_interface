@@ -68,6 +68,22 @@
       ]
     },
     {
+      "label": "intubation kit and ventilator used, to Worsening shock",
+      "steps": [
+        { "lines": ["user to Nurse: Connect the monitor leads to Tom.", "Nurse used MonitorLeads on Tom"], "advance": true },
+        { "lines": ["user to Nurse: Place a second IV line and draw blood for a full lab panel.", "Nurse used IVCannula on Tom", "Nurse used LabTubes on Tom"], "advance": true },
+        { "lines": ["user to Anesthesiologist: He is unconscious, intubate him and put him on the ventilator.", "Anesthesiologist used IntubationKit on Tom", "Anesthesiologist used Ventilator"], "advance": true }
+      ]
+    },
+    {
+      "label": "intubation kit used but no ventilator, stays at Loss of consciousness",
+      "steps": [
+        { "lines": ["user to Nurse: Connect the monitor leads to Tom.", "Nurse used MonitorLeads on Tom"], "advance": true },
+        { "lines": ["user to Nurse: Place a second IV line and draw blood for a full lab panel.", "Nurse used IVCannula on Tom", "Nurse used LabTubes on Tom"], "advance": true },
+        { "lines": ["user to Anesthesiologist: He is unconscious, intubate him.", "Anesthesiologist used IntubationKit on Tom"], "advance": false }
+      ]
+    },
+    {
       "label": "tube in but not secured, stays at Loss of consciousness",
       "steps": [
         { "lines": ["user to Nurse: Airway and breathing are fine. Let's check circulation.", "Nurse to user: I checked his pulse and blood pressure. His heart rate is high and his blood pressure is low."], "advance": true },

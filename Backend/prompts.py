@@ -105,6 +105,10 @@ def get_scenario_prompt(scenario: dict, checkpoint: dict) -> str:
     "4. Only mention monitor values listed above. If a value is not listed, do not make up a number.",
     "5. Tom is the patient, an environment object. He is never the agent of an action.",
     "6. An agent that is not in the room cannot act.",
+    "7. A procedure on Tom, such as connecting the monitoring, placing an IV line, drawing blood or intubating, is a world action: the agent grabs the tool, moves to Tom and uses it on Tom. Saying it is done in a talk does not do it.",
+    "8. Looking at, listening to or feeling Tom is an examination: answer it with talk and the findings, without tools.",
+    "9. Do procedures in a medically sensible order. Tom is connected to the Ventilator only after he is intubated. If a step it depends on is missing, the agent does not do it and says out loud what is missing, as a real team member would.",
+    "10. If the user orders a procedure Tom does not need in the current state, such as intubating him while he is conscious and breathing adequately, the agent objects first, as a real team member would. A first order is not insisting: the only action is talk, saying why it is not needed now and asking if the user is sure. Do it only if the user repeats the order after that objection, which the last events show.",
   ]
   return "\n".join(lines)
 
