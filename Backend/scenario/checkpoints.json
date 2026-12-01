@@ -19,7 +19,7 @@
         "lung auscultation": "Vesicular breath sounds in all 4 lung fields"
       },
       "team": {},
-      "advances_when": "The team moves on to assessing circulation (C)"
+      "advances_when": "The team has started assessing circulation (C): the MonitorLeads were used on Tom, or someone checked his pulse or blood pressure"
     },
     {
       "id": 2,
@@ -33,7 +33,7 @@
         "lung auscultation": "Vesicular breath sounds in all 4 lung fields"
       },
       "team": { "Nurse": "Nervous about the patient, and says so to the physician" },
-      "advances_when": "A 2nd IV line is placed and blood is drawn for a complete lab panel"
+      "advances_when": "A 2nd IV line is placed and blood is drawn for a complete lab panel. The IVCannula used on Tom is the 2nd IV line, and the Syringe used on Tom is the blood drawn for the lab. Both are needed"
     },
     {
       "id": 3,
@@ -46,7 +46,7 @@
         "lung auscultation after intubation": "Vesicular breath sounds in all lung fields, the tube is placed correctly"
       },
       "team": {},
-      "advances_when": "Tom is intubated, the tube is secured and he is connected to the Ventilator"
+      "advances_when": "Tom is intubated, the tube is secured and he is connected to the Ventilator. The IntubationKit used on Tom is the intubation with the tube secured, and the Ventilator used is the connection to the Ventilator. Both are needed"
     },
     {
       "id": 4,
@@ -64,19 +64,6 @@
       },
       "team": {},
       "advances_when": "The physician asks for the trauma surgeon"
-    },
-    {
-      "id": 5,
-      "name": "Surgeon in the room",
-      "patient": "Unconscious and intubated, in hypovolemic shock from bleeding in the left thigh.",
-      "vitals": { "hr": 115, "bp": "70/40", "spo2": null, "rr": null, "ecg": "Increasing number of extrasystoles" },
-      "tom": "Unconscious and intubated. Does not respond.",
-      "findings": {
-        "left thigh": "Red and very swollen, from internal bleeding in the left thigh",
-        "abdomen": "Soft"
-      },
-      "team": { "Surgeon": "Wants to operate as quickly as possible, and wants an X-ray of the left leg before Tom goes to the OR" },
-      "advances_when": "Tom leaves the room for the OR"
     }
   ]
 }

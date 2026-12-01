@@ -41,6 +41,21 @@ public class AgentSystem : MonoBehaviour
     string lastSpeaker;
     int planCounter;
 
+    // No turn running and no action queued or playing
+    public bool IsSettled => !IsBusy && animationLibrary != null && animationLibrary.animations.TrueForAll(a => a.isFinished);
+    // Checkpoint id from the last scenario check. A new session starts at 1 on the backend too
+    public int CurrentCheckpoint { get; private set; } = 1;
+    public bool ScenarioFinished { get; private set; }
+    // Raised once, when a scenario check reports the end
+    public event Action ScenarioEnded;
+
+
+    // On only in scenes that play the scenario, so other scenes make no judge calls
+    [SerializeField] bool checkScenario = false;
+    // How long nothing may run before the scenario check is sent. Between Round 1 and Round 2 of a turn IsBusy is briefly false
+    [SerializeField] float settleSeconds = 0.5f;
+    // Evidence for the judge: actions finished since the current checkpoint began
+    bool checkPending;
 
     public void SetBackend(ILLMBackend backend) => injectedBackend = backend;
 
@@ -72,6 +87,72 @@ public class AgentSystem : MonoBehaviour
         StartCoroutine(RunFeedbackTurn());
     }
 
+    // Start, not Awake, because tests set animationLibrary through Init after Awake
+    private void Start()
+    {
+        if (!checkScenario) return;
+        // Test scenes play actions without a backend, so there is nothing to check against
+        if (animationLibrary == null || llm == null)
+        {
+            Debug.LogWarning("AgentSystem has no AnimationLibrary or LLMBackend, so scenario checkpoints are never checked");
+            return;
+        }
+        animationLibrary.AnimationEnded += OnAnimationEnded;
+    }
+
+    private void OnDestroy()
+    {
+        if (animationLibrary != null) animationLibrary.AnimationEnded -= OnAnimationEnded;
+    }
+
+    void OnAnimationEnded(AnimationInstance anim)
+    {
+        // After the end there is nothing left to judge
+        if (!checkPending && !ScenarioFinished)
+            StartCoroutine(CheckScenarioWhenSettled());
+    }
+
+    // Waits until no action is queued or playing and no turn is running, so the judge never sees a half-played plan
+    IEnumerator CheckScenarioWhenSettled()
+    {
+        checkPending = true;
+        float quiet = 0f;
+        while (quiet < settleSeconds)
+        {
+            quiet = IsSettled ? quiet + Time.deltaTime : 0f;
+            yield return null;
+        }
+        checkPending = false;
+        // Busy during the call, so the player's next turn is built with the new checkpoint
+        yield return RunBusy(CheckScenario());
+    }
+
+    IEnumerator CheckScenario()
+    {
+        ContextQuery query = ContextQuery.GetFullContext();
+        query.skipHistory = true;
+        string world = contextLibrary.GetContext(query, animationLibrary.animations);
+        // The whole session, so work done before the current state began still counts
+        string[] history = contextLibrary.History.ToArray();
+        CoroutineResult<ScenarioCheckResponse> res = new();
+        yield return StartCoroutine(llm.CheckScenario(world, history, res));
+        if (res.Status != ContextStatus.Success)
+        {
+            AddChat("System: Scenario check failed: " + res.Error);
+            yield break;
+        }
+
+        ScenarioCheckResponse r = res.Response;
+        Debug.Log($"Scenario check: advanced={r.advanced}, now checkpoint {r.checkpoint} ({r.name}). {r.reason}");
+        CurrentCheckpoint = r.checkpoint;
+        if (r.finished && !ScenarioFinished)
+        {
+            ScenarioFinished = true;
+            Debug.Log("Scenario finished");
+            ScenarioEnded?.Invoke();
+        }
+    }
+
     private void OnUserMessage(string txt)
     {
         StartCoroutine(RunSystem(txt));
@@ -84,6 +165,10 @@ public class AgentSystem : MonoBehaviour
     /// </summary>
     public void ReportActionError(string error, NPC agent = null, ActionData action = null)
     {
+        // A failed action goes into the history too, so the NPCs and the judge never read it as done
+        if (action != null && !string.IsNullOrEmpty(error))
+            contextLibrary.AddToHistory($"{action.agent} failed: {action.name}({string.Join(", ", action.parameters ?? new string[0])}). {error}");
+
         int planId = 0;
         if (action != null)
             planId = animationLibrary.GetAnimation(a => a.data.id == action.id)?.planId ?? 0;
@@ -324,7 +409,8 @@ public class AgentSystem : MonoBehaviour
     }
 
     public NPC GetAgent(string name) => contextLibrary.agents.Find(a => a != null && a.name == name);
-    public ContextItem GetObject(string name) => contextLibrary.environment.Find(a => a.transform != null && a.GetName() == name);
+    // Hidden items, such as tools used up on the patient, no longer exist for the NPCs
+    public ContextItem GetObject(string name) => contextLibrary.environment.Find(a => a.transform != null && a.GetName() == name && a.transform.gameObject.activeInHierarchy);
 
     public Transform GetSpot(string name)
     {

@@ -9,7 +9,9 @@ public struct ContextQuery
     public UserFlags userFlags;
     public int prompt_tokens;
     public int completion_tokens;
-    // TODO: getAnimations, getChatHistory, getAgent
+    // The judge gets the whole session history separately, so it leaves out the short one in the context
+    public bool skipHistory;
+    // TODO: getAnimations, getAgent
     public static ContextQuery GetFullContext()
     {
         return new ContextQuery

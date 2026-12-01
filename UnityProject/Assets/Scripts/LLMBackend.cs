@@ -29,6 +29,16 @@ public class LLMBackend : MonoBehaviour, ILLMBackend
     }
 
     [Serializable]
+    class ScenarioCheckRequestBody
+    {
+        public string session_id;
+        public string world;
+        public string[] history;
+        public string log_directory;
+        public string description;
+    }
+
+    [Serializable]
     class SessionRequestBody
     {
         public string session_id;
@@ -97,9 +107,15 @@ public class LLMBackend : MonoBehaviour, ILLMBackend
 
     void Start()
     {
+        StartCoroutine(StartNewSession());
+    }
+
+    // A new session also puts the scenario back at checkpoint 1. Tests wait on this so a case never starts mid-scenario
+    public IEnumerator StartNewSession(CoroutineResult<string> res = null)
+    {
         sessionId = Guid.NewGuid().ToString();
         string json = JsonUtility.ToJson(SessionBody());
-        StartCoroutine(PostJson("/v1/session/start", json, null, null));
+        yield return StartCoroutine(PostJson("/v1/session/start", json, text => res?.SetResult(text), err => res?.SetError(err)));
     }
 
     // Play Mode exit stops coroutines, so this call has to finish here.
@@ -247,6 +263,25 @@ public class LLMBackend : MonoBehaviour, ILLMBackend
             }
             onSuccess?.Invoke(response);
         }, onError));
+    }
+
+    // Asks the backend if the current checkpoint is reached. The backend advances it and logs the move
+    public IEnumerator CheckScenario(string world, string[] history, CoroutineResult<ScenarioCheckResponse> res)
+    {
+        string json = JsonUtility.ToJson(new ScenarioCheckRequestBody { session_id = sessionId ?? "", world = world, history = history, log_directory = logDirectory ?? "", description = sessionDescription ?? "" });
+        yield return StartCoroutine(PostJson("/v1/scenario/check", json, text =>
+        {
+            ScenarioCheckResponse response = JsonUtility.FromJson<ScenarioCheckResponse>(text);
+            if (response == null)
+            {
+                res.SetError("Received empty or invalid scenario check from backend");
+                return;
+            }
+            res.SetResult(response);
+        }, err =>
+        {
+            res.SetError(err);
+        }));
     }
 
     SessionRequestBody SessionBody()

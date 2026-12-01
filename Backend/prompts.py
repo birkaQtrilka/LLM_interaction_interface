@@ -40,6 +40,31 @@ Do not add actions, names, or coordinates.
 {LLM_FLAG_RULES}
 """
 
+# System prompt for the checkpoint judge. Only this prompt sees advances_when, the NPC prompt never does
+def get_judge_prompt(scenario: dict, checkpoint: dict) -> str:
+  case = scenario["case"]
+  return f"""You judge the progress of a medical training simulation. You do not control any agent.
+The user is the {case['player_role']}. Patient: {case['patient']}
+
+The case is in the state "{checkpoint['name']}". This state is complete when this has happened:
+{checkpoint['advances_when']}
+
+You get the world context and the history of the whole session: spoken lines, actions that finished, and actions that failed.
+Work done before this state began counts too.
+
+RULES:
+1. Answer met true only if the evidence shows that it has already happened.
+2. An order, a request, a plan, or an agent saying it will do something is not enough.
+3. An agent saying it has done it, or a history entry that shows it was done, counts as evidence. An entry with "failed" means it did not happen.
+4. If the condition itself is that someone asks, orders or calls for something, then that request said out loud is the evidence, and rule 2 does not apply.
+5. If only part of it has happened, answer false.
+6. If you are unsure, answer false.
+7. reason is one sentence that names the evidence, or what is still missing.
+
+Respond ONLY with a JSON object in this format:
+{{"met": true, "reason": "..."}}"""
+
+
 # Scenario block for the turn prompt. advances_when is left out on purpose, so NPCs do not steer towards it
 def get_scenario_prompt(scenario: dict, checkpoint: dict) -> str:
   case = scenario["case"]
@@ -80,6 +105,10 @@ def get_scenario_prompt(scenario: dict, checkpoint: dict) -> str:
     "4. Only mention monitor values listed above. If a value is not listed, do not make up a number.",
     "5. Tom is the patient, an environment object. He is never the agent of an action.",
     "6. An agent that is not in the room cannot act.",
+    "7. A procedure on Tom, such as connecting the monitoring, placing an IV line, drawing blood or intubating, is a world action: the agent grabs the tool, moves to Tom and uses it on Tom. Saying it is done in a talk does not do it.",
+    "8. Looking at, listening to or feeling Tom is an examination: answer it with talk and the findings, without tools.",
+    "9. Do procedures in a medically sensible order. Tom is connected to the Ventilator only after he is intubated. If a step it depends on is missing, the agent does not do it and says out loud what is missing, as a real team member would.",
+    "10. If the user orders a procedure Tom does not need in the current state, such as intubating him while he is conscious and breathing adequately, the agent objects first, as a real team member would. A first order is not insisting: the only action is talk, saying why it is not needed now and asking if the user is sure. Do it only if the user repeats the order after that objection, which the last events show.",
   ]
   return "\n".join(lines)
 
@@ -132,10 +161,16 @@ CRITICAL MULTI-AGENT RULES:
 2. Different agents act independently and in parallel by default. DO NOT add runAfter between two actions that have different "agent" fields unless the task genuinely requires one agent to wait on another (for example, agent B must wait for agent A to place an item before agent B can grab it from that surface, or the user explicitly says one agent should wait for another).
 3. Each agent has its own itemInRightHand. An agent can only place what is currently in its own hand, never another agent's held item. Check the itemInRightHand of the specific agent named in that action's "agent" field, not any other agent's.
 4. Each agent can hold only ONE item at a time. Multiple agents can each be holding their own separate item at the same time without conflict.
-5. Before grabbing, placing, or giving, always moveTo with that same agent first, and sequence that moveTo with runAfter into that agent's own action chain. If the user said not to walk, do not grab, place, or give: use talk.
+5. Before grabbing, placing, giving, or using, always moveTo with that same agent first, and sequence that moveTo with runAfter into that agent's own action chain. If the user said not to walk, do not grab, place, give, or use: use talk.
 6. If more than one object fits the request, or the request names no particular object, the only action is talk and the message lists those objects by name. "The table" when Table and Table2 both exist is this case. "Something" with no item named is this case.
 7. When the request cannot be done, the only action is talk. Do not moveTo first and explain afterwards.
 8. Every talk puts addressee and isNextTurn inside parameters: [msg, addressee, isNextTurn]. addressee is "user" or the exact name of another agent. isNextTurn is the string "true" or "false". "true" means this sentence is sent to that agent as their next turn. Use "true" when asking another agent to do a world action, or when asking them a question (a question needs "true"). Do not also plan that agent's actions in this reply. "false" means the line is only shown. Use "false" for answers, thanks, and when the exchange is finished. Never copy the user's or speaker's instruction into msg. When told to talk about a topic, msg is the spoken line about that topic (for example "How is your family?"), not "Talk to X about family".
+
+HISTORY:
+The context ends with the last events of the session, oldest first: spoken lines ("speaker to addressee: text"), actions that finished (for example "Nurse used MonitorLeads on Tom"), and actions that failed ("Nurse failed: ..."). Only the newest events are listed.
+1. Use the events to know what was already done. Do not redo a finished action unless the user asks for it again.
+2. An event with "failed" did not happen. Do not say it was done.
+3. An agent only says it has done a world action, such as use, give or place, if a finished event shows it.
 
 GESTURES:
 Gestures are the speaking agent's body language while it talks. They are not actions: never put a gesture in the actions array.

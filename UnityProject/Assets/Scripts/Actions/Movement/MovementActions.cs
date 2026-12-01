@@ -17,6 +17,9 @@ static class MovementActions
     static readonly Dictionary<NPC, Coroutine> activeTurns = new();
     // move spot handling
     const string MoveSpotTag = "MoveSpot";
+    // A walk fails as stuck when the NPC gets no closer than this in StuckSeconds, for example when someone stands on its spot
+    const float StuckSeconds = 3f;
+    const float StuckProgress = 0.1f;
     static readonly List<Transform> moveSpotBuffer = new();
     // path calculation
     static NavMeshPath pathBuffer;                       // created lazily, NavMeshPath can't be built in a static initializer safely
@@ -45,6 +48,8 @@ static class MovementActions
         Coroutine walkRoutine = null;
         string error = null;
         bool requestedMove = false;
+        // Set once the NPC stands at its destination, so it keeps that spot reserved while it stays there
+        bool arrived = false;
 
         string targetLabel = pos.IsTransform && pos.transform != null
             ? pos.transform.name
@@ -148,7 +153,7 @@ static class MovementActions
                 yield return WaitForTurn(agent);
                 walkRoutine = agent.StartCoroutine(WalkAndFace(agent, lookPos));
 
-                yield return agent.StartCoroutine(Utils.MonitorMovement(agent.Nav));
+                yield return WaitForArrivalOrStuck(agent.Nav);
                 if (walkRoutine != null)
                 {
                     agent.StopCoroutine(walkRoutine);
@@ -183,11 +188,13 @@ static class MovementActions
             }
 
             yield return agent.StartCoroutine(BlendToIdle(agent));
+            arrived = true;
         }
 
         void end()
         {
-            MovementReservation.Release(agent);
+            // An NPC standing at its spot keeps it, so no one else is sent there. Its next move releases it
+            if (!arrived) MovementReservation.Release(agent);
 
             agent.Look.Release(look, agent.WalkLinger);
             look = null;
@@ -208,6 +215,33 @@ static class MovementActions
 
         return new AnimAction(action, start, behavior(), end);
     }
+    // Like Utils.MonitorMovement, but gives up when the NPC stops getting closer. The checks after it then report the
+    // NPC as stuck, instead of it walking on the spot forever. Time spent turning in place (isStopped) does not count
+    static IEnumerator WaitForArrivalOrStuck(NavMeshAgent nav)
+    {
+        yield return new WaitUntil(() => !nav.pathPending);
+
+        float closest = float.MaxValue;
+        float noProgressFor = 0f;
+        while (Utils.IsAgentMoving(nav) || nav.isStopped)
+        {
+            if (!nav.isStopped)
+            {
+                if (nav.remainingDistance < closest - StuckProgress)
+                {
+                    closest = nav.remainingDistance;
+                    noProgressFor = 0f;
+                }
+                else
+                {
+                    noProgressFor += Time.deltaTime;
+                    if (noProgressFor > StuckSeconds) yield break;
+                }
+            }
+            yield return null;
+        }
+    }
+
     /// Move spot of the item if it has a free one, otherwise the old standoff/ring behaviour.
     static Vector3 ResolveDestination(NPC agent, TransOrPos pos)
     {
@@ -255,14 +289,32 @@ static class MovementActions
 
         rankedSpots.Sort((a, b) => a.length.CompareTo(b.length));
 
-        // shortest path first; if another agent already reserved it, try the next one
+        // NPCs that never walked, such as those at their start spot, hold no reservation, so where they stand counts too
+        NPC[] others = Object.FindObjectsByType<NPC>(FindObjectsSortMode.None);
+
+        // shortest path first; if another agent already reserved it or stands on it, try the next one
         foreach (var (spot, _) in rankedSpots)
         {
+            if (SomeoneStandsOn(agent, others, spot.position)) continue;
             if (MovementReservation.TryReserveExact(agent, spot.position, out destination))
                 return true;
         }
 
         Debug.LogWarning("All move spots are taken for" + item);
+        return false;
+    }
+
+    // Compared on the floor plane only, because a spot and an NPC's pivot are not at the same height
+    static bool SomeoneStandsOn(NPC self, NPC[] npcs, Vector3 spot)
+    {
+        const float occupiedRadius = 0.5f;
+        foreach (NPC npc in npcs)
+        {
+            if (npc == self) continue;
+            Vector3 d = npc.transform.position - spot;
+            d.y = 0f;
+            if (d.sqrMagnitude < occupiedRadius * occupiedRadius) return true;
+        }
         return false;
     }
 

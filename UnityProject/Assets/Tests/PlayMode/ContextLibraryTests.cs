@@ -38,7 +38,7 @@ public class ContextLibraryTests
     [Test]
     public void History_IsCappedAndOldestFirst()
     {
-        ctx.maxMessageHistory = 3;
+        ctx.historyInContext = 3;
         for (int i = 1; i <= 5; i++) ctx.AddMessageToHistory("user", "Nurse", $"msg{i}");
 
         string s = Context(new ContextQuery());
@@ -46,6 +46,19 @@ public class ContextLibraryTests
         StringAssert.DoesNotContain("msg2", s);
         StringAssert.Contains("user to Nurse: msg3", s);
         Assert.Less(s.IndexOf("msg3"), s.IndexOf("msg5"));
+        // Only the context is capped, the session history keeps every entry
+        Assert.AreEqual(5, ctx.History.Count);
+    }
+
+    [Test]
+    public void SkipHistory_LeavesHistoryOutOfContext()
+    {
+        ctx.AddToHistory("Nurse used MonitorLeads on Tom");
+
+        string s = Context(new ContextQuery { skipHistory = true });
+
+        StringAssert.DoesNotContain("MonitorLeads", s);
+        Assert.AreEqual(1, ctx.History.Count);
     }
 
     [Test]
