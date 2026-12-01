@@ -42450,7 +42450,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Scripts::HandController
   anim: {fileID: 6824446517921876096}
   armLayerName: Arms
-  ik: {fileID: 0}
+  ik: {fileID: 6631892925314578108}
   holdPoint: {fileID: 5281620571387641971}
   grabPh: {fileID: 7400000, guid: 2c02e1ac8a3a2e3438409dbeacdbc15f, type: 2}
   holdPh: {fileID: 7400000, guid: 214dbba907c8f244c92f757a319de6b6, type: 2}

@@ -30,6 +30,7 @@ public class DialoguePlayer : MonoBehaviour
 
         foreach (var type in gestureTypes)
         {
+            Debug.Log($"Registering gesture: {type.Name}");
             var gestureInstance = (IGestureHandler)Activator.CreateInstance(type);
             dispatcher.Register(gestureInstance);
         }

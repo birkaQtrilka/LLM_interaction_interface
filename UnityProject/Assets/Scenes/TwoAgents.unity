@@ -789,7 +789,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &243025646
 Transform:
   m_ObjectHideFlags: 0
@@ -886,7 +886,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7143666008480823539, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7329515217725834280, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: <LookCurve>k__BackingField.m_Curve.Array.size
@@ -2247,7 +2247,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &854060013
 Transform:
   m_ObjectHideFlags: 0
@@ -2275,7 +2275,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08a092a396850644c82137dd0b3a2501, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Scripts::GestureTest
-  script: '[point target=phone] I want that phone. And yes[changeEmotion emotion=sad] I can afford it. [changeEmotion emotion=neutral]'
+  script:
+  - 'Hii [nod isPositive=true] i''m saying no [nod isPositive=false]'
+  - 'Hii [nod isPositive=true] i''m saying no [thumbs_up]'
+  - 'Hii [point target=phone]'
+  - 'Hii [talkingHands] [headTilt]'
+  - 'Hii [lookAt target=phone]'
 --- !u!1 &856723457
 GameObject:
   m_ObjectHideFlags: 0
@@ -4021,7 +4026,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2078246107
 RectTransform:
   m_ObjectHideFlags: 0

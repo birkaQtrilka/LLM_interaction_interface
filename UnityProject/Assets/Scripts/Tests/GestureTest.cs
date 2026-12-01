@@ -3,12 +3,12 @@ using UnityEngine;
 public class GestureTest : MyTest
 {
     [TextArea]
-    [SerializeField] string script = "I want to do a nod[nod] gesture NOW";
+    [SerializeField] string[] script = new string[] { "I want to do a nod[nod] gesture NOW" };
     private void OnEnable()
     {
         NoParameterGesture();
     }
-
+    
     void NoParameterGesture()
     {
         var agents = FindObjectsByType<NPC>();
@@ -27,7 +27,7 @@ public class GestureTest : MyTest
                 id = 0,
                 name = "talk",
                 agent = agent.name,
-                parameters = new string[] { script, "user", "false" }
+                parameters = new string[] { script[0], "user", "false" }
             }
         );
     }
