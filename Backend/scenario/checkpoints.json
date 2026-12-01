@@ -33,7 +33,7 @@
         "lung auscultation": "Vesicular breath sounds in all 4 lung fields"
       },
       "team": { "Nurse": "Nervous about the patient, and says so to the physician" },
-      "advances_when": "A 2nd IV line is placed and blood is drawn for a complete lab panel. The IVCannula used on Tom is the 2nd IV line, and the LabTubes used on Tom is the blood drawn for the lab. Both are needed"
+      "advances_when": "A 2nd IV line is placed and blood is drawn for a complete lab panel. The IVCannula used on Tom is the 2nd IV line, and the Syringe used on Tom is the blood drawn for the lab. Both are needed"
     },
     {
       "id": 3,
