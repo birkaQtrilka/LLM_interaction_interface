@@ -23,31 +23,31 @@ public class TurnByAngle : StateMachineBehaviour
 
     public override void OnStateEnter(Animator animator, AnimatorStateInfo info, int layer)
     {
-        if (angleHash == 0)
-        {
-            angleHash = Animator.StringToHash(angleParameter);
-            speedHash = Animator.StringToHash(speedParameter);
-        }
+        //if (angleHash == 0)
+        //{
+        //    angleHash = Animator.StringToHash(angleParameter);
+        //    speedHash = Animator.StringToHash(speedParameter);
+        //}
 
-        target = animator.transform.parent;
-        startRotation = target.rotation;
+        //target = animator.transform.parent;
+        //startRotation = target.rotation;
 
-        totalAngle = animator.GetFloat(angleHash); // signed degrees, + = right, - = left
+        //totalAngle = animator.GetFloat(angleHash); // signed degrees, + = right, - = left
 
-        float t = Mathf.InverseLerp(slowStartAngle, slowFullAngle, Mathf.Abs(totalAngle));
-        animator.SetFloat(speedHash, Mathf.Lerp(1f, minSpeed, t));
+        //float t = Mathf.InverseLerp(slowStartAngle, slowFullAngle, Mathf.Abs(totalAngle));
+        //animator.SetFloat(speedHash, Mathf.Lerp(1f, minSpeed, t));
     }
 
     public override void OnStateUpdate(Animator animator, AnimatorStateInfo info, int layer)
     {
-        float t = Mathf.InverseLerp(rotateStart, rotateEnd, info.normalizedTime);
-        float fraction = easing.Evaluate(Mathf.Clamp01(t));
-        target.rotation = startRotation * Quaternion.Euler(0f, totalAngle * fraction, 0f);
+        //float t = Mathf.InverseLerp(rotateStart, rotateEnd, info.normalizedTime);
+        //float fraction = easing.Evaluate(Mathf.Clamp01(t));
+        //target.rotation = startRotation * Quaternion.Euler(0f, totalAngle * fraction, 0f);
     }
 
     public override void OnStateExit(Animator animator, AnimatorStateInfo info, int layer)
     {
-        target.rotation = startRotation * Quaternion.Euler(0f, totalAngle, 0f);
-        animator.SetFloat(speedHash, 1f); // reset for other states
+        //target.rotation = startRotation * Quaternion.Euler(0f, totalAngle, 0f);
+        //animator.SetFloat(speedHash, 1f); // reset for other states
     }
 }

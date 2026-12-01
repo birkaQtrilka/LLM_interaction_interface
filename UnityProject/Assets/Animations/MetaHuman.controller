@@ -230,7 +230,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa91d80da72130a4ba9165c1775e7cb4, type: 3}
   m_Name: 
@@ -454,7 +454,7 @@ AnimatorController:
     m_Controller: {fileID: 9100000}
   - m_Name: TurnAngle
     m_Type: 1
-    m_DefaultFloat: 10
+    m_DefaultFloat: 180
     m_DefaultInt: 0
     m_DefaultBool: 0
     m_Controller: {fileID: 9100000}
@@ -522,7 +522,7 @@ AnimatorController:
     m_BlendingMode: 0
     m_SyncedLayerIndex: -1
     m_DefaultWeight: 0
-    m_IKPass: 0
+    m_IKPass: 1
     m_SyncedLayerAffectsTiming: 0
     m_Controller: {fileID: 9100000}
   - serializedVersion: 5
@@ -822,7 +822,7 @@ BlendTree:
   m_Name: Strafe_Right
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: 8993902097722301239, guid: e85e371d09201d940979eb486b9022a7, type: 3}
+    m_Motion: {fileID: 8993902097722301239, guid: 4543ed1055e01a74bb3f4619fc56a101, type: 3}
     m_Threshold: 0
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
@@ -832,7 +832,7 @@ BlendTree:
   - serializedVersion: 2
     m_Motion: {fileID: 8993902097722301239, guid: e85e371d09201d940979eb486b9022a7, type: 3}
     m_Threshold: 1
-    m_Position: {x: 0, y: 0}
+    m_Position: {x: 0.62, y: -0.465}
     m_TimeScale: 1
     m_CycleOffset: 0
     m_DirectBlendParameter: Blend
@@ -880,7 +880,7 @@ BlendTree:
   m_Name: Strafe_Left
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: 8993902097722301239, guid: 386c450188163944486710c57572f1d0, type: 3}
+    m_Motion: {fileID: 8993902097722301239, guid: 68510652b789df849aa7eac85485802c, type: 3}
     m_Threshold: 0
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
@@ -890,7 +890,7 @@ BlendTree:
   - serializedVersion: 2
     m_Motion: {fileID: 8993902097722301239, guid: 386c450188163944486710c57572f1d0, type: 3}
     m_Threshold: 1
-    m_Position: {x: 0, y: 0}
+    m_Position: {x: 0.62, y: -0.465}
     m_TimeScale: 1
     m_CycleOffset: 0
     m_DirectBlendParameter: Blend
@@ -1114,7 +1114,7 @@ AnimatorStateTransition:
   m_Mute: 0
   m_IsExit: 0
   serializedVersion: 3
-  m_TransitionDuration: 0.17
+  m_TransitionDuration: 0
   m_TransitionOffset: 0
   m_ExitTime: 1
   m_HasExitTime: 1
@@ -1181,7 +1181,7 @@ BlendTree:
   m_Name: Walk_Forward
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: 8993902097722301239, guid: 786da354f55b63e49b29312ae9a722a7, type: 3}
+    m_Motion: {fileID: 8993902097722301239, guid: 555494bb9ec0014499a848f52bef26e3, type: 3}
     m_Threshold: 0
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
@@ -1191,7 +1191,7 @@ BlendTree:
   - serializedVersion: 2
     m_Motion: {fileID: 8993902097722301239, guid: 786da354f55b63e49b29312ae9a722a7, type: 3}
     m_Threshold: 1
-    m_Position: {x: 0, y: 0}
+    m_Position: {x: 0.62, y: -0.465}
     m_TimeScale: 1
     m_CycleOffset: 0
     m_DirectBlendParameter: Blend
@@ -1344,7 +1344,7 @@ BlendTree:
   m_Name: Blend Tree
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: 8993902097722301239, guid: 2d8458302563954429467e1e87f6c5dc, type: 3}
+    m_Motion: {fileID: 8993902097722301239, guid: 9fd9902541374f44fb5c6ff00a2a5b50, type: 3}
     m_Threshold: -180
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
@@ -1352,7 +1352,7 @@ BlendTree:
     m_DirectBlendParameter: Vertical
     m_Mirror: 0
   - serializedVersion: 2
-    m_Motion: {fileID: 8993902097722301239, guid: 0f7b4f288aeb9c949a789a5e22229091, type: 3}
+    m_Motion: {fileID: 8993902097722301239, guid: 8ee0c45e6e5eb4348afa50ea65b67307, type: 3}
     m_Threshold: -90
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
@@ -1368,7 +1368,7 @@ BlendTree:
     m_DirectBlendParameter: Vertical
     m_Mirror: 0
   - serializedVersion: 2
-    m_Motion: {fileID: 8993902097722301239, guid: 44658826c2b6fda43980cb1d5e4faa88, type: 3}
+    m_Motion: {fileID: 8993902097722301239, guid: 67bec0fd1547f724981afcdb441f3ea9, type: 3}
     m_Threshold: 90
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
@@ -1376,7 +1376,7 @@ BlendTree:
     m_DirectBlendParameter: Vertical
     m_Mirror: 0
   - serializedVersion: 2
-    m_Motion: {fileID: 8993902097722301239, guid: a71765d89ba38794c917af2369216f26, type: 3}
+    m_Motion: {fileID: 8993902097722301239, guid: 5bf8cebe84cf2f44ebe5815099860bc4, type: 3}
     m_Threshold: 180
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1

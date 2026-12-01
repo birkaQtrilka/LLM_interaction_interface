@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8e1865ed99a7e143b2c4fe8b0f0540f, type: 3}
   m_Name: DoorGrabTiming
   m_EditorClassIdentifier: Scripts::GrabIKTimings
-  reachDuration: 0.34
+  reachDuration: 0.42
   reachCurve:
     serializedVersion: 2
     m_Curve:
