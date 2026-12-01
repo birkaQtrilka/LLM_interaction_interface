@@ -89,6 +89,8 @@ public class Place : IAgentAction
                 if (!hasNext) break;
                 yield return releaseRoutine.Current;
             }
+
+            context.contextLibrary.AddToHistory($"{agent.name} placed {item.GetName()} on {targetName}");
         }
 
         void end()

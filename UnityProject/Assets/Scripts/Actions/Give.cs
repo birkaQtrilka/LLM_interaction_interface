@@ -96,6 +96,7 @@ public class Give : IAgentAction
             }
 
             finishHandoff();
+            context.contextLibrary.AddToHistory($"{agent.name} gave {item.name} to {recipientName}");
         }
 
         IEnumerator animationChain =
