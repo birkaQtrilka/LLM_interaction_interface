@@ -1,0 +1,172 @@
+Here's the standalone documentation for the **HierarchyTextCopier** editor script. It covers the quick menus, the export window, how to use them, output examples, and customisation.
+
+---
+
+# Hierarchy Text Copier – Editor Script Documentation
+
+## Overview
+The **Hierarchy Text Copier** is a Unity Editor tool that copies the structure of a GameObject (and all its children) or the entire active scene to the clipboard as indented plain text. You can choose how much detail to include—from simple name lists to full serialised property values of every component.
+
+This is especially useful for:
+- Feeding scene context to AI assistants (ChatGPT, Copilot, etc.).
+- Writing documentation or design documents.
+- Quick sharing of a GameObject’s structure with other developers.
+
+---
+
+## Installation
+1. Create a folder named `Editor` inside your `Assets` folder (if it doesn’t already exist).
+2. Create a new C# script inside that folder and name it `HierarchyTextCopier.cs`.
+3. Paste the full script code (provided separately) into that file.
+4. Wait for Unity to recompile. The new tools will appear under **Tools → Copy Hierarchy as Text**.
+
+No additional packages or dependencies are required. Works in Unity 2020.3 LTS and later.
+
+---
+
+## Menu Items
+All commands are located under **Tools → Copy Hierarchy as Text**. There are two groups: **Quick** commands and the **Export Window**.
+
+### Quick Commands
+These instantly copy the hierarchy of the **currently selected GameObject** (including all its children) with different levels of detail.
+
+| Menu Item | What it copies | Includes |
+|-----------|----------------|----------|
+| **Quick: Names only** | Name of the selected object and all descendants. | `- GameObjectName` |
+| **Quick: Basic info** | Names + Tag, Layer, Active state. | `- Player [Tag: Player, Layer: Default, Active: True]` |
+| **Quick: Component list** | Above + list of all components attached to each GameObject. | `Components: Transform, MeshRenderer, ...` |
+| **Quick: Full properties** | Above + all public and serialized field values for every component. | e.g., `[PlayerController] speed: 5.5`, `[Transform] Position: (0,1.8,0)` |
+
+**Important:**  
+- All Quick commands are **greyed out** (disabled) if no GameObject is selected in the Hierarchy.  
+- They always export the **selected object and its entire subtree**—no need to manually select children.
+
+### Open Export Window
+**Tools → Copy Hierarchy as Text → Open Export Window** opens a dockable editor window that gives you full control over what to include. Unlike the Quick commands, you can also export the **entire active scene** (all root objects) and toggle individual pieces of information.
+
+---
+
+## Export Window Reference
+
+![Export Window layout](description of UI)  
+*A floating window with checkboxes and a Copy button.*
+
+### Options
+- **Selected only** (toggle)  
+  - ON: exports the subtree of the currently selected GameObject.  
+  - OFF: exports every root GameObject in the currently loaded scene.
+- **Include Tag** – adds the tag of each GameObject.
+- **Include Layer** – adds the layer name.
+- **Include Active State** – shows whether the GameObject is active or inactive.
+- **Include Component List** – prints a line with all component types attached (e.g., `Components: Transform, MeshFilter, MeshRenderer`).
+- **Include Component Properties** – for each component, recursively lists all public and `[SerializeField]` private fields with their current values.
+
+After setting your toggles, press **Copy to Clipboard**. The result is placed on your system clipboard and also logged in the Console with a character count for verification.
+
+### Use cases for the Export Window
+- Combine options that aren’t covered by the Quick menus (e.g., Basic Info + Component List, but no property values).
+- Export the **whole scene** at once.
+- Keep the window open while you iterate on different selections or detail levels.
+
+---
+
+## Example Outputs
+
+### Quick: Names only (selected object “Player”)
+```
+- Player
+  - CameraHolder
+    - MainCamera
+  - Body
+  - WeaponSocket
+```
+
+### Quick: Basic info
+```
+- Player [Tag: Player, Layer: Default, Active: True]
+  - CameraHolder [Tag: Untagged, Layer: Default, Active: True]
+    - MainCamera [Tag: MainCamera, Layer: Default, Active: True]
+  - Body [Tag: Untagged, Layer: Default, Active: True]
+  - WeaponSocket [Tag: Untagged, Layer: Default, Active: True]
+```
+
+### Quick: Component list
+```
+- Player [Tag: Player, Layer: Default, Active: True]
+  Components: Transform, PlayerController, Rigidbody, CapsuleCollider
+  - CameraHolder [Tag: Untagged, Layer: Default, Active: True]
+    Components: Transform
+    - MainCamera [Tag: MainCamera, Layer: Default, Active: True]
+      Components: Transform, Camera, AudioListener
+  ...
+```
+
+### Quick: Full properties (selected object “Player”)
+```
+- Player [Tag: Player, Layer: Default, Active: True]
+  Components: Transform, PlayerController, Rigidbody, CapsuleCollider
+  Properties:
+    [PlayerController]
+      Speed: 5.5
+      Jump Force: 12
+    [Rigidbody]
+      Mass: 1
+      Drag: 0
+      Use Gravity: True
+    [Transform]
+      Position: (0, 1.8, -0.5)
+      Rotation: (0, 0, 0)
+      Scale: (1, 1, 1)
+  - CameraHolder [Tag: Untagged, Layer: Default, Active: True]
+    Components: Transform
+    Properties:
+      [Transform]
+        Position: (0, 0, 0)
+        ...
+```
+
+### Export Window (custom combination)
+Suppose you enable: **Selected only**, **Include Tag**, **Include Component List**, **Include Component Properties**, and disable the rest. The output will look identical to the “Full properties” example above but without the Layer and Active state.
+
+---
+
+## How It Works Internally
+- The script recursively traverses the `Transform` hierarchy using `Transform.GetChild()` or a `foreach` over its children.
+- Indentation is added (two spaces per level) to show depth.
+- Component lists are gathered with `GetComponents<Component>()`.
+- Component property values are read using `SerializedObject` and `SerializedProperty`, which gives access to all fields visible in the Inspector (including private fields marked `[SerializeField]`).
+- Supported property types: int, float, bool, string, Vector2/3/4, Color, Object references, enums, Rect, Bounds, AnimationCurve, and more. Unsupported types are marked as `(unsupported type)`.
+- The final string is both placed on the clipboard via `GUIUtility.systemCopyBuffer` and logged to the Console.
+
+---
+
+## Customisation Tips
+You can easily tailor the script to your needs by editing `HierarchyTextCopier.cs`:
+
+- **Change indentation:** In `AppendGameObject` or `AppendCustom`, replace `"  "` with any string (like `"    "` for four spaces or `"\t"` for tabs).
+- **Add new property types:** Extend the `GetPropertyValueString` method to handle `SerializedPropertyType` entries not yet covered (e.g., `ManagedReference`).
+- **Include more GameObject info:** Add lines to read `t.gameObject.activeInHierarchy`, `t.gameObject.scene.name`, etc.
+- **Skip certain components:** Inside the components loop, check `comp.GetType()` and `continue` for types you don’t want to print (e.g., `Transform` is often verbose).
+- **Change output format:** The `StringBuilder` can be modified to output JSON, YAML, or a custom markup.
+
+---
+
+## Troubleshooting
+| Issue | Likely Cause | Solution |
+|-------|--------------|----------|
+| Quick menus are greyed out | Nothing selected in the Hierarchy. | Select any GameObject. |
+| “No GameObject selected” warning | Selected object was destroyed or deselected. | Re‑select an object. |
+| Clipboard seems empty | The output may be very large and paste truncated. | Check the Console log for character count; try pasting into a text editor. |
+| Some components show “(unsupported type)” | The field type isn’t handled in the switch statement. | Add the missing case or ignore it. |
+| Error “Index was outside the bounds” with enums | An enum field has an invalid value (e.g., -1). | The latest script includes a safe guard; update if necessary. |
+
+---
+
+## Compatibility
+- **Unity versions:** 2020.3 LTS and newer (tested up to 2023.3).  
+- **Platforms:** Editor‑only; not available in built players.  
+- **Dependencies:** No external packages.
+
+---
+
+With this documentation you should be able to fully leverage the Hierarchy Text Copier to accelerate your workflow and communication with AI assistants.

@@ -72,7 +72,7 @@ public class GrabIKTest : MyTest
     {
         if (!CanRun() || !HasTarget()) return;
 
-        GrabIK ik = npc.GetComponentInChildren<GrabIK>();
+        GrabIK ik = npc.Hand.IK;
         if (ik == null)
         {
             Debug.LogWarning("No GrabIK found under the NPC");
@@ -90,7 +90,7 @@ public class GrabIKTest : MyTest
     public void TestLeanFirstReach()
     {
         if (!CanRun() || !HasTarget()) return;
-        GrabIK ik = npc.GetComponentInChildren<GrabIK>();
+        GrabIK ik = npc.Hand.IK;
         if (ik == null || ik.IsReaching) return;
         ResetTestPosition();
         StartCoroutine(MeasureLeanFirstReach(ik));

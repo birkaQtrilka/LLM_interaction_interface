@@ -41,7 +41,8 @@ public class PointGesture : IGestureHandler
 
     public static IEnumerator ReachAnimation(NPC agent, Transform spot, System.Action<float> onReach, float waitAfterReach = 0)
     {
-        if (!agent.transform.GetChild(0).TryGetComponent<GrabIK>(out var armAnimator))
+        GrabIK armAnimator = agent.Hand.IK;
+        if (armAnimator == null)
         {
             Debug.LogWarning($"Agent {agent.name} does not have a GrabIK component for arm animation.");
             yield break;

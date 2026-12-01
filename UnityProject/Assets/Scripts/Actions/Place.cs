@@ -158,7 +158,7 @@ public class Place : IAgentAction
             gripLocal = item.transform.InverseTransformPoint(grabbable.GripTarget.position);
 
         Collider[] targetColliders = targetObj.transform.GetComponentsInChildren<Collider>();
-        GrabIK ik = agent != null ? (agent.Hand != null && agent.Hand.IK != null ? agent.Hand.IK : agent.GetComponentInChildren<GrabIK>()) : null;
+        GrabIK ik = agent.Hand.IK;
 
         float minX = targetObj.boundingBox.min.x + itemRadius;
         float maxX = targetObj.boundingBox.max.x - itemRadius;

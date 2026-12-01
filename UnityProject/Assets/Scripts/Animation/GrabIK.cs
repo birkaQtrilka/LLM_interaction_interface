@@ -9,6 +9,7 @@ public class GrabIK : MonoBehaviour
     [SerializeField] private Rig armRig;
     [SerializeField] private Transform handTarget;
     [SerializeField] private Transform elbowHint;
+    [SerializeField] private Animator reachAnimator;
 
     [Header("Timings")]
     [SerializeField] private GrabIKTimings timings;
@@ -86,12 +87,11 @@ public class GrabIK : MonoBehaviour
     private Vector3 leftPlantPos, rightPlantPos;
     private Quaternion leftPlantRot, rightPlantRot;
     private Transform hips;
-    private Animator reachAnimator;
     private AnimatorCullingMode previousCullingMode;
 
     private void Awake()
     {
-        reachAnimator = GetComponent<Animator>();
+        if(reachAnimator == null) Debug.LogWarning("GrabIK: reachAnimator not assigned, IK will not animate during reach.", this);
         if (timings == null)
         {
             Debug.LogWarning("GrabIK: no GrabIKTimings assigned, using defaults.", this);

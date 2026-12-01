@@ -19,7 +19,7 @@ public class MoveAndGrab : StateMachineBehaviour
         }
 
         NPC agent = animator.GetComponentInParent<NPC>();
-        GrabIK grabIK = agent.GetComponentInChildren<GrabIK>();
+        GrabIK grabIK = agent.Hand.IK;
 
         AnimationInstance animation = system.AnimationLibrary.GetAnimation(x =>
         {

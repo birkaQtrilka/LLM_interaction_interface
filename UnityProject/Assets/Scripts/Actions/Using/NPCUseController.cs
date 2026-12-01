@@ -63,7 +63,7 @@ public class NPCUseController : MonoBehaviour
         }
         else
         {
-            ik = hand != null && hand.IK != null ? hand.IK : _npc.GetComponentInChildren<GrabIK>();
+            ik = hand.IK;
             if (ik == null) { error = $"{_npc.name} has no GrabIK."; return null; }
             if (ik.IsReaching) { error = $"{_npc.name} is already reaching; cannot use now."; return null; }
         }
