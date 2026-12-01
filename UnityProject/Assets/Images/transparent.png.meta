@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 48e0f6499ca94d44f8f6354554e834d7
+guid: 00a5fd0a7fe61ba41911d5a5940eb525
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4506243452027273817
-    second: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_0
+      213: -3209833726738011397
+    second: transparent_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -98,11 +98,24 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_0
+      name: transparent_0
       rect:
         serializedVersion: 2
         x: 0
@@ -117,14 +130,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7adfb7a947b9671c0800000000000000
-      internalID: -4506243452027273817
+      spriteID: bfa66b16b316473d0800000000000000
+      internalID: -3209833726738011397
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_1
+      name: transparent_1
       rect:
         serializedVersion: 2
         x: 50
@@ -139,14 +152,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c8af0d3bb19208e46a7861934c577c5d
-      internalID: -809280227
+      spriteID: bc001281cc04cb34b91ed3e37007601b
+      internalID: -879118325
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_2
+      name: transparent_2
       rect:
         serializedVersion: 2
         x: 100
@@ -161,14 +174,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f8f9b325f7d9cd045a7efd527ba71d15
-      internalID: -1718815710
+      spriteID: 6671acbad499b514e9786ed8419444bd
+      internalID: 616281553
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_3
+      name: transparent_3
       rect:
         serializedVersion: 2
         x: 150
@@ -183,14 +196,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f23da829cbfb2aa47aedc29f894ad294
-      internalID: 329287676
+      spriteID: 95d68b5f5a396fe4e8a3c694d49f545a
+      internalID: -995287397
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_4
+      name: transparent_4
       rect:
         serializedVersion: 2
         x: 200
@@ -205,14 +218,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c6f86b84b6e7faa44bbab164e192cb86
-      internalID: 27157773
+      spriteID: 0f7827e1439375240a943b426d44f80b
+      internalID: -1321301422
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_5
+      name: transparent_5
       rect:
         serializedVersion: 2
         x: 250
@@ -227,14 +240,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c678de11cb8ab0c4e825ff5d88d2e0f1
-      internalID: -1524199298
+      spriteID: e74f9019ab3bf89488f00bdad77349c7
+      internalID: 1446374185
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_6
+      name: transparent_6
       rect:
         serializedVersion: 2
         x: 300
@@ -249,14 +262,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: eea54c87575e4b54f8185e30484df07e
-      internalID: 1099288300
+      spriteID: 82318e986efd1d741b27b3e2dfd33794
+      internalID: -21523962
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_7
+      name: transparent_7
       rect:
         serializedVersion: 2
         x: 350
@@ -271,14 +284,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4a3581fa8c1c90944aa7769e473a2dc0
-      internalID: -156995108
+      spriteID: d6c3012b8348a2e47bbea70062ccfd49
+      internalID: 32110052
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_8
+      name: transparent_8
       rect:
         serializedVersion: 2
         x: 400
@@ -293,14 +306,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3e187159fedbac64aa74b19a71f96642
-      internalID: -952297235
+      spriteID: 85f3adc81249eb742b360559c08db673
+      internalID: -1560180281
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_9
+      name: transparent_9
       rect:
         serializedVersion: 2
         x: 450
@@ -315,14 +328,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0c53c3122656f31469666a550cbb3eb5
-      internalID: 69765500
+      spriteID: b6f88db8fade28749a76591863e378f6
+      internalID: 1745743459
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_10
+      name: transparent_10
       rect:
         serializedVersion: 2
         x: 500
@@ -337,14 +350,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 832d3bf50855b634f91b32983adfe3b1
-      internalID: 342414232
+      spriteID: bb6936048d61145468adfbdfc5271884
+      internalID: 1441031429
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_11
+      name: transparent_11
       rect:
         serializedVersion: 2
         x: 550
@@ -359,14 +372,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cca62d94ba875764a82f381aca38b2d0
-      internalID: 684857505
+      spriteID: b6fb010e33b50374681ac081c7821578
+      internalID: 1925114078
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_12
+      name: transparent_12
       rect:
         serializedVersion: 2
         x: 600
@@ -381,14 +394,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4feed2afb10205b499eca34544f66b5f
-      internalID: -1910916826
+      spriteID: d81b009e113fdf043877aa678cbfda06
+      internalID: -1232053673
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_13
+      name: transparent_13
       rect:
         serializedVersion: 2
         x: 650
@@ -403,14 +416,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0f0ed0b9996d6504790136b55ada18f5
-      internalID: 658674751
+      spriteID: 57e65a1cfa46e1244bd2410af03a8cb9
+      internalID: -1567934907
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_14
+      name: transparent_14
       rect:
         serializedVersion: 2
         x: 700
@@ -425,14 +438,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 16ae19d4343a60e48bea9e391efe8513
-      internalID: -1312164105
+      spriteID: d1dfc9d550c4a074ab19f52ca05be992
+      internalID: 1314319860
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_15
+      name: transparent_15
       rect:
         serializedVersion: 2
         x: 750
@@ -447,14 +460,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0b109c5d39f7b6e4683266ba88b747ae
-      internalID: -1733883387
+      spriteID: 3c46c5e45eb88024081f66026e5a18e0
+      internalID: 216157876
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_16
+      name: transparent_16
       rect:
         serializedVersion: 2
         x: 800
@@ -469,14 +482,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 23fce55ca6074f34bb9a06ce9dedcf28
-      internalID: 162112326
+      spriteID: ace0545a7672ca0499fa6352fcb5256b
+      internalID: 1639296343
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_17
+      name: transparent_17
       rect:
         serializedVersion: 2
         x: 850
@@ -491,14 +504,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f06631187a9c8874e9e300b9217af275
-      internalID: -1489940080
+      spriteID: 73c7ebca152a4c047867cbca904d7ce1
+      internalID: 2122185560
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_18
+      name: transparent_18
       rect:
         serializedVersion: 2
         x: 900
@@ -513,14 +526,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 653a73d54fc52404cb2ba711e2e60dbf
-      internalID: -10903128
+      spriteID: cadc91f396a5d634aaa91a3e6504eba1
+      internalID: -998160791
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_19
+      name: transparent_19
       rect:
         serializedVersion: 2
         x: 950
@@ -535,14 +548,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b3a38309425f4e74da20d61f9a6596e1
-      internalID: 1030494627
+      spriteID: c59d76d59def52b4788fe0e61ef2dfe3
+      internalID: -54614881
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_20
+      name: transparent_20
       rect:
         serializedVersion: 2
         x: 1000
@@ -557,14 +570,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 728b528e2461a824ea832979696cff1c
-      internalID: -1533887911
+      spriteID: 733c5779eeaf09443a4f0e8a20abb720
+      internalID: -1900564136
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_21
+      name: transparent_21
       rect:
         serializedVersion: 2
         x: 1050
@@ -579,14 +592,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 40376d6ab2c43b14e88033d11c48eaae
-      internalID: 760721592
+      spriteID: 3e13ce85153d5f74eb9a51b500d221ac
+      internalID: 165963872
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_22
+      name: transparent_22
       rect:
         serializedVersion: 2
         x: 1100
@@ -601,14 +614,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 191049239874d6f479a8da34b3eb98ad
-      internalID: 1791501068
+      spriteID: 7be86d4af6cc5034caa8fc977493393d
+      internalID: -1547050785
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_23
+      name: transparent_23
       rect:
         serializedVersion: 2
         x: 1150
@@ -623,14 +636,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5af34bbb201ff4145ad5a6125d0f2497
-      internalID: -1219510801
+      spriteID: d6fd4f1445ec4b048b82a2006e0ef417
+      internalID: 1307521771
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_24
+      name: transparent_24
       rect:
         serializedVersion: 2
         x: 1200
@@ -645,14 +658,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 88cfd0802ad48134288c846fba00cfff
-      internalID: 1963839723
+      spriteID: 9f34866ed80a4aa458e94a592740668c
+      internalID: -64779429
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_25
+      name: transparent_25
       rect:
         serializedVersion: 2
         x: 1250
@@ -667,14 +680,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a17f92f546ccba942a8af23997a92e86
-      internalID: 1986353941
+      spriteID: 8e5ac138343dcb44292f808309430abe
+      internalID: -639757207
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_26
+      name: transparent_26
       rect:
         serializedVersion: 2
         x: 1300
@@ -689,14 +702,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 30e7db4be6be13645adc66161f8f2bd9
-      internalID: 1724544289
+      spriteID: 372d60f2015b871429120fc84dbf2445
+      internalID: -1221413471
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: icons8-dots-loading-ezgif.com-gif-to-sprite-converter_27
+      name: transparent_27
       rect:
         serializedVersion: 2
         x: 1350
@@ -711,8 +724,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8820c15e89f31454592a762437f1e64e
-      internalID: -1821321198
+      spriteID: 133790a05cb893443bcbe2d2bb29264c
+      internalID: -300678572
       vertices: []
       indices: 
       edges: []
@@ -721,7 +734,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: df1ab37b51be8aa4b88ef0dcaf8f0cc4
+    spriteID: cc4a3762e0910ee4a806e13a6e9440f2
     internalID: 0
     vertices: []
     indices: 
@@ -731,36 +744,36 @@ TextureImporter:
     spriteCustomMetadata:
       entries:
       - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":50.0,"y":50.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":28.0,"y":1.0},"gridSpriteSize":{"x":50.0,"y":50.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_0: -4506243452027273817
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_1: -809280227
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_10: 342414232
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_11: 684857505
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_12: -1910916826
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_13: 658674751
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_14: -1312164105
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_15: -1733883387
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_16: 162112326
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_17: -1489940080
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_18: -10903128
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_19: 1030494627
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_2: -1718815710
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_20: -1533887911
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_21: 760721592
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_22: 1791501068
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_23: -1219510801
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_24: 1963839723
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_25: 1986353941
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_26: 1724544289
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_27: -1821321198
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_3: 329287676
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_4: 27157773
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_5: -1524199298
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_6: 1099288300
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_7: -156995108
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_8: -952297235
-      icons8-dots-loading-ezgif.com-gif-to-sprite-converter_9: 69765500
+      transparent_0: -3209833726738011397
+      transparent_1: -879118325
+      transparent_10: 1441031429
+      transparent_11: 1925114078
+      transparent_12: -1232053673
+      transparent_13: -1567934907
+      transparent_14: 1314319860
+      transparent_15: 216157876
+      transparent_16: 1639296343
+      transparent_17: 2122185560
+      transparent_18: -998160791
+      transparent_19: -54614881
+      transparent_2: 616281553
+      transparent_20: -1900564136
+      transparent_21: 165963872
+      transparent_22: -1547050785
+      transparent_23: 1307521771
+      transparent_24: -64779429
+      transparent_25: -639757207
+      transparent_26: -1221413471
+      transparent_27: -300678572
+      transparent_3: -995287397
+      transparent_4: -1321301422
+      transparent_5: 1446374185
+      transparent_6: -21523962
+      transparent_7: 32110052
+      transparent_8: -1560180281
+      transparent_9: 1745743459
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -290,7 +290,7 @@ static class MovementActions
         rankedSpots.Sort((a, b) => a.length.CompareTo(b.length));
 
         // NPCs that never walked, such as those at their start spot, hold no reservation, so where they stand counts too
-        NPC[] others = Object.FindObjectsByType<NPC>(FindObjectsSortMode.None);
+        NPC[] others = Object.FindObjectsByType<NPC>();
 
         // shortest path first; if another agent already reserved it or stands on it, try the next one
         foreach (var (spot, _) in rankedSpots)
