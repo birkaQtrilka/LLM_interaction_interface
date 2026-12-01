@@ -886,7 +886,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7143666008480823539, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7329515217725834280, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: <LookCurve>k__BackingField.m_Curve.Array.size
@@ -2014,11 +2014,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 061cbe18bd27e4e40adab218c87b1cb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Scripts::EnvironmentItemTag
---- !u!4 &701286021 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1469614717371196065, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-  m_PrefabInstance: {fileID: 1881582815}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &737304170
 GameObject:
   m_ObjectHideFlags: 0
@@ -3484,17 +3479,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 28044571}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1544028846 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5820220463787933223, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-  m_PrefabInstance: {fileID: 1881582815}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e3c430f382484144e925c097c2d33cfe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.MultiAimConstraint
 --- !u!1 &1820304968
 GameObject:
   m_ObjectHideFlags: 0
@@ -3662,22 +3646,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 316466657384447840, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: m_Speed
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 1069917467983886958, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: twist.maxWeight
-      value: 0.624
-      objectReference: {fileID: 0}
-    - target: {fileID: 1069917467983886958, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: twist.chestTarget
-      value: 
-      objectReference: {fileID: 701286021}
-    - target: {fileID: 1069917467983886958, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: twist.chestConstraint
-      value: 
-      objectReference: {fileID: 1544028846}
     - target: {fileID: 2814251552981399850, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.945
@@ -3718,42 +3686,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -0.106
       objectReference: {fileID: 0}
-    - target: {fileID: 3219379260159041994, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: pushProfile
-      value: 
-      objectReference: {fileID: 11400000, guid: 51239c9c5cebed644adce12fa46da936, type: 2}
-    - target: {fileID: 3219379260159041994, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: minApproachDot
-      value: 0.68
-      objectReference: {fileID: 0}
-    - target: {fileID: 3219379260159041994, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: minApproachSpeed
-      value: 0.16
-      objectReference: {fileID: 0}
     - target: {fileID: 4183127329488507184, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: debugTarget
       value: 
       objectReference: {fileID: 52645841}
-    - target: {fileID: 6824446517921876096, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: m_ApplyRootMotion
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 7143666008480823539, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_Name
       value: NPC1
       objectReference: {fileID: 0}
-    - target: {fileID: 7143666008480823539, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7957685183120748611, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: _possibleEmotions.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 7957685183120748611, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: '_possibleEmotions.Array.data[2]'
-      value: 
-      objectReference: {fileID: 11400000, guid: 5f0846fe1fff1ec419fa5bd2b321fc32, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

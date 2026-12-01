@@ -391,7 +391,7 @@ static class MovementActions
         return TurnTowardsDirection(agent, dir);
     }
 
-    public static IEnumerator TurnTowardsDirection(NPC agent, Vector3 direction)
+    public static IEnumerator TurnTowardsDirection(NPC agent, Vector3 direction, bool releaseOnTransition = false)
     {
         direction.y = 0f;
         if (direction.sqrMagnitude < 0.0001f) yield break;
@@ -416,7 +416,7 @@ static class MovementActions
         agent.Anim.SetFloat(TurnAngleHash, turnAngle);
         agent.Anim.SetTrigger(DoTurnHash);
 
-        yield return Utils.MonitorAnimatorState(agent.Anim, TurnInPlaceHash);
+        yield return Utils.MonitorAnimatorState(agent.Anim, TurnInPlaceHash, exitOnTransition: releaseOnTransition);
 
         nav.isStopped = false;
     }
@@ -452,7 +452,7 @@ static class MovementActions
         {
             float turnAngle = Vector3.SignedAngle(agent.transform.forward, initialDir.normalized, Vector3.up);
             if (Mathf.Abs(turnAngle) > agent.MaxTurnAngle)
-                yield return TurnTowardsDirection(agent, initialDir);
+                yield return TurnTowardsDirection(agent, initialDir, releaseOnTransition: true);
         }
 
         while (nav.remainingDistance > nav.stoppingDistance + agent.StoppingDistOffset)

@@ -13207,7 +13207,7 @@ Animator:
   m_Controller: {fileID: 9100000, guid: e119ce2641d181e498bdc7a7ad804b92, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
-  m_ApplyRootMotion: 0
+  m_ApplyRootMotion: 1
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
@@ -13705,6 +13705,7 @@ MonoBehaviour:
   _possibleEmotions:
   - {fileID: 11400000, guid: 9f53af1d34275e0438a79bea78281152, type: 2}
   - {fileID: 11400000, guid: 0e5e8b5fe5a76b44288507e21ad8e310, type: 2}
+  - {fileID: 11400000, guid: 5f0846fe1fff1ec419fa5bd2b321fc32, type: 2}
 --- !u!114 &1013636961279454591
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15459,9 +15460,9 @@ MonoBehaviour:
     maxDepth: 0.6
     minDepth: 0.05
   twist:
-    chestConstraint: {fileID: 0}
-    chestTarget: {fileID: 0}
-    maxWeight: 0.5
+    chestConstraint: {fileID: 5820220463787933223}
+    chestTarget: {fileID: 1469614717371196065}
+    maxWeight: 0.624
   gizmos: 0
   handForward: {x: 0.94, y: 0, z: 0}
   handUp: {x: 0.88, y: 0, z: 0}
@@ -42270,6 +42271,7 @@ GameObject:
   - component: {fileID: 4183127329488507184}
   - component: {fileID: 3420338835628470066}
   - component: {fileID: 3039827175972599006}
+  - component: {fileID: 3219379260159041994}
   m_Layer: 3
   m_Name: NPC
   m_TagString: Untagged
@@ -42525,11 +42527,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Scripts::DoorHandController
   npc: {fileID: 7329515217725834280}
   leftIK: {fileID: 1069917467983886958}
-  pushProfile: {fileID: 11400000, guid: 28f53cd2e48ce7c44bc5a4410e71ff49, type: 2}
+  pushProfile: {fileID: 11400000, guid: 51239c9c5cebed644adce12fa46da936, type: 2}
   doorTimings: {fileID: 11400000, guid: 206b57a32a86a0e4d98bb476a749cb7b, type: 2}
   reachLeadTime: 0.35
-  minApproachSpeed: 0.2
-  minApproachDot: 0.5
+  minApproachSpeed: 0.16
+  minApproachDot: 0.68
   perDoorCooldown: 2
 --- !u!1 &7152775332922470294
 GameObject:

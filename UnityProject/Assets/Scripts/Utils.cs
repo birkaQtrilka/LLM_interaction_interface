@@ -49,7 +49,8 @@ public static class Utils
         int targetStateNameHash,
         int layer = 0,
         float timeout = 5f,
-        float exitAtNormalizedTime = 1f)
+        float exitAtNormalizedTime = 1f,
+        bool exitOnTransition = false)
     {
         float deadline = Time.time + timeout;
 
@@ -80,6 +81,10 @@ public static class Utils
             if (current.shortNameHash != targetStateNameHash)
                 yield break;
 
+            // The animator has started blending out of this state
+            if (exitOnTransition && animator.IsInTransition(layer))
+                yield break;
+
             if (current.normalizedTime >= exitAtNormalizedTime)
                 yield break;
 
@@ -90,15 +95,17 @@ public static class Utils
             $"Timed out waiting to exit {targetStateNameHash} on {animator.name}"
         );
     }
+
     public static IEnumerator MonitorAnimatorState(
         Animator animator,
         string targetStateName,
         int layer = 0,
         float timeout = 5f,
-        float exitAtNormalizedTime = 1f)
+        float exitAtNormalizedTime = 1f,
+        bool exitOnTransition = false)
     {
         int hash = Animator.StringToHash(targetStateName);
-        yield return MonitorAnimatorState(animator, hash, layer, timeout, exitAtNormalizedTime);
+        yield return MonitorAnimatorState(animator, hash, layer, timeout, exitAtNormalizedTime, exitOnTransition);
     }
 
 
