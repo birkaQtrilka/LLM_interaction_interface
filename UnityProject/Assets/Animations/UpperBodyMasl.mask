@@ -14,13 +14,13 @@ AvatarMask:
   - m_Path: AnneFleur_Body_LodGroup
     m_Weight: 0
   - m_Path: AnneFleur_Body_LodGroup/AnneFleur_Body_LOD0
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: AnneFleur_Body_LodGroup/AnneFleur_Body_LOD1
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: AnneFleur_Body_LodGroup/AnneFleur_Body_LOD2
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: AnneFleur_Body_LodGroup/AnneFleur_Body_LOD3
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: root
     m_Weight: 0
   - m_Path: root/pelvis
@@ -36,11 +36,11 @@ AvatarMask:
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05
     m_Weight: 0
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/clavicle_out_l
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/clavicle_scap_l
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l
     m_Weight: 1
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l
@@ -298,15 +298,15 @@ AvatarMask:
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_twist_02_l/upperarm_twistCor_02_l
     m_Weight: 1
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_pec_l
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_pec_r
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/clavicle_out_r
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/clavicle_scap_r
-    m_Weight: 1
+    m_Weight: 0
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r
     m_Weight: 1
   - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r

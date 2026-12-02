@@ -11,7 +11,8 @@ public class TalkingHandsGesture : IGestureHandler
 
     public IEnumerator Execute(AgentSystem ctx, ActionData talkData, IReadOnlyDictionary<string, string> args, NPC agent)
     {
-        agent.Anim.Play(animHash, (int)NPC_AnimLayer.Gestures);
-        yield return Utils.MonitorAnimatorState(agent.Anim, animHash, (int)NPC_AnimLayer.Gestures);
+        int layer = (int)NPC_AnimLayer.Gestures;
+        agent.Anim.CrossFadeInFixedTime(animHash, .25f, layer);
+        yield return Utils.MonitorAnimatorState(agent.Anim, animHash, layer, timeout: 10);
     }
 }
