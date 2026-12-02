@@ -55,7 +55,7 @@ PrefabInstance:
     - target: {fileID: 3420338835628470066, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: _defaultUseClip
       value: 
-      objectReference: {fileID: 8110783159422737815, guid: 6eac21a6eb2f712479709b0e19d9a551, type: 3}
+      objectReference: {fileID: 8993902097722301239, guid: 0a780aeb5614f9d409073870566cca80, type: 3}
     - target: {fileID: 7143666008480823539, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_Name
       value: Control_NPC
