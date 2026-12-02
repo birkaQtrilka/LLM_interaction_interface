@@ -409,6 +409,15 @@ MonoBehaviour:
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
+  - transform: {fileID: 252342324}
+    description: Tray for carrying tools. To show what is on it to someone, the agent holding the Tray moves to that person, then uses the Tray on itself
+    neighborDistanceThreshold: 1
+    grabbable: 1
+    usableOn: []
+    neighbors: []
+    boundingBox:
+      m_Center: {x: 0, y: 0, z: 0}
+      m_Extent: {x: 0, y: 0, z: 0}
   - transform: {fileID: 920020052}
     description: Trauma scissors for cutting off clothing
     neighborDistanceThreshold: 1

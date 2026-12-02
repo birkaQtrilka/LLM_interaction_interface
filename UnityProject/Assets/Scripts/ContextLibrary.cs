@@ -185,6 +185,9 @@ public class ContextLibrary : MonoBehaviour
             dataParts.Add($"usableDirectly: true");
 
         dataParts.Add($"grabbable: {item.grabbable}");
+        // An item lying on another item, like the Syringe on the Tray, is its child object in the scene
+        EnvironmentItemTag under = item.transform.parent != null ? item.transform.parent.GetComponentInParent<EnvironmentItemTag>() : null;
+        if (under != null) dataParts.Add($"on: {under.name}");
         if (q.inclReachable)
         {
             if (!q.inclBounds) item.RecalculateBounds();
