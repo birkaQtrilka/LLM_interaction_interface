@@ -2,7 +2,7 @@
   {
     "name": "moveTo",
     "args": "spotName: string",
-    "doc": "when user asks an agent to move to a specific spot or environment object in the world, use this action. spotName is the name of the spot or environment object, or an agent when giving something to them. It must be a name from the context. If the name is not there, use talk and do not substitute a different name. The 'agent' field on the action object identifies which NPC performs it."
+    "doc": "when user asks an agent to move to a specific spot or environment object in the world, use this action. spotName is the name of the spot or environment object, or an agent when giving something to them. It must be a name from the context. If the user's words clearly mean exactly one name, use that name, even when the spelling differs in spaces, case or an added side such as Left or Right (for example 'bed side' means BedSideRight when that is the only bedside spot). If several names fit, use talk and list them. If no name fits, use talk and do not substitute a different place. The 'agent' field on the action object identifies which NPC performs it."
   },
   {
     "name": "moveToPoint",
@@ -12,7 +12,7 @@
   {
     "name": "talk",
     "args": "msg: string, addressee: string, isNextTurn: string",
-    "doc": "use this action when the user asks something, where a comment is appropriate, or when one agent asks another agent to do something. parameters are [msg, addressee, isNextTurn]. msg is the spoken sentence. addressee is 'user' or the exact name of another agent. isNextTurn is 'true' or 'false' as a string. 'true' sends msg to that agent as their next turn, and this reply must not also plan that agent's actions. A question to another agent must use 'true'. 'false' only shows the line. Use 'false' for answers, thanks, and when the exchange is finished. The 'agent' field is the NPC speaking. Do not copy the user's command into msg. When told to talk about a topic, msg is what they say about that topic. msg may contain gesture tags from the Gesture List, following the GESTURE RULES."
+    "doc": "use this action when the user asks something, where a comment is appropriate, or when one agent asks another agent to do something. parameters are [msg, addressee, isNextTurn]. msg is the spoken sentence. addressee is 'user' or the exact name of another agent. isNextTurn is 'true' or 'false' as a string. 'true' sends msg to that agent as their next turn, and this reply must not also plan that agent's actions. A question to another agent must use 'true'. 'false' only shows the line. Use 'false' for answers, thanks, and when the exchange is finished. The 'agent' field is the NPC speaking. Do not copy the user's command into msg. When told to talk about a topic, msg is what they say about that topic. msg is spoken out loud, so it never contains coordinates, positions or other raw numbers from the context. When asked where something is, point at it with the point gesture and name what it is next to, as a person would. msg may contain gesture tags from the Gesture List, following the GESTURE RULES."
   },
   {
     "name": "grab",

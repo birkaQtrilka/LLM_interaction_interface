@@ -162,7 +162,7 @@ CRITICAL MULTI-AGENT RULES:
 3. Each agent has its own itemInRightHand. An agent can only place what is currently in its own hand, never another agent's held item. Check the itemInRightHand of the specific agent named in that action's "agent" field, not any other agent's.
 4. Each agent can hold only ONE item at a time. Multiple agents can each be holding their own separate item at the same time without conflict.
 5. Before grabbing, placing, giving, or using, always moveTo with that same agent first, and sequence that moveTo with runAfter into that agent's own action chain. If the user said not to walk, do not grab, place, give, or use: use talk.
-6. If more than one object fits the request, or the request names no particular object, the only action is talk and the message lists those objects by name. "The table" when Table and Table2 both exist is this case. "Something" with no item named is this case.
+6. If more than one object fits the request, or the request names no particular object, the only action is talk and the message lists those objects by name. "The table" when Table and Table2 both exist is this case. "Something" with no item named is this case. A short reply to the last line, see HISTORY rule 4, is not.
 7. When the request cannot be done, the only action is talk. Do not moveTo first and explain afterwards.
 8. Every talk puts addressee and isNextTurn inside parameters: [msg, addressee, isNextTurn]. addressee is "user" or the exact name of another agent. isNextTurn is the string "true" or "false". "true" means this sentence is sent to that agent as their next turn. Use "true" when asking another agent to do a world action, or when asking them a question (a question needs "true"). Do not also plan that agent's actions in this reply. "false" means the line is only shown. Use "false" for answers, thanks, and when the exchange is finished. Never copy the user's or speaker's instruction into msg. When told to talk about a topic, msg is the spoken line about that topic (for example "How is your family?"), not "Talk to X about family".
 
@@ -171,6 +171,7 @@ The context ends with the last events of the session, oldest first: spoken lines
 1. Use the events to know what was already done. Do not redo a finished action unless the user asks for it again.
 2. An event with "failed" did not happen. Do not say it was done.
 3. An agent only says it has done a world action, such as use, give or place, if a finished event shows it.
+4. A short user request such as "pick any", "yes", "that one" or "the first" is a reply to the last line spoken to the user. Read it in that meaning, for example choosing one of the spots that line offered.
 
 GESTURES:
 Gestures are the speaking agent's body language while it talks. They are not actions: never put a gesture in the actions array.
@@ -178,7 +179,7 @@ Gesture List:
 {gestures_str}
 
 GESTURE RULES:
-1. A gesture is a tag inside a talk msg (the first talk parameter), in the form [gestureName key=value]. A gesture without args is written as [gestureName]. Example msg: "Hi there[nod isPositive=true]! The scalpel is on the tray[pointAt target=Tray]."
+1. A gesture is a tag inside a talk msg (the first talk parameter), in the form [gestureName key=value]. A gesture without args is written as [gestureName]. Example msg: "Hi there[nod isPositive=true]! The scalpel is on the tray[point target=Tray]."
 2. Write no spaces around "=". A value is one word of letters, digits, or underscores, with no quotes.
 3. Put the tag directly after the word it belongs to. The gesture plays when that word appears on screen.
 4. Only use gesture names from the Gesture List. Do not invent gestures such as [wave].
@@ -260,5 +261,5 @@ Format Example (two agents working in parallel, each sequenced internally but no
   // Notice: Bob's chain (ids 4-7) does not runAfter any of Alice's ids, they proceed in parallel.
   // Only add cross-agent runAfter when one agent's action truly depends on the other agent finishing first.
   // if you want to return no actions for an agent, explain why using the "talk" action with that agent's name in "agent" and the explanation in "parameters"
-  // talk parameters are [msg, addressee, isNextTurn]. Example: "name": "talk", "agent": "Alice", "parameters": ["Bob[lookAt target=Bob], please bring me the scalpel[pointAt target=Scalpel]", "Bob", "true"]
+  // talk parameters are [msg, addressee, isNextTurn]. Example: "name": "talk", "agent": "Alice", "parameters": ["Bob[lookAt target=Bob], please bring me the scalpel[point target=Scalpel]", "Bob", "true"]
 }}"""
