@@ -20,6 +20,13 @@ public class PointGesture : IGestureHandler
             yield break;
         }
 
+        // Pointing uses the right arm. Skip it when that hand holds something or is already reaching
+        if (agent.Hand != null && (agent.Hand.State != HandState.Empty || (agent.Hand.IK != null && agent.Hand.IK.IsReaching)))
+        {
+            Debug.Log($"{agent.name} skips pointing at {target}: right hand is busy.");
+            yield break;
+        }
+
         bool started = false;
         Transform spot = ctx.GetObject(target)?.transform ?? ctx.GetAgent(target)?.transform;
 
