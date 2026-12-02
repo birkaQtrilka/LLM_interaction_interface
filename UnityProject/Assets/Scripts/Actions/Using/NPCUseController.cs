@@ -22,6 +22,8 @@ public class NPCUseController : MonoBehaviour
     [SerializeField] private string _emptyState = "Empty";
     [Tooltip("Float parameter driving the Use state's Speed Multiplier. Optional.")]
     [SerializeField] private string _speedParameter = "UseSpeed";
+    [Tooltip("Seconds to blend the arms into and out of the use clip, so they do not snap")]
+    [SerializeField, Min(0f)] private float _blendTime = 0.25f;
 
     [Header("Safety")]
     [SerializeField, Min(0.1f)] private float _stateEnterTimeout = 1f;
@@ -132,7 +134,7 @@ public class NPCUseController : MonoBehaviour
             if (HasFloat(anim, _speedParameter)) anim.SetFloat(_speedParameter, profile.Speed);
 
             int hash = Animator.StringToHash(_useState);
-            anim.Play(hash, layer, 0f);
+            anim.CrossFadeInFixedTime(hash, _blendTime, layer, 0f); // the loop below waits until the blend is done
 
             float waited = 0f;
             while (anim.GetCurrentAnimatorStateInfo(layer).shortNameHash != hash)
@@ -210,19 +212,10 @@ public class NPCUseController : MonoBehaviour
             int layer = (int)NPC_AnimLayer.ItemUse;
             int current = anim.GetCurrentAnimatorStateInfo(layer).shortNameHash;
             if (current == Animator.StringToHash(_useState) || current == Animator.StringToHash(_reachState))
-                anim.Play(Animator.StringToHash(_emptyState), layer, 0f); // only our own layer
+                anim.CrossFadeInFixedTime(Animator.StringToHash(_emptyState), _blendTime, layer); // only our own layer
 
-            if (_slotOverridden)
-            {
-                var overrides = NPCAnimatorOverrides.GetOrCreate(anim);
-                if (overrides != null && _useSlotClip != null)
-                {
-                    _pairs.Clear();
-                    _pairs.Add(new KeyValuePair<AnimationClip, AnimationClip>(_useSlotClip, null)); // null restores the placeholder
-                    overrides.ApplyOverrides(_pairs);
-                }
-                if (HasFloat(anim, _speedParameter)) anim.SetFloat(_speedParameter, 1f);
-            }
+            // The use clip stays in the slot while the arms blend out. Begin puts in the next clip anyway
+            if (_slotOverridden && HasFloat(anim, _speedParameter)) anim.SetFloat(_speedParameter, 1f);
         }
         _slotOverridden = false;
         session.Error = error;
