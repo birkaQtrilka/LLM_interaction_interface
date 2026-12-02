@@ -790,7 +790,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &243025646
 Transform:
   m_ObjectHideFlags: 0
@@ -1226,6 +1226,10 @@ PrefabInstance:
     - target: {fileID: 1660904104988367017, guid: 62e7f2d992f1b8442a590f9a65c53101, type: 3}
       propertyPath: m_Name
       value: Control_NPC
+      objectReference: {fileID: 0}
+    - target: {fileID: 1660904104988367017, guid: 62e7f2d992f1b8442a590f9a65c53101, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5990328436178409840, guid: 62e7f2d992f1b8442a590f9a65c53101, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2092,6 +2096,7 @@ Transform:
   - {fileID: 175758259}
   - {fileID: 333260994}
   - {fileID: 243025646}
+  - {fileID: 1950812093}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &737304172
@@ -3190,7 +3195,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1266590889
 Transform:
   m_ObjectHideFlags: 0
@@ -3645,7 +3650,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.033333335
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 499195c8cc1eb6645a7f3fd2c1eec79e, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 42b54b839bac41742b673b157f5bb21c, type: 2}
   m_BuildHeightMesh: 0
 --- !u!114 &1820304974
 MonoBehaviour:
@@ -3743,7 +3748,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7143666008480823539, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3817,6 +3822,50 @@ MonoBehaviour:
   spotColor: {r: 1, g: 0.6, b: 0, a: 1}
   lineColor: {r: 1, g: 0.6, b: 0, a: 0.4}
   destinationColor: {r: 0, g: 1, b: 1, a: 1}
+--- !u!1 &1950812092
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1950812093}
+  - component: {fileID: 1950812094}
+  m_Layer: 0
+  m_Name: TurnPrecisionTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1950812093
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1950812092}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 737304171}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1950812094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1950812092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3bcd7315840c14cb13cd386f351ed5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scripts::TurnAngleTest
 --- !u!1 &1998399856
 GameObject:
   m_ObjectHideFlags: 0
@@ -4103,7 +4152,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2078246107
 RectTransform:
   m_ObjectHideFlags: 0
@@ -56567,6 +56616,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac814793abd12924ab3d522d9b7da6af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Scripts::GrabReceiver
+  correctionStartT: 0.15
+  correctionFinishT: 0.75
 --- !u!4 &8515443352340195727
 Transform:
   m_ObjectHideFlags: 0

@@ -187,7 +187,7 @@ static class MovementActions
                 yield return StartTurn(agent, GetLookPos());
             }
 
-            agent.StartCoroutine(BlendToIdle(agent));
+            yield return agent.StartCoroutine(BlendToIdle(agent));
             arrived = true;
         }
 
@@ -204,7 +204,7 @@ static class MovementActions
                 agent.StopCoroutine(walkRoutine);
                 walkRoutine = null;
             }
-
+            agent.GrabReceiver.EndTurnCorrection();
             agent.Anim.SetFloat(HorizontalHash, 0f);
             agent.Anim.SetFloat(VerticalHash, 0f);
             agent.Anim.SetFloat(MotionSpeedHash, 1f);
@@ -416,8 +416,13 @@ static class MovementActions
         agent.Anim.SetFloat(TurnAngleHash, turnAngle);
         agent.Anim.SetTrigger(DoTurnHash);
 
+        float targetYaw = Quaternion.LookRotation(direction, Vector3.up).eulerAngles.y;
+        var receiver = agent.GrabReceiver;
+        receiver.BeginTurnCorrection(targetYaw);
+
         yield return Utils.MonitorAnimatorState(agent.Anim, TurnInPlaceHash, exitOnTransition: releaseOnTransition);
 
+        receiver.EndTurnCorrection();
         nav.isStopped = false;
     }
 
