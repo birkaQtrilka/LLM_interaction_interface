@@ -3389,7 +3389,27 @@ MonoBehaviour:
   agentSystem: {fileID: 967212466}
   panelRenderer: {fileID: 920100003}
   llmBackend: {fileID: 522124488}
-  steps: []
+  steps:
+  - instruction: Welcome the team
+    goal: 0
+    targetName: 
+    surfaceName: 
+  - instruction: Chat with the nurse about Tom, for example ask how he is doing
+    goal: 0
+    targetName: 
+    surfaceName: 
+  - instruction: Ask where the intubation kit is
+    goal: 0
+    targetName: 
+    surfaceName: 
+  - instruction: Ask someone to walk to another spot
+    goal: 5
+    targetName: 
+    surfaceName: 
+  - instruction: Ask the nurse to pick up the tray and show the syringe on it to the anesthesiologist
+    goal: 1
+    targetName: Tray
+    surfaceName: 
   waitForScenarioEnd: 1
 --- !u!1 &946514464
 GameObject:

@@ -31,7 +31,7 @@ public class UserTestLoop : MonoBehaviour
     [SerializeField] PanelRenderer panelRenderer;
     [SerializeField] LLMBackend llmBackend;
     [SerializeField] Step[] steps;
-    // For scenario scenes: leave steps empty, and the end form stays hidden until the scenario ends
+    // For scenario scenes: the steps show during the case, and the end form stays hidden until the scenario ends
     [SerializeField] bool waitForScenarioEnd;
     // Set by ShowEndForm, which both the scenario end and the context menu call
     bool endRequested;
@@ -250,17 +250,12 @@ public class UserTestLoop : MonoBehaviour
     {
         if (hud == null || complete == null) return;
 
-        if (waitForScenarioEnd && !endRequested)
-        {
-            hud.AddToClassList("hidden");
-            complete.AddToClassList("hidden");
-            return;
-        }
-
         if (current >= steps.Length)
         {
             hud.AddToClassList("hidden");
-            complete.RemoveFromClassList("hidden");
+            // Scenario scenes keep the form hidden until the case ends, even when all steps are done
+            if (waitForScenarioEnd && !endRequested) complete.AddToClassList("hidden");
+            else complete.RemoveFromClassList("hidden");
             return;
         }
 
