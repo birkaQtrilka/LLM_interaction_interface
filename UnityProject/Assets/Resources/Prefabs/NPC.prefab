@@ -15450,8 +15450,8 @@ MonoBehaviour:
     chestTarget: {fileID: 1469614717371196065}
     maxWeight: 0.624
   gizmos: 0
-  handForward: {x: 0.94, y: 0, z: 0}
-  handUp: {x: 0.88, y: 0, z: 0}
+  handForward: {x: -0.97, y: 0.24, z: 0.03}
+  handUp: {x: 0, y: -1, z: 0}
 --- !u!1 &2966557817098835737
 GameObject:
   m_ObjectHideFlags: 0
@@ -23828,8 +23828,8 @@ MonoBehaviour:
     chestTarget: {fileID: 1469614717371196065}
     maxWeight: 0.642
   gizmos: 0
-  handForward: {x: 0, y: -1, z: 0}
-  handUp: {x: 0, y: 0, z: 1}
+  handForward: {x: 0.97, y: -0.24, z: -0.03}
+  handUp: {x: 0, y: 1, z: 0}
 --- !u!1 &4176274059025147445
 GameObject:
   m_ObjectHideFlags: 0
