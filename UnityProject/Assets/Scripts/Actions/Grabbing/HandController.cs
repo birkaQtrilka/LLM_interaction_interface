@@ -13,6 +13,20 @@ public class HandController : MonoBehaviour
     [SerializeField] Transform holdPoint;
     [SerializeField] AnimationClip grabPh, holdPh, releasePh;
 
+    [Header("No-IK Grab")]
+    [Tooltip("Seconds before contact fires when a grab runs without IK.")]
+    [SerializeField, Min(0.1f)] private float noIkGrabDelay = 1.5f;
+    [Tooltip("Control mode: contact fires at this fraction of the grab clip's length.")]
+    [SerializeField, Range(0.1f, 1f)] private float controlGrabContactFraction = 0.8f;
+    [Tooltip("Control mode: on release, the item is moved to the release target (IK used to place the hand there).")]
+    [SerializeField] private bool controlSnapReleaseToTarget = true;
+
+    [Header("A/B Control")]
+    [Tooltip("When true, IK is never used: plain animation clips only. Set by ControlNPCSetup.")]
+    [SerializeField] private bool controlMode = false;
+    [Tooltip("Optional. In control mode, its grab/hold/release clips are used for every item (a single 'default' animation set). Should have Use IK off.")]
+    [SerializeField] private GrabProfile controlAnimationProfile;
+
     [Header("Debug")]
     [Tooltip("Continuously re-applies GrabProfile offsets in LateUpdate.")]
     [SerializeField] private bool liveTweakOffset = false;
@@ -23,6 +37,15 @@ public class HandController : MonoBehaviour
     public HandState State { get; private set; }
     public GrabbableItem Held { get; private set; }
     public GrabIK IK => ik;
+    public bool ControlMode { get => controlMode; set => controlMode = value; }
+
+    bool UsesIK(GrabProfile p) => !controlMode && p != null && p.useIK;
+    float NoIkDelay(GrabProfile p)
+    {
+        AnimationClip clip = AnimProfile(p)?.grabClip;
+        return controlMode && clip != null ? Mathf.Max(0.1f, clip.length * controlGrabContactFraction) : noIkGrabDelay;
+    }
+    GrabProfile AnimProfile(GrabProfile p) => controlMode && controlAnimationProfile != null ? controlAnimationProfile : p;
 
     void Awake()
     {
@@ -58,11 +81,12 @@ public class HandController : MonoBehaviour
             throw new InvalidOperationException($"Misconfigured: {name} has no Animator.");
 
         GrabProfile p = item.profile;
-        if (p.useIK && ik == null)
+        bool useIK = UsesIK(p);
+        if (useIK && ik == null)
             throw new InvalidOperationException($"Misconfigured: {name} has no GrabIK assigned.");
 
         State = HandState.Grabbing;
-        swapper.Apply(p);
+        swapper.Apply(AnimProfile(p));
         anim.ResetTrigger("Grab");
         anim.SetTrigger("Grab");
 
@@ -74,8 +98,8 @@ public class HandController : MonoBehaviour
             onGrabbed?.Invoke();
         }
 
-        if (p.useIK) yield return ik.ReachRoutine(() => new Pos(item.GripTarget), p, contact);
-        else yield return new WaitForSeconds(1.5f);
+        if (useIK) yield return ik.ReachRoutine(() => new Pos(item.GripTarget), p, contact);
+        else yield return new WaitForSeconds(NoIkDelay(p));
 
         if (item == null)
         {
@@ -96,7 +120,8 @@ public class HandController : MonoBehaviour
             throw new InvalidOperationException($"Misconfigured: {name} has no Animator.");
 
         GrabProfile p = Held.profile;
-        if (target != null && p != null && p.useIK && ik == null)
+        bool useIK = target != null && UsesIK(p);
+        if (useIK && ik == null)
             throw new InvalidOperationException($"Misconfigured: {name} has no GrabIK assigned.");
 
         State = HandState.Releasing;
@@ -105,12 +130,14 @@ public class HandController : MonoBehaviour
         {
             if (Held == null) return;
             Transform tr = Detach();
+            if (controlMode && controlSnapReleaseToTarget && target != null && tr != null)
+                tr.position = target.position;
             anim.ResetTrigger("Release");
             anim.SetTrigger("Release");
             onReleased?.Invoke(tr);
         }
 
-        if (target != null && p != null && p.useIK)
+        if (useIK)
             yield return ik.ReachRoutine(() => new Pos(target), p, contact);
         if (Held != null) contact();
 
@@ -124,7 +151,7 @@ public class HandController : MonoBehaviour
     public void AttachInstant(GrabbableItem item)
     {
         if (State != HandState.Empty) return;
-        swapper.Apply(item.profile);
+        swapper.Apply(AnimProfile(item.profile));
         Attach(item);
         anim.Play("Hold", armLayer, 0f);
         State = HandState.Holding;

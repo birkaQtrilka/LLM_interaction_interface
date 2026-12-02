@@ -27,6 +27,14 @@ public class NPCUseController : MonoBehaviour
     [SerializeField, Min(0.1f)] private float _stateEnterTimeout = 1f;
     [SerializeField, Min(1f)] private float _maxDuration = 30f;
 
+    [Header("A/B Control")]
+    [Tooltip("When true, every use plays Default Use Clip: no ReachIK, no per-profile clips. Set by ControlNPCSetup.")]
+    [SerializeField] private bool _controlMode = false;
+    [Tooltip("The single generic use animation played for every interaction in control mode.")]
+    [SerializeField] private AnimationClip _defaultUseClip;
+    [Tooltip("Normalized time (0-1) at which the use 'makes contact' (triggers the object/held-item response) in control mode.")]
+    [SerializeField, Range(0f, 1f)] private float _defaultContactTime = 0.5f;
+
     private NPC _npc;
     private UseSession _active;
     private bool _slotOverridden;
@@ -34,6 +42,9 @@ public class NPCUseController : MonoBehaviour
     private readonly List<KeyValuePair<AnimationClip, AnimationClip>> _pairs = new();
 
     public bool IsUsing => _active != null;
+    public bool ControlMode { get => _controlMode; set => _controlMode = value; }
+
+    private bool UsesClip(UseInteractionProfile p) => _controlMode || p.Motion == UseMotion.Clip;
 
     private void Awake()
     {
@@ -57,13 +68,14 @@ public class NPCUseController : MonoBehaviour
         { error = $"{_npc.name}'s hand is busy ({hand.State}); cannot use now."; return null; }
 
         GrabIK ik = null;
-        if (use.Profile.Motion == UseMotion.Clip)
+        if (UsesClip(use.Profile))
         {
             if (_useSlotClip == null) { error = $"{name}: Use Slot Clip is not assigned."; return null; }
+            if (_controlMode && _defaultUseClip == null) { error = $"{name}: Default Use Clip is not assigned (control mode)."; return null; }
         }
         else
         {
-            ik = hand.IK;
+            ik = hand != null ? hand.IK : null;
             if (ik == null) { error = $"{_npc.name} has no GrabIK."; return null; }
             if (ik.IsReaching) { error = $"{_npc.name} is already reaching; cannot use now."; return null; }
         }
@@ -120,16 +132,20 @@ public class NPCUseController : MonoBehaviour
             Fire(UseTiming.Contact);
         }
 
-        if (profile.Motion == UseMotion.Clip)
+        if (UsesClip(profile))
         {
+            AnimationClip clip = _controlMode ? _defaultUseClip : profile.NpcClip;
+            float contactTime = _controlMode ? _defaultContactTime : profile.ContactTime;
+            float speed = _controlMode ? 1f : profile.Speed;
+
             var overrides = NPCAnimatorOverrides.GetOrCreate(anim);
             if (overrides == null) { fail("Animator has no controller."); yield break; }
 
             _pairs.Clear();
-            _pairs.Add(new KeyValuePair<AnimationClip, AnimationClip>(_useSlotClip, profile.NpcClip));
+            _pairs.Add(new KeyValuePair<AnimationClip, AnimationClip>(_useSlotClip, clip));
             overrides.ApplyOverrides(_pairs);
             _slotOverridden = true;
-            if (HasFloat(anim, _speedParameter)) anim.SetFloat(_speedParameter, profile.Speed);
+            if (HasFloat(anim, _speedParameter)) anim.SetFloat(_speedParameter, speed);
 
             int hash = Animator.StringToHash(_useState);
             anim.Play(hash, layer, 0f);
@@ -154,7 +170,7 @@ public class NPCUseController : MonoBehaviour
 
                 var info = anim.GetCurrentAnimatorStateInfo(layer);
                 if (info.shortNameHash != hash) { fail("Use animation was interrupted."); yield break; }
-                if (!contacted && info.normalizedTime >= profile.ContactTime) OnContact();
+                if (!contacted && info.normalizedTime >= contactTime) OnContact();
                 if (info.normalizedTime >= 1f) { completed = true; break; }
                 elapsed += Time.deltaTime;
                 yield return null;

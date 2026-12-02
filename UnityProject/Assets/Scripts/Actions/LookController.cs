@@ -50,7 +50,7 @@ public class LookController
         get
         {
             if (ik == null) ik = npc.GetComponentInChildren<LookAtIK>();
-            return ik;
+            return ik != null && ik.enabled ? ik : null;   // disabled IK (control NPC) = no look
         }
     }
 

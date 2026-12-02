@@ -41,7 +41,17 @@ public class PointGesture : IGestureHandler
 
     public static IEnumerator ReachAnimation(NPC agent, Transform spot, System.Action<float> onReach, float waitAfterReach = 0)
     {
-        GrabIK armAnimator = agent.Hand.IK;
+        // A/B control: no arm IK, only the plain Gestures-layer clip
+        if (agent.Hand != null && agent.Hand.ControlMode)
+        {
+            yield return MovementActions.EnsureFacing(agent, spot.position, 40f);
+            onReach?.Invoke(1f);
+            yield return new WaitForSeconds(waitAfterReach);
+            agent.Anim.CrossFadeInFixedTime("Empty", 0.2f, (int)NPC_AnimLayer.Gestures);
+            yield break;
+        }
+
+        GrabIK armAnimator = agent.Hand != null ? agent.Hand.IK : null;
         if (armAnimator == null)
         {
             Debug.LogWarning($"Agent {agent.name} does not have a GrabIK component for arm animation.");

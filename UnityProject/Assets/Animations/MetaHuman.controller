@@ -688,10 +688,10 @@ AnimatorController:
   - serializedVersion: 5
     m_Name: Head
     m_StateMachine: {fileID: -7903130926203680103}
-    m_Mask: {fileID: 0}
+    m_Mask: {fileID: 31900000, guid: d4d32d8d22bd3a74a890451806964be8, type: 2}
     m_Motions: []
     m_Behaviours: []
-    m_BlendingMode: 1
+    m_BlendingMode: 0
     m_SyncedLayerIndex: -1
     m_DefaultWeight: 1
     m_IKPass: 0

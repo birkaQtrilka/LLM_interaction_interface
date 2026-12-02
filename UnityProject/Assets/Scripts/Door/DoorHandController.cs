@@ -25,16 +25,24 @@ public class DoorHandController : MonoBehaviour
     [SerializeField, Range(-1f, 1f)] private float minApproachDot = 0.5f;
     [SerializeField] private float perDoorCooldown = 2f;
 
+    [Header("A/B Control")]
+    [Tooltip("When true: no IK and no hand animation. The door is pushed as soon as the NPC is close enough. Set by ControlNPCSetup.")]
+    [SerializeField] private bool controlMode = false;
+    [Tooltip("Control mode: horizontal distance to the door spot at which the door opens (plus the lead distance).")]
+    [SerializeField] private float controlPushDistance = 0.9f;
+
     private readonly Dictionary<DoorLeaf, float> cooldowns = new Dictionary<DoorLeaf, float>();
 
     public bool IsBusy { get; private set; }
+    public bool ControlMode { get => controlMode; set => controlMode = value; }
 
     private void Reset() => npc = GetComponent<NPC>();
 
     /// <summary>Called by DoorSensor while this NPC is inside the door's trigger.</summary>
     public bool TryPush(DoorLeaf door)
     {
-        if (IsBusy || door == null || leftIK == null || pushProfile == null || !isActiveAndEnabled) return false;
+        if (IsBusy || door == null || !isActiveAndEnabled) return false;
+        if (!controlMode && (leftIK == null || pushProfile == null)) return false;
         if (cooldowns.TryGetValue(door, out float until) && Time.time < until) return false;
         if (door.IsOpen) return false;
 
@@ -51,6 +59,15 @@ public class DoorHandController : MonoBehaviour
         if (Vector3.Dot(travelDir, toSpot.normalized) < minApproachDot) return false;
 
         float lead = vel.magnitude * reachLeadTime;
+
+        if (controlMode)
+        {
+            if (toSpot.magnitude > controlPushDistance + lead) return false;
+            door.Push(spot);
+            cooldowns[door] = Time.time + perDoorCooldown;
+            return true;
+        }
+
         if (leftIK.GetReachDistance(spot.position) > leftIK.MaxReachDistance + lead) return false;
 
         StartCoroutine(PushRoutine(door, spot));
