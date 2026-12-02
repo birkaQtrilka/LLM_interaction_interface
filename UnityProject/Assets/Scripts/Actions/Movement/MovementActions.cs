@@ -187,7 +187,7 @@ static class MovementActions
                 yield return StartTurn(agent, GetLookPos());
             }
 
-            yield return agent.StartCoroutine(BlendToIdle(agent));
+            agent.StartCoroutine(BlendToIdle(agent));
             arrived = true;
         }
 

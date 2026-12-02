@@ -818,7 +818,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5625d577598b0c64b818c580f45871c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Scripts::GrabTest
-  npc: {fileID: 1881582816}
+  npc: {fileID: 358253726}
   targetNames:
   - phone
   - phone (3)
