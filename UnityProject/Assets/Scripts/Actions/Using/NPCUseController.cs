@@ -134,10 +134,12 @@ public class NPCUseController : MonoBehaviour
             if (HasFloat(anim, _speedParameter)) anim.SetFloat(_speedParameter, profile.Speed);
 
             int hash = Animator.StringToHash(_useState);
-            anim.CrossFadeInFixedTime(hash, _blendTime, layer, 0f); // the loop below waits until the blend is done
+            anim.CrossFadeInFixedTime(hash, _blendTime, layer, 0f);
+            yield return null; // the blend only starts on the next animator update
 
+            // Wait until the blend into the new Use is done. Right after an earlier use, the old Use state is still current
             float waited = 0f;
-            while (anim.GetCurrentAnimatorStateInfo(layer).shortNameHash != hash)
+            while (anim.IsInTransition(layer) || anim.GetCurrentAnimatorStateInfo(layer).shortNameHash != hash)
             {
                 waited += Time.deltaTime;
                 if (waited > _stateEnterTimeout) { fail($"ItemUse layer never entered state '{_useState}'."); yield break; }
@@ -210,9 +212,8 @@ public class NPCUseController : MonoBehaviour
         if (anim != null)
         {
             int layer = (int)NPC_AnimLayer.ItemUse;
-            int current = anim.GetCurrentAnimatorStateInfo(layer).shortNameHash;
-            if (current == Animator.StringToHash(_useState) || current == Animator.StringToHash(_reachState))
-                anim.CrossFadeInFixedTime(Animator.StringToHash(_emptyState), _blendTime, layer); // only our own layer
+            // Always, because a use cancelled during its blend-in is not the current state yet. Only this controller uses this layer
+            anim.CrossFadeInFixedTime(Animator.StringToHash(_emptyState), _blendTime, layer);
 
             // The use clip stays in the slot while the arms blend out. Begin puts in the next clip anyway
             if (_slotOverridden && HasFloat(anim, _speedParameter)) anim.SetFloat(_speedParameter, 1f);
