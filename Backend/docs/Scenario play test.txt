@@ -29,9 +29,9 @@ Before you start:
 
 6. End of the scenario (#213)
    At Worsening shock (the last checkpoint since #212 was skipped), ask the Nurse to call the trauma surgeon.
-   The Console shows "Scenario finished" and the Finished form appears with the two 1 to 5 questions.
+   The Console shows "Scenario finished" and the Finished form appears with the general question, the movements a to k (each with Didn't see it) and 3 open questions.
    Fill it in and press Confirm. It says "Saved".
-   The session log has a "finished" entry with the reason and a "feedback" entry with the scores.
+   The session log has a "finished" entry with the reason and a "feedback" entry with each question and its score (0 means Didn't see it) and the open answers.
    After the end, no idle nudge comes and no new scenario_check turn is written.
 
 7. Failure stays visible

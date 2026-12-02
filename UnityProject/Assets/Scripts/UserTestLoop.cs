@@ -52,15 +52,35 @@ public class UserTestLoop : MonoBehaviour
     Label formStatus;
     VisualElement hud;
     VisualElement complete;
-    readonly Button[] naturalChoices = new Button[5];
-    readonly Button[] accurateChoices = new Button[5];
-    readonly Action[] naturalClicks = new Action[5];
-    readonly Action[] accurateClicks = new Action[5];
-    int naturalValue = -1;
-    int accurateValue = -1;
-    TextField naturalNote;
-    TextField accurateNote;
     Button confirmButton;
+
+    // The artist's questionnaire, word for word. Index 0 is about the whole session, 1 to 11 are the movements a to k
+    static readonly string[] ScoreQuestions =
+    {
+        "Does the general interaction look natural?",
+        "a. The NPC in an idle state",
+        "b. The NPC making non-verbal talking motions, like hand movements and looking at the player",
+        "c. The NPC giving non-verbal listening cues during the conversation, including head movements and hand movements",
+        "d. The NPC walking through the scene",
+        "e. The NPC turning in the scene",
+        "f. The NPC pointing to an object",
+        "g. The NPC interacting with objects",
+        "h. The NPC grabbing and holding the syringe",
+        "i. The NPC using the syringe",
+        "j. The NPC grabbing and holding the tray",
+        "k. The NPC showing something on the tray",
+    };
+    static readonly string[] OpenQuestions =
+    {
+        "Are there any movements that look unnatural or out of place?",
+        "Are there any movements that lack detail?",
+        "What movements/animations do you think are lacking on the NPC?",
+    };
+    // -1 is not answered yet, 0 is "Didn't see it", 1 to 5 is the score
+    readonly int[] scores = new int[ScoreQuestions.Length];
+    readonly TextField[] openFields = new TextField[OpenQuestions.Length];
+    // Every button and field of the form, so they can all be locked after saving
+    readonly List<VisualElement> formInputs = new();
 
     void OnEnable()
     {
@@ -90,7 +110,6 @@ public class UserTestLoop : MonoBehaviour
         {
             confirmButton.clicked -= OnConfirm;
         }
-        UnbindScores();
     }
 
     [ContextMenu("Show end form")]
@@ -109,7 +128,6 @@ public class UserTestLoop : MonoBehaviour
         {
             confirmButton.clicked -= OnConfirm;
         }
-        UnbindScores();
 
         hud = root.Q("hud");
         complete = root.Q("complete");
@@ -117,67 +135,69 @@ public class UserTestLoop : MonoBehaviour
         instructionLabel = root.Q<Label>("instruction");
         statusLabel = root.Q<Label>("status");
         formStatus = root.Q<Label>("form-status");
-        naturalNote = root.Q<TextField>("natural-note");
-        accurateNote = root.Q<TextField>("accurate-note");
         confirmButton = root.Q<Button>("confirm");
-        naturalValue = -1;
-        accurateValue = -1;
-        BindScores(root, "natural-score", naturalChoices, naturalClicks, PickNatural);
-        BindScores(root, "accurate-score", accurateChoices, accurateClicks, PickAccurate);
+        VisualElement questions = root.Q("questions");
+        if (questions != null) BuildQuestions(questions);
         if (confirmButton != null) confirmButton.clicked += OnConfirm;
         ShowCurrent();
     }
 
-    void BindScores(VisualElement root, string groupName, Button[] choices, Action[] clicks, Action<int> pick)
+    // The rows are made here from the question lists, so the UXML only holds an empty container
+    void BuildQuestions(VisualElement container)
     {
-        for (int i = 0; i < choices.Length; i++)
+        container.Clear();
+        formInputs.Clear();
+
+        for (int q = 0; q < ScoreQuestions.Length; q++)
         {
-            int score = i + 1;
-            Button button = root.Q<Button>(groupName + "-" + score);
-            choices[i] = button;
-            if (button == null) continue;
-            button.RemoveFromClassList("selected");
-            clicks[i] = () => pick(score);
-            button.clicked += clicks[i];
+            if (q == 1) container.Add(MakeLabel("Do the following interactions and the shown motions look natural?", "section"));
+            container.Add(MakeLabel(ScoreQuestions[q], "question"));
+
+            scores[q] = -1;
+            VisualElement row = new VisualElement();
+            row.AddToClassList("score");
+            List<Button> choices = new();
+            for (int s = 1; s <= 5; s++)
+                AddChoice(row, choices, q, s, s.ToString());
+            // The general question is about the whole session, so everyone saw it
+            if (q > 0) AddChoice(row, choices, q, 0, "Didn't see it");
+            container.Add(row);
+        }
+
+        for (int i = 0; i < OpenQuestions.Length; i++)
+        {
+            container.Add(MakeLabel(OpenQuestions[i], "question"));
+            container.Add(MakeLabel("Optional", "optional"));
+            TextField field = new TextField { multiline = true };
+            field.AddToClassList("note");
+            openFields[i] = field;
+            formInputs.Add(field);
+            container.Add(field);
         }
     }
 
-    void UnbindScores()
+    static Label MakeLabel(string text, string className)
     {
-        UnbindRow(naturalChoices, naturalClicks);
-        UnbindRow(accurateChoices, accurateClicks);
+        Label label = new Label(text);
+        label.AddToClassList(className);
+        return label;
     }
 
-    static void UnbindRow(Button[] choices, Action[] clicks)
+    void AddChoice(VisualElement row, List<Button> choices, int question, int score, string text)
     {
-        for (int i = 0; i < choices.Length; i++)
+        Button button = new Button { text = text };
+        button.AddToClassList("score-choice");
+        if (score == 0) button.AddToClassList("unseen");
+        // Only the clicked button in this row stays highlighted
+        button.clicked += () =>
         {
-            if (choices[i] != null && clicks[i] != null)
-                choices[i].clicked -= clicks[i];
-        }
-    }
-
-    void PickNatural(int score) => Pick(naturalChoices, ref naturalValue, score);
-
-    void PickAccurate(int score) => Pick(accurateChoices, ref accurateValue, score);
-
-    static void Pick(Button[] choices, ref int value, int score)
-    {
-        value = score;
-        for (int i = 0; i < choices.Length; i++)
-        {
-            if (choices[i] == null) continue;
-            if (i == score - 1) choices[i].AddToClassList("selected");
-            else choices[i].RemoveFromClassList("selected");
-        }
-    }
-
-    static void SetRowEnabled(Button[] choices, bool enabled)
-    {
-        foreach (Button choice in choices)
-        {
-            if (choice != null) choice.SetEnabled(enabled);
-        }
+            scores[question] = score;
+            foreach (Button other in choices) other.RemoveFromClassList("selected");
+            button.AddToClassList("selected");
+        };
+        choices.Add(button);
+        formInputs.Add(button);
+        row.Add(button);
     }
 
     void OnConfirm()
@@ -187,20 +207,20 @@ public class UserTestLoop : MonoBehaviour
             if (formStatus != null) formStatus.text = "The form is not set up";
             return;
         }
-        if (naturalValue < 1 || accurateValue < 1)
+        foreach (int score in scores)
         {
-            formStatus.text = "Choose a score from 1 to 5 for both questions";
+            if (score >= 0) continue;
+            formStatus.text = "Answer every scale question. Choose Didn't see it for a movement you did not see";
             return;
         }
 
+        string[] answers = new string[OpenQuestions.Length];
+        for (int i = 0; i < answers.Length; i++)
+            answers[i] = openFields[i] != null ? openFields[i].value : "";
+
         confirmButton.SetEnabled(false);
         formStatus.text = "Saving...";
-        string error = llmBackend.SubmitFeedback(
-            naturalValue,
-            naturalNote != null ? naturalNote.value : "",
-            accurateValue,
-            accurateNote != null ? accurateNote.value : ""
-        );
+        string error = llmBackend.SubmitFeedback(ScoreQuestions, scores, OpenQuestions, answers);
         if (error != null)
         {
             Debug.LogError(error);
@@ -209,10 +229,7 @@ public class UserTestLoop : MonoBehaviour
             return;
         }
 
-        SetRowEnabled(naturalChoices, false);
-        SetRowEnabled(accurateChoices, false);
-        if (naturalNote != null) naturalNote.SetEnabled(false);
-        if (accurateNote != null) accurateNote.SetEnabled(false);
+        foreach (VisualElement input in formInputs) input.SetEnabled(false);
         formStatus.text = "Saved";
     }
 

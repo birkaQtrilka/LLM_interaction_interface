@@ -41,7 +41,7 @@
 .complete {
     margin-top: 28px;
     padding: 20px 28px;
-    width: 520px;
+    width: 600px;
     border-radius: 16px;
     background-color: rgba(10, 16, 28, 0.82);
     backdrop-filter: blur(14px) tint(rgba(160, 230, 190, 0.2));
@@ -84,6 +84,30 @@
     border-color: rgba(245, 248, 252, 0.4);
     border-radius: 8px;
     -unity-text-align: middle-center;
+}
+
+/* Wider than the number buttons, so the text fits */
+.score-choice.unseen {
+    width: auto;
+    min-width: 110px;
+    max-width: none;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 13px;
+}
+
+/* 12 scale questions and 3 text fields do not fit on screen, so the list scrolls */
+.questions {
+    max-height: 600px;
+    margin-top: 4px;
+}
+
+.section {
+    margin-top: 18px;
+    font-size: 16px;
+    color: rgb(170, 205, 230);
+    -unity-font-style: bold;
+    white-space: normal;
 }
 
 .score-choice.selected {

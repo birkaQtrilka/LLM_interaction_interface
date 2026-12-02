@@ -46,14 +46,27 @@ public class LLMBackend : MonoBehaviour, ILLMBackend
         public string description;
     }
 
+    // 1 to 5, or 0 when the participant did not see that movement
+    [Serializable]
+    class ScoreAnswer
+    {
+        public string question;
+        public int score;
+    }
+
+    [Serializable]
+    class OpenAnswer
+    {
+        public string question;
+        public string answer;
+    }
+
     [Serializable]
     class FeedbackRequestBody
     {
         public string session_id;
-        public int natural;
-        public string natural_note;
-        public int accurate;
-        public string accurate_note;
+        public ScoreAnswer[] scores;
+        public OpenAnswer[] open;
         public string log_directory;
         public string description;
     }
@@ -136,22 +149,28 @@ public class LLMBackend : MonoBehaviour, ILLMBackend
     }
     
     // Runs to completion on the click, so stopping Play just after Confirm still keeps the form
-    public string SubmitFeedback(int natural, string naturalNote, int accurate, string accurateNote)
+    // Same index in each pair: scores[i] answers scoreQuestions[i], openAnswers[i] answers openQuestions[i]
+    public string SubmitFeedback(string[] scoreQuestions, int[] scores, string[] openQuestions, string[] openAnswers)
     {
         try
         {
             using (HttpClient client = new HttpClient())
             {
                 client.Timeout = TimeSpan.FromSeconds(5);
+                var scoreAnswers = new ScoreAnswer[scoreQuestions.Length];
+                for (int i = 0; i < scoreQuestions.Length; i++)
+                    scoreAnswers[i] = new ScoreAnswer { question = scoreQuestions[i], score = scores[i] };
+                var open = new OpenAnswer[openQuestions.Length];
+                for (int i = 0; i < openQuestions.Length; i++)
+                    open[i] = new OpenAnswer { question = openQuestions[i], answer = openAnswers[i] ?? "" };
+
                 var body = new FeedbackRequestBody
                 {
                     session_id = sessionId ?? "",
                     log_directory = logDirectory ?? "",
                     description = sessionDescription ?? "",
-                    natural = natural,
-                    natural_note = naturalNote ?? "",
-                    accurate = accurate,
-                    accurate_note = accurateNote ?? "",
+                    scores = scoreAnswers,
+                    open = open,
                 };
                 string json = JsonUtility.ToJson(body);
                 using StringContent content = new(json, Encoding.UTF8, "application/json");
