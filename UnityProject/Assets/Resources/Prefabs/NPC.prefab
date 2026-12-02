@@ -1795,7 +1795,6 @@ GameObject:
   m_Component:
   - component: {fileID: 8469090958763247480}
   - component: {fileID: 4238629370052864568}
-  - component: {fileID: 5287533040451229101}
   m_Layer: 0
   m_Name: TwoBone
   m_TagString: Untagged
@@ -1844,19 +1843,6 @@ MonoBehaviour:
     m_HintWeight: 1
     m_MaintainTargetPositionOffset: 0
     m_MaintainTargetRotationOffset: 0
---- !u!114 &5287533040451229101
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 346627599987279279}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44fbb9bbc0c79ba48bff0fc8de041db9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Scripts::RotateOnStart
-  rotation: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &362250147547135118
 GameObject:
   m_ObjectHideFlags: 0
@@ -21953,7 +21939,6 @@ GameObject:
   - component: {fileID: 267953748704511648}
   - component: {fileID: 8839951065712957184}
   - component: {fileID: 4870631558001936908}
-  - component: {fileID: 3656895291750152100}
   m_Layer: 0
   m_Name: RightArm
   m_TagString: Untagged
@@ -22049,19 +22034,6 @@ MonoBehaviour:
       y: 1
       z: 1
     m_MaintainOffset: 0
---- !u!114 &3656895291750152100
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3855374481501544501}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44fbb9bbc0c79ba48bff0fc8de041db9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Scripts::RotateOnStart
-  rotation: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &3857425781262553564
 GameObject:
   m_ObjectHideFlags: 0
