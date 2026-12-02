@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 // The label names who the look would pick
-// A sent line uses a name in the sentence first, then that look
+// A sent line that starts with a nurse's name goes to that nurse, otherwise to the look
 public class LookCast : MonoBehaviour
 {
     [SerializeField] float radius = 0.35f;
@@ -62,74 +62,45 @@ public class LookCast : MonoBehaviour
         return nurse != null;
     }
 
-    // True when the sentence itself decided, including a refusal for two names
+    // True when the sentence starts with a nurse's name, like "Nurse, check his pulse"
+    // A name later in the sentence is who the line is about, so the look decides
     bool TryDirectName(string sentence, out NPC nurse, out string reason)
     {
         nurse = null;
         reason = null;
         if (string.IsNullOrEmpty(sentence)) return false;
+        string text = sentence.TrimStart();
 
         for (int i = 0; i < nurses.Length; i++)
         {
             NPC candidate = nurses[i];
-            if (candidate == null || !MentionedAsAddressee(sentence, candidate.name)) continue;
-            if (nurse != null)
+            if (candidate == null || !StartsWithName(text, candidate.name)) continue;
+            // Same radius as the look, so a named nurse must be close enough to hear
+            if (eyes != null && DistanceFrom(candidate, eyes.transform.position) > socialRadius)
             {
-                nurse = null;
-                reason = "Name one nurse";
+                reason = candidate.name + " is too far away";
                 return true;
             }
             nurse = candidate;
-        }
-
-        if (nurse == null) return false;
-        reason = "Named: " + nurse.name;
-        return true;
-    }
-
-    static bool MentionedAsAddressee(string sentence, string name)
-    {
-        if (string.IsNullOrEmpty(name)) return false;
-        int from = 0;
-        while (from <= sentence.Length - name.Length)
-        {
-            int at = sentence.IndexOf(name, from, StringComparison.OrdinalIgnoreCase);
-            if (at < 0) return false;
-            from = at + 1;
-            if (!IsWholeName(sentence, at, name.Length)) continue;
-            if (IsGiveTarget(sentence, at)) continue;
+            reason = "Named: " + nurse.name;
             return true;
         }
         return false;
     }
 
-    // ")" and "," are not letters, so "NPC (1)," still counts as the whole name
-    static bool IsWholeName(string text, int at, int length)
+    // The boundary check stops "Nurse" from matching the start of "Nursery"
+    static bool StartsWithName(string text, string name)
     {
-        return IsBoundary(text, at - 1) && IsBoundary(text, at + length);
+        if (string.IsNullOrEmpty(name) || text.Length < name.Length) return false;
+        if (string.Compare(text, 0, name, 0, name.Length, StringComparison.OrdinalIgnoreCase) != 0)
+            return false;
+        return IsBoundary(text, name.Length);
     }
 
     static bool IsBoundary(string text, int index)
     {
         if (index < 0 || index >= text.Length) return true;
         return !char.IsLetterOrDigit(text[index]);
-    }
-
-    // The words just before the name are "to" or "give", so this name receives an object
-    static bool IsGiveTarget(string text, int index)
-    {
-        int end = index;
-        while (end > 0 && char.IsWhiteSpace(text[end - 1])) end--;
-        return EndsWithWord(text, end, "to") || EndsWithWord(text, end, "give");
-    }
-
-    static bool EndsWithWord(string text, int end, string word)
-    {
-        int start = end - word.Length;
-        if (start < 0) return false;
-        if (string.Compare(text, start, word, 0, word.Length, StringComparison.OrdinalIgnoreCase) != 0)
-            return false;
-        return IsBoundary(text, start - 1);
     }
 
     Choice Evaluate()
