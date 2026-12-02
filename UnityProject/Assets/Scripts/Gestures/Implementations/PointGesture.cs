@@ -29,7 +29,7 @@ public class PointGesture : IGestureHandler
             yield break;
         }
 
-        yield return ReachAnimation(agent, spot, (t) =>
+        yield return ReachAnimation(agent, AimPoint(spot), (t) =>
         {
             if (!started && t > .8f)
             {
@@ -39,7 +39,17 @@ public class PointGesture : IGestureHandler
         }, waitAfterReach: 2);
     }
 
-    public static IEnumerator ReachAnimation(NPC agent, Transform spot, System.Action<float> onReach, float waitAfterReach = 0)
+    // Middle of what the player sees. The pivot is often on the floor, for an NPC at its feet
+    static Vector3 AimPoint(Transform target)
+    {
+        Renderer[] renderers = target.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return target.position;
+        Bounds bounds = renderers[0].bounds;
+        foreach (Renderer r in renderers) bounds.Encapsulate(r.bounds);
+        return bounds.center;
+    }
+
+    public static IEnumerator ReachAnimation(NPC agent, Vector3 aim, System.Action<float> onReach, float waitAfterReach = 0)
     {
         GrabIK armAnimator = agent.Hand.IK;
         if (armAnimator == null)
@@ -49,13 +59,13 @@ public class PointGesture : IGestureHandler
         }
 
         // Reuses centralized turning calculation logic
-        yield return MovementActions.EnsureFacing(agent, spot.position, 40f);
+        yield return MovementActions.EnsureFacing(agent, aim, 40f);
 
         Pos startPose = armAnimator.GetCurrentHandPose();
         armAnimator.SetTargetPose(startPose.p, startPose.r);
 
         // Reuses kinematics offset and pointing calculations encapsulated directly in GrabIK
-        Pos targetPose = armAnimator.CalculatePointPose(spot.position);
+        Pos targetPose = armAnimator.CalculatePointPose(aim);
 
         yield return armAnimator.ArmReachPhase(startPose, targetPose, onReach);
         yield return new WaitForSeconds(waitAfterReach);
