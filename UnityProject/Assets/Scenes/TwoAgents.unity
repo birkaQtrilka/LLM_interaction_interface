@@ -3126,9 +3126,78 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a54fccf5db110945939d6670b0bc28c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Scripts::GrabbableItem
-  profile: {fileID: 11400000, guid: 28f53cd2e48ce7c44bc5a4410e71ff49, type: 2}
+  profile: {fileID: 11400000, guid: d411c56d993fde84f9131d7cbd4c00d5, type: 2}
   gripTarget: {fileID: 0}
   liveTweakGrabPoint: 0
+--- !u!1001 &1163069966
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.43491
+      objectReference: {fileID: 0}
+    - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.79126
+      objectReference: {fileID: 0}
+    - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -5.29281
+      objectReference: {fileID: 0}
+    - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5227366951400366142, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: _heldProfile
+      value: 
+      objectReference: {fileID: 11400000, guid: 55a08209d5c6fbb428753b188de2476d, type: 2}
+    - target: {fileID: 5227366951400366142, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: _categories.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5519898070862460786, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: liveTweakGrabPoint
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6636651077087383291, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      propertyPath: m_Name
+      value: DefaultUse
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
 --- !u!1 &1165020437
 GameObject:
   m_ObjectHideFlags: 0
@@ -59345,4 +59414,5 @@ SceneRoots:
   - {fileID: 1456499505}
   - {fileID: 313737930217285390}
   - {fileID: 1929844753340211604}
+  - {fileID: 1163069966}
   - {fileID: 8762581194662150895}
