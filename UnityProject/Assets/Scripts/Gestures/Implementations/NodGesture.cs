@@ -11,8 +11,8 @@ public class NodGesture : IGestureHandler
     public IEnumerator Execute(AgentSystem ctx, ActionData talkData, IReadOnlyDictionary<string, string> args, NPC agent)
     {
         string name = args["isPositive"] == "true" ? "nod" : "head_shake";
-        agent.Anim.Play(name, (int)NPC_AnimLayer.Gestures);
+        agent.Anim.Play(name, (int)NPC_AnimLayer.Head);
 
-        return Utils.MonitorAnimatorState(agent.Anim, name, (int)NPC_AnimLayer.Gestures);
+        return Utils.MonitorAnimatorState(agent.Anim, name, (int)NPC_AnimLayer.Head);
     }
 }

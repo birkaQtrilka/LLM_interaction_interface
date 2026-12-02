@@ -2276,10 +2276,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Scripts::GestureTest
   script:
+  - 'Hii [talkingHands] [headTilt]'
   - 'Hii [nod isPositive=true] i''m saying no [nod isPositive=false]'
   - 'Hii [nod isPositive=true] i''m saying no [thumbs_up]'
   - 'Hii [point target=phone]'
-  - 'Hii [talkingHands] [headTilt]'
   - 'Hii [lookAt target=phone]'
 --- !u!1 &856723457
 GameObject:

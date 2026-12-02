@@ -11,7 +11,7 @@ public class TiltGesture : IGestureHandler
 
     public IEnumerator Execute(AgentSystem ctx, ActionData talkData, IReadOnlyDictionary<string, string> args, NPC agent)
     {
-        agent.Anim.Play(animHash, (int)NPC_AnimLayer.Gestures);
-        yield return Utils.MonitorAnimatorState(agent.Anim, animHash, (int)NPC_AnimLayer.Gestures);
+        agent.Anim.Play(animHash, (int)NPC_AnimLayer.Head);
+        yield return Utils.MonitorAnimatorState(agent.Anim, animHash, (int)NPC_AnimLayer.Head);
     }
 }

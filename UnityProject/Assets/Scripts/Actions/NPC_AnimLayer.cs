@@ -5,4 +5,5 @@ public enum NPC_AnimLayer
     Arms = 2,
     Gestures = 3,
     ItemUse = 4,
+    Head = 5,
 }
