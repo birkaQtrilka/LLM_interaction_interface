@@ -1833,9 +1833,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.TwoBoneIKConstraint
   m_Weight: 1
   m_Data:
-    m_Root: {fileID: 782907755715340927}
-    m_Mid: {fileID: 1543107430540665992}
-    m_Tip: {fileID: 2603629546951758703}
+    m_Root: {fileID: 8061310117266413391}
+    m_Mid: {fileID: 9123041033346476744}
+    m_Tip: {fileID: 1711722425798509024}
     m_Target: {fileID: 8001841600984631360}
     m_Hint: {fileID: 2533606030933955247}
     m_TargetPositionWeight: 1
