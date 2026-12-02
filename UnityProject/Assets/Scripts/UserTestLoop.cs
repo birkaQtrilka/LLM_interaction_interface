@@ -16,6 +16,8 @@ public class UserTestLoop : MonoBehaviour
         HandOff,
         // Some agent must be on a marked spot they were not on when the message was sent
         ArriveAtSpot,
+        // Some agent must use the item after the message was sent. The target does not matter
+        Used,
     }
 
     [Serializable]
@@ -42,6 +44,8 @@ public class UserTestLoop : MonoBehaviour
     NPC holderAtSend;
     // Spot each agent occupied when this message was sent. Null means none
     readonly List<(NPC agent, string spot)> placesAtSend = new();
+    // History length when this message was sent, so only newer uses count
+    int historyAtSend;
     Label stepLabel;
     Label instructionLabel;
     Label statusLabel;
@@ -226,6 +230,8 @@ public class UserTestLoop : MonoBehaviour
             holderAtSend = FindHolder(step.targetName);
         if (step.goal == StepGoal.ArriveAtSpot)
             SnapshotPlaces();
+        if (step.goal == StepGoal.Used)
+            historyAtSend = agentSystem.contextLibrary.History.Count;
         statusLabel.text = "Waiting...";
 
         yield return null;
@@ -276,8 +282,24 @@ public class UserTestLoop : MonoBehaviour
             StepGoal.MoveToSpot => SomeAgentNear(step.targetName),
             StepGoal.HandOff => HandedOff(step.targetName),
             StepGoal.ArriveAtSpot => SomeAgentChangedSpot(),
+            StepGoal.Used => UsedSinceSend(step.targetName),
             _ => false,
         };
+    }
+
+    // Use.cs writes "Nurse used Ventilator" or "Nurse used Syringe on Tom" when a use finishes
+    bool UsedSinceSend(string itemName)
+    {
+        IReadOnlyList<string> history = agentSystem.contextLibrary.History;
+        for (int i = historyAtSend; i < history.Count; i++)
+        {
+            foreach (NPC agent in agentSystem.contextLibrary.agents)
+            {
+                string used = agent.name + " used " + itemName;
+                if (history[i] == used || history[i].StartsWith(used + " on ")) return true;
+            }
+        }
+        return false;
     }
 
     bool HandedOff(string itemName)

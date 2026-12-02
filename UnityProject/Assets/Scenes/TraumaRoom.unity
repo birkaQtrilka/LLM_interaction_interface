@@ -3411,10 +3411,18 @@ MonoBehaviour:
     goal: 5
     targetName: 
     surfaceName: 
+  - instruction: Ask the nurse to connect the monitor to Tom
+    goal: 6
+    targetName: MonitorLeads
+    surfaceName:
   - instruction: Ask the nurse to pick up the tray and show the syringe on it to the anesthesiologist
-    goal: 1
+    goal: 6
     targetName: Tray
-    surfaceName: 
+    surfaceName:
+  - instruction: Ask the anesthesiologist to take the syringe from the tray and draw blood from Tom
+    goal: 6
+    targetName: Syringe
+    surfaceName:
   waitForScenarioEnd: 1
 --- !u!1 &946514464
 GameObject:
