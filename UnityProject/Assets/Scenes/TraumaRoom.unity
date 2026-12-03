@@ -3496,30 +3496,72 @@ MonoBehaviour:
     goal: 0
     targetName: 
     surfaceName: 
+    speaker: Nurse
+    openLines:
+    - Morning, doctor. We're all here.
+    hintLines:
+    - We haven't really met yet. Say hi to the team, doctor.
+    - The whole team is here, doctor. Nobody has said hello yet.
   - instruction: Chat with the nurse about Tom, for example ask how he is doing
     goal: 0
     targetName: 
     surfaceName: 
+    speaker: Nurse
+    openLines:
+    - Tom's on the bed, doctor.
+    hintLines:
+    - I was here for the handover. You can ask me how he's doing.
+    - If you want to know anything about Tom, just ask me, doctor.
   - instruction: Ask where the intubation kit is
     goal: 0
     targetName: 
     surfaceName: 
+    speaker: Anesthesiologist
+    openLines:
+    - We're set up at the head, doctor.
+    hintLines:
+    - First time in this room? Ask if you can't find a kit.
+    - Everything is somewhere in this room, doctor. Ask us where the intubation kit is.
   - instruction: Ask someone to walk to another spot
     goal: 5
     targetName: 
     surfaceName: 
+    speaker: Nurse
+    openLines:
+    - Where do you want us, doctor?
+    hintLines:
+    - Tell us where to stand. I can move to another spot.
+    - We can stand somewhere else if you want, doctor. Just say where.
   - instruction: Ask the nurse to connect the monitor to Tom
     goal: 6
     targetName: MonitorLeads
     surfaceName: 
+    speaker: Nurse
+    openLines:
+    - Doctor, what do you need first?
+    hintLines:
+    - He isn't on the monitor yet. The leads are right here.
+    - We have no numbers on him yet, doctor. The monitor leads are ready.
   - instruction: Ask the nurse to pick up the tray and show the syringe on it to the anesthesiologist
     goal: 6
     targetName: Tray
     surfaceName: 
+    speaker: Nurse
+    openLines:
+    - The tray is ready, doctor.
+    hintLines:
+    - The syringe is on the tray. I can show it to the anesthesiologist.
+    - The anesthesiologist hasn't seen what's on the tray yet, doctor.
   - instruction: Ask the anesthesiologist to take the syringe from the tray and draw blood from Tom
     goal: 6
     targetName: Syringe
     surfaceName: 
+    speaker: Anesthesiologist
+    openLines:
+    - Do we need anything from his blood, doctor?
+    hintLines:
+    - The syringe is on the tray. I can draw blood from Tom.
+    - Nobody has taken blood from him yet, doctor. The syringe is ready on the tray.
   - instruction: Ask the nurse to place a second IV line in Tom
     goal: 6
     targetName: IVCannula

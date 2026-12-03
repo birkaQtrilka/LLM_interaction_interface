@@ -47,9 +47,11 @@ Done report after a procedure
     If the use fails (for example nobody holds the IntubationKit), no done line plays.
 
 Idle nudge (#211). IdleNudge sits on the AgentSystem object in TraumaRoom. Idle Seconds is 30, and it can be set lower for testing
-9. No nudge during the tutorial
-   Start the scene and say nothing. No nudge comes while the tutorial panel still shows a step.
-   Finish the last step (or use Show end form on UserTestLoop). About 30 seconds of silence later the first nudge comes. It shows in the chat as a normal NPC line.
+9. Nudges follow the tutorial step
+   Start the scene and say nothing. About 30 seconds later the Nurse says the open line of step 1 ("Morning, doctor. We're all here."). It shows in the chat as a normal NPC line.
+   30 seconds later comes a hint for step 1. The nudge never passes a step by itself: the panel stays on step 1.
+   Pass a step: the next nudge is the open line of the new step. While a step is open, no nudge is about the case (no IV, no intubation).
+   After the last step (or Show end form on UserTestLoop), the nudges are about the current checkpoint.
 
 10. Open question first, then a hint
     The first nudge at a checkpoint is an open question that names no procedure (Shock signs: "Doctor, I don't like how he looks. What's the plan?").
