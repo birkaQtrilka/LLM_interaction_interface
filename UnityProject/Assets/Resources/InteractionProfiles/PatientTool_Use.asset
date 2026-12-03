@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: PatientTool_Use
   m_EditorClassIdentifier: Scripts::UseInteractionProfile
   _motion: 0
-  _npcClip: {fileID: 8993902097722301239, guid: d13772c12e155b54a80e71598904025c, type: 3}
+  _npcClip: {fileID: 8993902097722301239, guid: 0a780aeb5614f9d409073870566cca80, type: 3}
   _speed: 1
   _contactTime: 0.5
-  _reachProfile: {fileID: 11400000, guid: 28f53cd2e48ce7c44bc5a4410e71ff49, type: 2}
+  _reachProfile: {fileID: 11400000, guid: d411c56d993fde84f9131d7cbd4c00d5, type: 2}
   _reachTimings: {fileID: 11400000, guid: 503d17447cd7edc46a0bc86e34e70e75, type: 2}
   _canUseOnSelf: 0
   _acceptedCategories: []
