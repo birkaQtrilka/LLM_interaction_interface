@@ -21,6 +21,8 @@ public class IdleNudge : MonoBehaviour
     const int NudgeActionId = -1;
 
     [SerializeField] AgentSystem system;
+    // Optional. While its steps are left there is no nudge, because a nudge could make an NPC use up an item a later step needs
+    [SerializeField] UserTestLoop tutorial;
     // Seconds without a player message, while nothing runs, before the nudge
     [SerializeField] float idleSeconds = 30f;
     // A checkpoint without an entry gets no nudge, for example the last one
@@ -57,8 +59,9 @@ public class IdleNudge : MonoBehaviour
     {
         // Nothing is left to nudge about after the end
         if (system.ScenarioFinished) return;
-        // Waiting for NPCs to finish acting is not idling
-        if (!system.IsSettled)
+        // Waiting for NPCs to finish acting is not idling, and neither is doing the tutorial steps.
+        // The timer stays at 0, so the first nudge does not fire the moment the tutorial ends
+        if (!system.IsSettled || (tutorial != null && tutorial.StepsLeft))
         {
             idleTime = 0f;
             return;

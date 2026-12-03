@@ -40,6 +40,8 @@ public class UserTestLoop : MonoBehaviour
 
     int current;
     bool waiting;
+    // True until the last step passes or the end form is shown. IdleNudge stays quiet until then
+    public bool StepsLeft => steps != null && current < steps.Length;
     // Who held the handoff item when this message was sent
     NPC holderAtSend;
     // Spot each agent occupied when this message was sent. Null means none

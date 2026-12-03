@@ -3637,6 +3637,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IdleNudge
   system: {fileID: 967212466}
+  tutorial: {fileID: 920100004}
   idleSeconds: 30
   nudges:
   - checkpoint: 1
