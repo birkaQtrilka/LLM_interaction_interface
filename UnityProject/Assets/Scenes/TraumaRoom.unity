@@ -3642,24 +3642,44 @@ MonoBehaviour:
   nudges:
   - checkpoint: 1
     speaker: Nurse
-    lines:
-    - Doctor, airway and breathing look fine. Shall I check his circulation?
-    - Doctor, do you want me to move on to his pulse and blood pressure?
+    openLines:
+    - Airway is clear and he's breathing fine, doctor. What do you want next?
+    - We're all set up here. Where do you want us to go from here?
+    - Doctor, how do you want to continue?
+    hintLines:
+    - I'd like to know his pulse and blood pressure, doctor. The monitor leads are right here.
+    - He looks pale to me. We should look at his circulation, his pulse and blood pressure.
+    - A and B look good. I think circulation is next, his pulse and blood pressure.
   - checkpoint: 2
     speaker: Nurse
-    lines:
-    - Doctor, he's pale and sweaty. Should I place a second IV line and draw blood for the lab?
-    - I'm worried about him, doctor. Do you want a second IV and a full lab panel?
+    openLines:
+    - Doctor, I don't like how he looks. What's the plan?
+    - He's getting pale and sweaty. What do you want us to do?
+    - Doctor, I'm worried about him. How do we go on?
+    hintLines:
+    - Heart rate 110 and pressure 90 over 65. If he's bleeding, one IV line won't be enough.
+    - He's going into shock, doctor. I'd want a second IV line in him.
+    - With this pressure he needs a second IV line. The cannula is ready.
   - checkpoint: 3
     speaker: Anesthesiologist
-    lines:
-    - He's not responding anymore. Do you want us to intubate him and put him on the ventilator?
-    - Doctor, he's lost consciousness. Shall we intubate?
+    openLines:
+    - Doctor, he's not responding to me anymore.
+    - Tom? Tom, can you hear me? Doctor, he's gone quiet.
+    - Doctor, he just lost consciousness. What do you want at the head?
+    hintLines:
+    - He can't protect his own airway like this. He needs a tube, and then the ventilator.
+    - He's unconscious, doctor. We should secure his airway. The intubation kit is ready.
+    - If we don't intubate him now, we'll lose the airway. After that he goes on the ventilator.
   - checkpoint: 4
     speaker: Nurse
-    lines:
-    - His blood pressure keeps dropping and that thigh is swelling. Should we call the trauma surgeon?
-    - Doctor, this looks like bleeding in the leg. Do you want the trauma surgeon here?
+    openLines:
+    - His pressure is still dropping, doctor. Where is he losing it?
+    - He's getting worse, even on the ventilator. What are we missing?
+    - Doctor, it's seventy over forty now. What do you want to do?
+    hintLines:
+    - Look at his left thigh, doctor. It's red and very swollen. I think he's bleeding in there.
+    - This bleeding is in his leg, and we can't stop it here. He needs a surgeon.
+    - That thigh keeps swelling. Someone should call the trauma surgeon.
 --- !u!1 &978826009
 GameObject:
   m_ObjectHideFlags: 0
