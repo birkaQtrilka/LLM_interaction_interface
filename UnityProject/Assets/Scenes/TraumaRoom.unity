@@ -3678,8 +3678,8 @@ MonoBehaviour:
     - Doctor, it's seventy over forty now. What do you want to do?
     hintLines:
     - Look at his left thigh, doctor. It's red and very swollen. I think he's bleeding in there.
-    - This bleeding is in his leg, and we can't stop it here. He needs a surgeon.
-    - That thigh keeps swelling. Someone should call the trauma surgeon.
+    - This bleeding is in his leg, doctor, and nothing we have in this room will stop it.
+    - That thigh keeps swelling, doctor. Who can stop bleeding like that? It's your call.
 --- !u!1 &978826009
 GameObject:
   m_ObjectHideFlags: 0

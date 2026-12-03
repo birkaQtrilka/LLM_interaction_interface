@@ -70,7 +70,7 @@ Idle nudge (#211). IdleNudge sits on the AgentSystem object in TraumaRoom. Idle 
     After the case moves on, the next nudge is an open question about the new state. At Loss of consciousness the Anesthesiologist says them. After the scenario has finished no nudge comes.
 
 15. The nudge does not advance the case
-    At Worsening shock, let the Nurse's hint ("That thigh keeps swelling. Someone should call the trauma surgeon.") play. The scenario check that follows says advanced=False, because the physician has not asked yet.
+    At Worsening shock, let the Nurse's hint ("That thigh keeps swelling, doctor. Who can stop bleeding like that? It's your call.") play. The scenario check that follows says advanced=False, because the physician has not asked yet.
 
 16. Wrong speaker name stays visible
     Until #203 renames the NPCs, a nudge fails with "System: Idle nudge failed: Couldn't find agent with name Nurse" in the chat and an error in the Console.
