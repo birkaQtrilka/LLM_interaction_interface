@@ -409,6 +409,15 @@ MonoBehaviour:
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
+  - transform: {fileID: 252342324}
+    description: Tray for carrying tools. To show what is on it to someone, the agent holding the Tray moves to that person, then uses the Tray on itself
+    neighborDistanceThreshold: 1
+    grabbable: 1
+    usableOn: []
+    neighbors: []
+    boundingBox:
+      m_Center: {x: 0, y: 0, z: 0}
+      m_Extent: {x: 0, y: 0, z: 0}
   - transform: {fileID: 920020052}
     description: Trauma scissors for cutting off clothing
     neighborDistanceThreshold: 1
@@ -488,6 +497,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &252342324 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+  m_PrefabInstance: {fileID: 979964639}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &347292159
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3389,7 +3403,35 @@ MonoBehaviour:
   agentSystem: {fileID: 967212466}
   panelRenderer: {fileID: 920100003}
   llmBackend: {fileID: 522124488}
-  steps: []
+  steps:
+  - instruction: Welcome the team
+    goal: 0
+    targetName: 
+    surfaceName: 
+  - instruction: Chat with the nurse about Tom, for example ask how he is doing
+    goal: 0
+    targetName: 
+    surfaceName: 
+  - instruction: Ask where the intubation kit is
+    goal: 0
+    targetName: 
+    surfaceName: 
+  - instruction: Ask someone to walk to another spot
+    goal: 5
+    targetName: 
+    surfaceName: 
+  - instruction: Ask the nurse to connect the monitor to Tom
+    goal: 6
+    targetName: MonitorLeads
+    surfaceName:
+  - instruction: Ask the nurse to pick up the tray and show the syringe on it to the anesthesiologist
+    goal: 6
+    targetName: Tray
+    surfaceName:
+  - instruction: Ask the anesthesiologist to take the syringe from the tray and draw blood from Tom
+    goal: 6
+    targetName: Syringe
+    surfaceName:
   waitForScenarioEnd: 1
 --- !u!1 &946514464
 GameObject:
@@ -3621,7 +3663,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -16.495
+      value: -16.354
       objectReference: {fileID: 0}
     - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3657,7 +3699,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1563165115}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
 --- !u!4 &1007799866 stripped
@@ -4394,35 +4439,35 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 252342324}
     m_Modifications:
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -39.1359
+      value: 0.049102783
       objectReference: {fileID: 0}
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.6977
+      value: -0.0009994525
       objectReference: {fileID: 0}
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -16.058
+      value: 0.012000086
       objectReference: {fileID: 0}
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071065
+      value: 0.49999976
       objectReference: {fileID: 0}
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0.49999976
       objectReference: {fileID: 0}
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: -0.50000024
       objectReference: {fileID: 0}
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.7071072
+      value: 0.50000024
       objectReference: {fileID: 0}
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -5021,5 +5066,4 @@ SceneRoots:
   - {fileID: 1908651655}
   - {fileID: 1439642600}
   - {fileID: 979964639}
-  - {fileID: 1563165114}
   - {fileID: 920019002}

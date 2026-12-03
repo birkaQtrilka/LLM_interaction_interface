@@ -24,12 +24,20 @@ class SessionRequestBody(BaseModel):
     log_directory: str = ""
     description: str = ""
 
+# The question text is stored with each answer, so the log can be read without the Unity code
+class ScoreAnswer(BaseModel):
+    question: str
+    # 1 to 5, or 0 when the participant did not see that movement
+    score: int
+
+class OpenAnswer(BaseModel):
+    question: str
+    answer: str = ""
+
 class FeedbackRequestBody(BaseModel):
     session_id: str
-    natural: int
-    natural_note: str = ""
-    accurate: int
-    accurate_note: str = ""
+    scores: list[ScoreAnswer]
+    open: list[OpenAnswer] = []
     log_directory: str = ""
     description: str = ""
 

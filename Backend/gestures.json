@@ -23,5 +23,10 @@
     "name": "headTilt",
     "args": "",
     "doc": "the speaking agent plays a head tilt animation. Use it to express confusion or in a context when the agent is asking for more information."
+  },
+  {
+    "name": "thumbs_up",
+    "args": "",
+    "doc": "the speaking agent gives a thumbs up with its hand. Use it to confirm that something is done or is fine, for example 'All good'. Do not combine it with talkingHands or point in the same line."
   }
 ]

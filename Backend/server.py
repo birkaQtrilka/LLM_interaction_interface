@@ -381,17 +381,16 @@ def session_error(body: ErrorRequestBody) -> dict:
 
 @app.post("/v1/session/feedback")
 def session_feedback(body: FeedbackRequestBody) -> dict:
-    if body.natural < 1 or body.natural > 5 or body.accurate < 1 or body.accurate > 5:
-        raise HTTPException(status_code=400, detail="Scores must be from 1 to 5")
+    # 0 is allowed, it means "Didn't see it"
+    if any(a.score < 0 or a.score > 5 for a in body.scores):
+        raise HTTPException(status_code=400, detail="Scores must be from 1 to 5, or 0 for not seen")
     path = session_path(body.session_id, body.log_directory)
     if not path.exists():
         raise HTTPException(status_code=404, detail="Session log was not found")
     data = json.loads(path.read_text())
     data["feedback"] = {
-        "natural": body.natural,
-        "natural_note": body.natural_note,
-        "accurate": body.accurate,
-        "accurate_note": body.accurate_note,
+        "scores": [a.model_dump() for a in body.scores],
+        "open": [a.model_dump() for a in body.open],
     }
     write_session(path, data)
     return {"session_id": path.stem}
