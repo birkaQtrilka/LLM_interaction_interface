@@ -27,6 +27,11 @@ public class UserTestLoop : MonoBehaviour
         public StepGoal goal;
         public string targetName;
         public string surfaceName;
+        // Idle nudge while this step is open, see IdleNudge. Exact name of the NPC that says it
+        public string speaker;
+        // First nudge: an open line. Later nudges: a hint that names what the step needs
+        [TextArea] public string[] openLines;
+        [TextArea] public string[] hintLines;
     }
 
     [SerializeField] AgentSystem agentSystem;
@@ -40,8 +45,8 @@ public class UserTestLoop : MonoBehaviour
 
     int current;
     bool waiting;
-    // True until the last step passes or the end form is shown. IdleNudge stays quiet until then
-    public bool StepsLeft => steps != null && current < steps.Length;
+    // The open step, or null once the last step passed or the end form is shown. IdleNudge reads it
+    public Step CurrentStep => steps != null && current < steps.Length ? steps[current] : null;
     // Who held the handoff item when this message was sent
     NPC holderAtSend;
     // Spot each agent occupied when this message was sent. Null means none
