@@ -40,6 +40,12 @@ Before you start:
 8. Other scenes stay quiet
    Play UserTest and give an order. No "Scenario check" line appears, and the backend gets no /v1/scenario/check call.
 
+Done report after a procedure
+8b. The NPC says when it is done
+    Ask the Anesthesiologist to intubate Tom (when he is unconscious). After the use on Tom finishes, the same NPC says a short line such as "Done, Tom is intubated." The line comes after the use, not before.
+    The answer in the backend terminal has that talk with the use's id in runAfter.
+    If the use fails (for example nobody holds the IntubationKit), no done line plays.
+
 Idle nudge (#211). IdleNudge sits on the AgentSystem object in TraumaRoom. Idle Seconds is 30, and it can be set lower for testing
 9. No nudge during the tutorial
    Start the scene and say nothing. No nudge comes while the tutorial panel still shows a step.
