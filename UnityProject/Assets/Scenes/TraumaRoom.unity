@@ -3443,7 +3443,23 @@ MonoBehaviour:
   - instruction: Ask the anesthesiologist to take the syringe from the tray and draw blood from Tom
     goal: 6
     targetName: Syringe
-    surfaceName: 
+    surfaceName:
+  - instruction: Ask the nurse to place a second IV line in Tom
+    goal: 6
+    targetName: IVCannula
+    surfaceName:
+  - instruction: Ask the anesthesiologist to intubate Tom
+    goal: 6
+    targetName: IntubationKit
+    surfaceName:
+  - instruction: Ask the anesthesia assistant to connect Tom to the ventilator
+    goal: 6
+    targetName: Ventilator
+    surfaceName:
+  - instruction: Ask for the trauma surgeon
+    goal: 0
+    targetName:
+    surfaceName:
   waitForScenarioEnd: 1
 --- !u!1 &946514464
 GameObject:
