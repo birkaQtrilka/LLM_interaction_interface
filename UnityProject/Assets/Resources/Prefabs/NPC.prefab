@@ -1795,7 +1795,6 @@ GameObject:
   m_Component:
   - component: {fileID: 8469090958763247480}
   - component: {fileID: 4238629370052864568}
-  - component: {fileID: 5287533040451229101}
   m_Layer: 0
   m_Name: TwoBone
   m_TagString: Untagged
@@ -1834,9 +1833,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.TwoBoneIKConstraint
   m_Weight: 1
   m_Data:
-    m_Root: {fileID: 782907755715340927}
-    m_Mid: {fileID: 1543107430540665992}
-    m_Tip: {fileID: 2603629546951758703}
+    m_Root: {fileID: 8061310117266413391}
+    m_Mid: {fileID: 9123041033346476744}
+    m_Tip: {fileID: 1711722425798509024}
     m_Target: {fileID: 8001841600984631360}
     m_Hint: {fileID: 2533606030933955247}
     m_TargetPositionWeight: 1
@@ -1844,19 +1843,6 @@ MonoBehaviour:
     m_HintWeight: 1
     m_MaintainTargetPositionOffset: 0
     m_MaintainTargetRotationOffset: 0
---- !u!114 &5287533040451229101
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 346627599987279279}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44fbb9bbc0c79ba48bff0fc8de041db9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Scripts::RotateOnStart
-  rotation: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &362250147547135118
 GameObject:
   m_ObjectHideFlags: 0
@@ -13184,6 +13170,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
+  - {fileID: 4070517477763241977}
   - {fileID: 6816558673445264426}
   - {fileID: 3440937707871064362}
   - {fileID: 2749927584805381432}
@@ -13648,6 +13635,8 @@ MonoBehaviour:
   - m_Rig: {fileID: 5592137070571317825}
     m_Active: 1
   - m_Rig: {fileID: 8532754819157914126}
+    m_Active: 1
+  - m_Rig: {fileID: 8041596931474496692}
     m_Active: 1
   m_Effectors:
   - m_Transform: {fileID: 2695724760904304491}
@@ -15466,8 +15455,8 @@ MonoBehaviour:
     chestTarget: {fileID: 1469614717371196065}
     maxWeight: 0.624
   gizmos: 0
-  handForward: {x: 0.94, y: 0, z: 0}
-  handUp: {x: 0.88, y: 0, z: 0}
+  handForward: {x: -0.97, y: 0.24, z: 0.03}
+  handUp: {x: 0, y: -1, z: 0}
 --- !u!1 &2966557817098835737
 GameObject:
   m_ObjectHideFlags: 0
@@ -21954,8 +21943,6 @@ GameObject:
   m_Component:
   - component: {fileID: 267953748704511648}
   - component: {fileID: 8839951065712957184}
-  - component: {fileID: 4870631558001936908}
-  - component: {fileID: 3656895291750152100}
   m_Layer: 0
   m_Name: RightArm
   m_TagString: Untagged
@@ -22004,66 +21991,6 @@ MonoBehaviour:
     m_HintWeight: 1
     m_MaintainTargetPositionOffset: 0
     m_MaintainTargetRotationOffset: 0
---- !u!114 &4870631558001936908
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3855374481501544501}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fdb90b913935e644baaa86c076d788e0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.MultiRotationConstraint
-  m_Weight: 1
-  m_Data:
-    m_ConstrainedObject: {fileID: 2603629546951758703}
-    m_SourceObjects:
-      m_Length: 1
-      m_Item0:
-        transform: {fileID: 71292551022944862}
-        weight: 1
-      m_Item1:
-        transform: {fileID: 0}
-        weight: 0
-      m_Item2:
-        transform: {fileID: 0}
-        weight: 0
-      m_Item3:
-        transform: {fileID: 0}
-        weight: 0
-      m_Item4:
-        transform: {fileID: 0}
-        weight: 0
-      m_Item5:
-        transform: {fileID: 0}
-        weight: 0
-      m_Item6:
-        transform: {fileID: 0}
-        weight: 0
-      m_Item7:
-        transform: {fileID: 0}
-        weight: 0
-    m_Offset: {x: 0, y: -76.8, z: -13.8}
-    m_ConstrainedAxes:
-      x: 1
-      y: 1
-      z: 1
-    m_MaintainOffset: 0
---- !u!114 &3656895291750152100
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3855374481501544501}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44fbb9bbc0c79ba48bff0fc8de041db9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Scripts::RotateOnStart
-  rotation: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &3857425781262553564
 GameObject:
   m_ObjectHideFlags: 0
@@ -23906,8 +23833,8 @@ MonoBehaviour:
     chestTarget: {fileID: 1469614717371196065}
     maxWeight: 0.642
   gizmos: 0
-  handForward: {x: 0, y: -1, z: 0}
-  handUp: {x: 0, y: 0, z: 1}
+  handForward: {x: 0.97, y: -0.24, z: -0.03}
+  handUp: {x: 0, y: 1, z: 0}
 --- !u!1 &4176274059025147445
 GameObject:
   m_ObjectHideFlags: 0
@@ -57137,3 +57064,124 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5793754155869569828}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6612096492104951783
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4070517477763241977}
+  - component: {fileID: 8041596931474496692}
+  m_Layer: 0
+  m_Name: Rig_Twist
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4070517477763241977
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6612096492104951783}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8415137685221798238}
+  m_Father: {fileID: 2695724760904304491}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8041596931474496692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6612096492104951783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70b342d8ce5c2fd48b8fa3147d48d1d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.Rig
+  m_Weight: 1
+  m_Effectors: []
+--- !u!1 &5691913729896791098
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8415137685221798238}
+  - component: {fileID: 2639224549008345730}
+  m_Layer: 0
+  m_Name: RightForearmTwist
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8415137685221798238
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5691913729896791098}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4070517477763241977}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2639224549008345730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5691913729896791098}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a4834896bd86034eb2aacc65cb0c593, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.TwistCorrection
+  m_Weight: 1
+  m_Data:
+    m_Source: {fileID: 2603629546951758703}
+    m_TwistAxis: 0
+    m_TwistNodes:
+      m_Length: 2
+      m_Item0:
+        transform: {fileID: 2249468013513301265}
+        weight: 0.8
+      m_Item1:
+        transform: {fileID: 3965531346168008346}
+        weight: 0.2
+      m_Item2:
+        transform: {fileID: 0}
+        weight: 0
+      m_Item3:
+        transform: {fileID: 0}
+        weight: 0
+      m_Item4:
+        transform: {fileID: 0}
+        weight: 0
+      m_Item5:
+        transform: {fileID: 0}
+        weight: 0
+      m_Item6:
+        transform: {fileID: 0}
+        weight: 0
+      m_Item7:
+        transform: {fileID: 0}
+        weight: 0

@@ -12,6 +12,8 @@ public class HandController : MonoBehaviour
     [Tooltip("Child of the right hand bone")]
     [SerializeField] Transform holdPoint;
     [SerializeField] AnimationClip grabPh, holdPh, releasePh;
+    [Tooltip("Seconds a grabbed item takes to slide from where the hand touched it into its held pose")]
+    [SerializeField] float slideIntoHandTime = 0.4f;
 
     [Header("No-IK Grab")]
     [Tooltip("Seconds before contact fires when a grab runs without IK.")]
@@ -94,7 +96,7 @@ public class HandController : MonoBehaviour
         {
             if (item == null) return;
             if (item.Holder != null) item.Holder.ForceRelease();
-            Attach(item);
+            Attach(item, slide: true);
             onGrabbed?.Invoke();
         }
 
@@ -168,7 +170,7 @@ public class HandController : MonoBehaviour
         State = HandState.Empty;
     }
 
-    void Attach(GrabbableItem item)
+    void Attach(GrabbableItem item, bool slide = false)
     {
         Held = item;
         item.Holder = this;
@@ -176,9 +178,32 @@ public class HandController : MonoBehaviour
 
         Transform tr = item.transform;
         tr.SetParent(holdPoint, true);
-        ApplyHeldPose(item);
+        if (slide) StartCoroutine(SlideIntoHand(item));
+        else ApplyHeldPose(item);
 
         anim.SetBool("Holding", true);
+    }
+
+    // Moves the item to its held pose over a short time, so it does not jump when the hand touches it
+    IEnumerator SlideIntoHand(GrabbableItem item)
+    {
+        Transform tr = item.transform;
+        Vector3 startPos = tr.localPosition;
+        Quaternion startRot = tr.localRotation;
+        ApplyHeldPose(item); // only to read the end pose, it is undone below in the same frame
+        Vector3 endPos = tr.localPosition;
+        Quaternion endRot = tr.localRotation;
+
+        // Local to the hold point, so the item follows the hand while it slides
+        for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.01f, slideIntoHandTime))
+        {
+            if (Held != item) yield break; // released or given away meanwhile
+            float k = Mathf.SmoothStep(0f, 1f, t);
+            tr.localPosition = Vector3.Lerp(startPos, endPos, k);
+            tr.localRotation = Quaternion.Slerp(startRot, endRot, k);
+            yield return null;
+        }
+        if (Held == item) ApplyHeldPose(item);
     }
 
     public void ApplyHeldPose(GrabbableItem item)

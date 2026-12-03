@@ -30,6 +30,8 @@ public class ChatManager : MonoBehaviour
     {
         input.interactable =    isActive;
         if(inputBtn != null) inputBtn.interactable = isActive;
+        // Disabling the field drops focus, so give it back when typing is allowed again
+        if (isActive) input.ActivateInputField();
     }
 
     private void OnSubmit(string txt)
@@ -48,6 +50,8 @@ public class ChatManager : MonoBehaviour
 
         AddChat(nurse != null ? "to " + nurse.name + ": " + txt : "You: " + txt);
         input.text = string.Empty;
+        // Enter deselects the field by default; reselect so the next message can be typed right away
+        input.ActivateInputField();
 
         OnTextSent?.Invoke(txt);
     }
