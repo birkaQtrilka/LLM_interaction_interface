@@ -6,7 +6,7 @@ public class PointGesture : IGestureHandler
 {
     public string Name => "point";
     public string Layer => "hands";
-
+    public const float POINT_OFFSET = 0.0f;
     public IEnumerator Execute(
         AgentSystem ctx,
         ActionData talkData,
@@ -21,7 +21,7 @@ public class PointGesture : IGestureHandler
         }
 
         bool started = false;
-        Transform spot = ctx.GetObject(target)?.transform ?? ctx.GetAgent(target)?.transform;
+        Transform spot = ctx.GetAny(target);
 
         if (spot == null)
         {
@@ -41,10 +41,13 @@ public class PointGesture : IGestureHandler
 
     public static IEnumerator ReachAnimation(NPC agent, Transform spot, System.Action<float> onReach, float waitAfterReach = 0)
     {
+        float lookSeconds = waitAfterReach + 2f;
+        System.Func<Vector3> getSpot = () => spot != null ? spot.position : agent.transform.position + agent.transform.forward;
+
         // A/B control: no arm IK, only the plain Gestures-layer clip
         if (agent.Hand != null && agent.Hand.ControlMode)
         {
-            yield return MovementActions.EnsureFacing(agent, spot.position, 40f);
+            yield return MovementActions.FaceOrLook(agent, getSpot, lookSeconds);
             onReach?.Invoke(1f);
             yield return new WaitForSeconds(waitAfterReach);
             agent.Anim.CrossFadeInFixedTime("Empty", 0.2f, (int)NPC_AnimLayer.Gestures);
@@ -59,13 +62,13 @@ public class PointGesture : IGestureHandler
         }
 
         // Reuses centralized turning calculation logic
-        yield return MovementActions.EnsureFacing(agent, spot.position, 40f);
+        yield return MovementActions.FaceOrLook(agent, getSpot, lookSeconds);
 
         Pos startPose = armAnimator.GetCurrentHandPose();
         armAnimator.SetTargetPose(startPose.p, startPose.r);
 
         // Reuses kinematics offset and pointing calculations encapsulated directly in GrabIK
-        Pos targetPose = armAnimator.CalculatePointPose(spot.position);
+        Pos targetPose = armAnimator.CalculatePointPose(spot.position, POINT_OFFSET);
 
         yield return armAnimator.ArmReachPhase(startPose, targetPose, onReach);
         yield return new WaitForSeconds(waitAfterReach);

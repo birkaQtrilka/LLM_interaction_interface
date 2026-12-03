@@ -94,15 +94,9 @@ public class TurnAngleTest : MyTest
 
         Debug.Log("[TurnTest] Starting turn precision tests.");
 
-        int passed = 0;
-        int failed = 0;
-
         foreach (TurnCase testCase in Cases)
         {
             yield return StartCoroutine(RunTurnCase(testCase));
-
-            // Results are tracked through the case coroutine's result.
-            // Each case logs its own result.
         }
 
         Debug.Log("[TurnTest] All turn cases completed.");

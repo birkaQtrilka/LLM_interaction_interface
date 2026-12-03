@@ -2090,7 +2090,6 @@ Transform:
   - {fileID: 1428820120}
   - {fileID: 1165020438}
   - {fileID: 637763068}
-  - {fileID: 1916714151}
   - {fileID: 854060013}
   - {fileID: 342554028}
   - {fileID: 175758259}
@@ -2321,7 +2320,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &854060013
 Transform:
   m_ObjectHideFlags: 0
@@ -3264,7 +3263,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1266590889
 Transform:
   m_ObjectHideFlags: 0
@@ -3708,7 +3707,7 @@ MonoBehaviour:
   m_Center: {x: 0, y: 2, z: 0}
   m_LayerMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 127
   m_UseGeometry: 0
   m_DefaultArea: 0
   m_GenerateLinks: 0
@@ -3763,10 +3762,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1791667219092404932, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 2814251552981399850, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.945
@@ -3815,10 +3810,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: NPC1
       objectReference: {fileID: 0}
-    - target: {fileID: 7143666008480823539, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3856,7 +3847,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1916714151
 Transform:
   m_ObjectHideFlags: 0
@@ -3865,12 +3856,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1916714150}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -12.23199, y: 5.07384, z: -7.28814}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 737304171}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1916714152
 MonoBehaviour:
@@ -4221,7 +4212,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2078246107
 RectTransform:
   m_ObjectHideFlags: 0
@@ -57387,6 +57378,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SpringDoor
       objectReference: {fileID: 0}
+    - target: {fileID: 3669506068394897618, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
     - target: {fileID: 3967398491629827996, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.227
@@ -57426,6 +57421,10 @@ PrefabInstance:
     - target: {fileID: 3967398491629827996, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8738240488299479290, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -59410,6 +59409,7 @@ SceneRoots:
   - {fileID: 350265484}
   - {fileID: 1881582815}
   - {fileID: 1121465740231128858}
+  - {fileID: 1916714151}
   - {fileID: 737304171}
   - {fileID: 1456499505}
   - {fileID: 313737930217285390}

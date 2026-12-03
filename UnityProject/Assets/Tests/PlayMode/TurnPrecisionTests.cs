@@ -42,7 +42,7 @@ public class TurnPrecisionTests
             TestScenePath, new LoadSceneParameters(LoadSceneMode.Single));
         yield return null;
 
-        npc = Object.FindFirstObjectByType<NPC>();
+        npc = Object.FindAnyObjectByType<NPC>();
         Assert.IsNotNull(npc, $"No NPC found in {TestScenePath}");
         Assert.IsNotNull(npc.Anim, "NPC has no Animator");
         Assert.IsTrue(npc.Nav.isOnNavMesh, "NPC is not on a NavMesh, so nav.isStopped would misbehave");
