@@ -345,7 +345,6 @@ public class GrabIK : MonoBehaviour
                 else finalPoseFrames = 0;
 
                 yield return null;
-                LogArmDivergence(); // TEMP diagnostic for the arm flip, remove after
                 if (finalPoseFrames >= 2) break;
             }
 
@@ -382,40 +381,6 @@ public class GrabIK : MonoBehaviour
         {
             if (version == reachVersion) ResetReach();
         }
-    }
-
-    // TEMP diagnostic for the arm flip, remove after
-    // Logs each frame the posed hand is far from the IK target, with everything that can move the arm
-    private void LogArmDivergence()
-    {
-        float gap = Vector3.Distance(hand.position, handTarget.position);
-        if (gap < 0.25f && armRig.weight < 0.5f) return; // also log the calm frames before the flip
-        var sb = new System.Text.StringBuilder();
-        sb.Append($"[ArmFlip] frame {Time.frameCount} t={Time.time:0.00} gap={gap:0.00} armW={armRig.weight:0.00} ");
-        sb.Append($"target={handTarget.position} hand={hand.position} lean={leanWeight:0.00} crouch={appliedCrouchDepth:0.00} ");
-        sb.Append($"crouchRigW={(crouch.rig != null ? crouch.rig.weight : -1f):0.00} twistW={twistWeight:0.00}");
-
-        // Arm geometry after all rigs ran: a shoulder, b elbow, c hand, t target, h elbow hint
-        Vector3 a = upperArm.position, b = forearm.position, c = hand.position, t = handTarget.position, h = elbowHint.position;
-        Vector3 axis = (t - a).normalized;
-        Vector3 elbowSide = Vector3.ProjectOnPlane(b - a, axis), hintSide = Vector3.ProjectOnPlane(h - a, axis);
-        sb.Append($"\n  shoulder={a} elbow={b} hint={h} armLen={ArmLength:0.00} targetDist={Vector3.Distance(a, t):0.00}");
-        // 0 when the hand lies on the shoulder-target line, which is what two-bone IK should produce
-        sb.Append($" handOffLine={Vector3.Angle(c - a, t - a):0.0}deg");
-        // Angle between elbow and hint around the shoulder-target line, near 180 means the hint is on the far side
-        sb.Append($" elbowVsHint={Vector3.Angle(elbowSide, hintSide):0.0}deg elbowOff={elbowSide.magnitude:0.000} hintOff={hintSide.magnitude:0.000}");
-        if (reachAnimator != null)
-        {
-            // Only the Arms layer matters here, the other layers were empty in the last log
-            for (int i = 0; i < reachAnimator.layerCount; i++)
-            {
-                if (reachAnimator.GetLayerName(i) != "Arms") continue;
-                sb.Append($"\n  layer {reachAnimator.GetLayerName(i)} w={reachAnimator.GetLayerWeight(i):0.00}:");
-                foreach (var info in reachAnimator.GetCurrentAnimatorClipInfo(i)) sb.Append($" {info.clip.name}({info.weight:0.00})");
-                foreach (var info in reachAnimator.GetNextAnimatorClipInfo(i)) sb.Append($" ->{info.clip.name}({info.weight:0.00})");
-            }
-        }
-        Debug.Log(sb.ToString(), this);
     }
 
     private void ResetPostureState()
