@@ -37,7 +37,7 @@ public class PointGesture : IGestureHandler
             yield break;
         }
 
-        yield return ReachAnimation(agent, AimPoint(spot), (t) =>
+        yield return ReachAnimation(agent, spot, (t) =>
         {
             if (!started && t > .8f)
             {
@@ -47,17 +47,7 @@ public class PointGesture : IGestureHandler
         }, waitAfterReach: 2);
     }
 
-    // Middle of what the player sees. The pivot is often on the floor, for an NPC at its feet
-    static Vector3 AimPoint(Transform target)
-    {
-        Renderer[] renderers = target.GetComponentsInChildren<Renderer>();
-        if (renderers.Length == 0) return target.position;
-        Bounds bounds = renderers[0].bounds;
-        foreach (Renderer r in renderers) bounds.Encapsulate(r.bounds);
-        return bounds.center;
-    }
-
-    public static IEnumerator ReachAnimation(NPC agent, Vector3 aim, System.Action<float> onReach, float waitAfterReach = 0)
+    public static IEnumerator ReachAnimation(NPC agent, Transform spot, System.Action<float> onReach, float waitAfterReach = 0)
     {
         float lookSeconds = waitAfterReach + 2f;
         System.Func<Vector3> getSpot = () => spot != null ? spot.position : agent.transform.position + agent.transform.forward;
@@ -83,7 +73,7 @@ public class PointGesture : IGestureHandler
         yield return MovementActions.FaceOrLook(agent, getSpot, lookSeconds);
 
         // Reuses kinematics offset and pointing calculations encapsulated directly in GrabIK
-        Pos targetPose = armAnimator.CalculatePointPose(aim);
+        Pos targetPose = armAnimator.CalculatePointPose(getSpot());
 
         // The hand shape fades out when the arm lowers, or at once when an action takes the arm over
         yield return armAnimator.GestureRoutine(targetPose, waitAfterReach, onReach,
