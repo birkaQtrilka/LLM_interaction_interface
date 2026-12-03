@@ -73,7 +73,7 @@ public class PointGesture : IGestureHandler
         yield return MovementActions.FaceOrLook(agent, getSpot, lookSeconds);
 
         // Reuses kinematics offset and pointing calculations encapsulated directly in GrabIK
-        Pos targetPose = armAnimator.CalculatePointPose(getSpot());
+        Pos targetPose = armAnimator.CalculatePointPose(getSpot(), 0);
 
         // The hand shape fades out when the arm lowers, or at once when an action takes the arm over
         yield return armAnimator.GestureRoutine(targetPose, waitAfterReach, onReach,
