@@ -187,7 +187,7 @@ static class MovementActions
                 yield return StartTurn(agent, GetLookPos());
             }
 
-            yield return agent.StartCoroutine(BlendToIdle(agent));
+            agent.StartCoroutine( BlendToIdle(agent));
             arrived = true;
         }
 
@@ -205,9 +205,9 @@ static class MovementActions
                 walkRoutine = null;
             }
             agent.GrabReceiver.EndTurnCorrection();
-            agent.Anim.SetFloat(HorizontalHash, 0f);
-            agent.Anim.SetFloat(VerticalHash, 0f);
-            agent.Anim.SetFloat(MotionSpeedHash, 1f);
+            //agent.Anim.SetFloat(HorizontalHash, 0f);
+            //agent.Anim.SetFloat(VerticalHash, 0f);
+            //agent.Anim.SetFloat(MotionSpeedHash, 1f);
 
             agent.Nav.ResetPath();
             agent.Nav.isStopped = false;
