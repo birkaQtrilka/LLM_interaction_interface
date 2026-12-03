@@ -10,6 +10,8 @@ public class GrabIK : MonoBehaviour
     [SerializeField] private Transform handTarget;
     [SerializeField] private Transform elbowHint;
     [SerializeField] private Animator reachAnimator;
+    [Tooltip("Furthest the hand target may be from the shoulder, as a fraction of the arm bone length. A fully straight arm leaves the two-bone IK no bend direction and the hint flips the arm")]
+    [SerializeField, Range(0.8f, 1f)] private float maxArmStretch = 0.97f;
 
     [Header("Timings")]
     [SerializeField] private GrabIKTimings timings;
@@ -37,6 +39,8 @@ public class GrabIK : MonoBehaviour
     public bool CrouchAuthorized => crouchAuthorized;
     public float ContactError { get; private set; }
     public bool IsReaching => isGrabbing;
+    /// <summary>True while an action reach or a gesture drives this arm</summary>
+    public bool ArmInUse => isGrabbing || gestureActive;
     public Transform UpperArm => upperArm;
     public float ArmLength => armLength > 0f ? armLength :
         (upperArm != null && forearm != null && hand != null
@@ -76,9 +80,10 @@ public class GrabIK : MonoBehaviour
     }
 
     // Internal State
-    private float twistWeight, armLength, leanWeight, sampledLeanWeight, requestedLeanWeight, appliedCrouchDepth;
+    private float twistWeight, armLength, chainLength, leanWeight, sampledLeanWeight, requestedLeanWeight, appliedCrouchDepth;
     private int sampleFrame = -1, stableLeanFrames, reachVersion;
-    private bool isGrabbing, resolvingPosture, crouchAuthorized, feetPlanted, hintsCaptured;
+    private bool reachClampWarned;
+    private bool isGrabbing, gestureActive, resolvingPosture, crouchAuthorized, feetPlanted, hintsCaptured;
     private bool extraLeanRequired, crouchTargetValid, crouchTargetConverged, leanDecided;
     private float crouchProgress, crouchTargetDepth;
     private Vector3 sampledShoulder, sampledLeanShoulder, previousLeanShoulder, postureTarget, reachStartPosition, spineAimDirection;
@@ -101,6 +106,9 @@ public class GrabIK : MonoBehaviour
         armLength = upperArm != null && forearm != null && hand != null
             ? Vector3.Distance(upperArm.position, forearm.position)
                 + Vector3.Distance(forearm.position, hand.position) + spine.armLengthOffset : 0f;
+        // The real bone length, without armLengthOffset, because the IK solver works on the real bones
+        chainLength = upperArm != null && forearm != null && hand != null
+            ? Vector3.Distance(upperArm.position, forearm.position) + Vector3.Distance(forearm.position, hand.position) : 0f;
 
         if (armRig != null) armRig.weight = 0f;
         SetLeanWeight(0f);
@@ -118,9 +126,20 @@ public class GrabIK : MonoBehaviour
         SetCrouch(0f, 0f);
     }
 
-    public void SetTargetPose(Vector3 position, Quaternion rotation)
+    // Keeps the arm slightly bent so the elbow keeps following the hint
+    // ContactError still measures against the real target, so an unreachable item shows up there too
+    private Vector3 ClampToReach(Vector3 target)
     {
-        if (handTarget != null) handTarget.SetPositionAndRotation(position, rotation);
+        float maxDistance = chainLength * maxArmStretch;
+        Vector3 fromShoulder = target - upperArm.position;
+        if (fromShoulder.magnitude <= maxDistance) return target;
+
+        if (!reachClampWarned)
+        {
+            reachClampWarned = true;
+            Debug.LogWarning($"{name}: reach target is {fromShoulder.magnitude:0.00} m from the shoulder, the arm reaches {maxDistance:0.00} m. The hand stops short", this);
+        }
+        return upperArm.position + fromShoulder.normalized * maxDistance;
     }
 
     public Pos GetCurrentHandPose()
@@ -242,8 +261,13 @@ public class GrabIK : MonoBehaviour
         }
         if (timings == null) timings = this.timings;
 
+        // An action takes the arm from a running gesture: the new reachVersion makes the gesture stop on its next frame
+        gestureActive = false;
         isGrabbing = true;
         int version = ++reachVersion;
+        reachClampWarned = false;
+        // Above 0 only after a takeover, blending on from it keeps the arm from dropping to its animated pose first
+        float startWeight = armRig.weight;
         hand.GetPositionAndRotation(out Vector3 startPos, out Quaternion startRot);
         reachStartPosition = startPos;
         reachStartRotation = startRot;
@@ -310,9 +334,9 @@ public class GrabIK : MonoBehaviour
 
                 float progress = Mathf.Clamp01(elapsed / duration);
                 float t = progress >= 1f ? 1f : Mathf.Clamp01(timings.reachCurve.Evaluate(progress));
-                handTarget.SetPositionAndRotation(Vector3.Lerp(startPos, targetPos, t), Quaternion.Slerp(startRot, targetRot, t));
+                handTarget.SetPositionAndRotation(ClampToReach(Vector3.Lerp(startPos, targetPos, t)), Quaternion.Slerp(startRot, targetRot, t));
 
-                armRig.weight = t;
+                armRig.weight = Mathf.Lerp(startWeight, 1f, t);
                 UpdateReachPosture(progress);
                 UpdateTwist();
 
@@ -321,12 +345,13 @@ public class GrabIK : MonoBehaviour
                 else finalPoseFrames = 0;
 
                 yield return null;
+                LogArmDivergence(); // TEMP diagnostic for the arm flip, remove after
                 if (finalPoseFrames >= 2) break;
             }
 
             resolvingPosture = false;
             if (version != reachVersion || !isGrabbing || !isActiveAndEnabled) yield break;
-            handTarget.SetPositionAndRotation(targetPos, targetRot);
+            handTarget.SetPositionAndRotation(ClampToReach(targetPos), targetRot);
             armRig.weight = 1f;
             yield return null;
             if (version != reachVersion || !isGrabbing || !isActiveAndEnabled) yield break;
@@ -357,6 +382,40 @@ public class GrabIK : MonoBehaviour
         {
             if (version == reachVersion) ResetReach();
         }
+    }
+
+    // TEMP diagnostic for the arm flip, remove after
+    // Logs each frame the posed hand is far from the IK target, with everything that can move the arm
+    private void LogArmDivergence()
+    {
+        float gap = Vector3.Distance(hand.position, handTarget.position);
+        if (gap < 0.25f && armRig.weight < 0.5f) return; // also log the calm frames before the flip
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"[ArmFlip] frame {Time.frameCount} t={Time.time:0.00} gap={gap:0.00} armW={armRig.weight:0.00} ");
+        sb.Append($"target={handTarget.position} hand={hand.position} lean={leanWeight:0.00} crouch={appliedCrouchDepth:0.00} ");
+        sb.Append($"crouchRigW={(crouch.rig != null ? crouch.rig.weight : -1f):0.00} twistW={twistWeight:0.00}");
+
+        // Arm geometry after all rigs ran: a shoulder, b elbow, c hand, t target, h elbow hint
+        Vector3 a = upperArm.position, b = forearm.position, c = hand.position, t = handTarget.position, h = elbowHint.position;
+        Vector3 axis = (t - a).normalized;
+        Vector3 elbowSide = Vector3.ProjectOnPlane(b - a, axis), hintSide = Vector3.ProjectOnPlane(h - a, axis);
+        sb.Append($"\n  shoulder={a} elbow={b} hint={h} armLen={ArmLength:0.00} targetDist={Vector3.Distance(a, t):0.00}");
+        // 0 when the hand lies on the shoulder-target line, which is what two-bone IK should produce
+        sb.Append($" handOffLine={Vector3.Angle(c - a, t - a):0.0}deg");
+        // Angle between elbow and hint around the shoulder-target line, near 180 means the hint is on the far side
+        sb.Append($" elbowVsHint={Vector3.Angle(elbowSide, hintSide):0.0}deg elbowOff={elbowSide.magnitude:0.000} hintOff={hintSide.magnitude:0.000}");
+        if (reachAnimator != null)
+        {
+            // Only the Arms layer matters here, the other layers were empty in the last log
+            for (int i = 0; i < reachAnimator.layerCount; i++)
+            {
+                if (reachAnimator.GetLayerName(i) != "Arms") continue;
+                sb.Append($"\n  layer {reachAnimator.GetLayerName(i)} w={reachAnimator.GetLayerWeight(i):0.00}:");
+                foreach (var info in reachAnimator.GetCurrentAnimatorClipInfo(i)) sb.Append($" {info.clip.name}({info.weight:0.00})");
+                foreach (var info in reachAnimator.GetNextAnimatorClipInfo(i)) sb.Append($" ->{info.clip.name}({info.weight:0.00})");
+            }
+        }
+        Debug.Log(sb.ToString(), this);
     }
 
     private void ResetPostureState()
@@ -402,35 +461,70 @@ public class GrabIK : MonoBehaviour
         if (isGrabbing) ResetReach();
     }
 
-    public IEnumerator ArmReachPhase(Pos startPos, Pos targetPos, Action<float> onUpdate = null)
+    /// <summary>
+    /// Raises the hand to a pose, holds it and lowers it again, for gestures
+    /// It only starts on a free arm, and an action that reaches meanwhile takes the arm over (see ReachRoutine)
+    /// onRelease runs once, when the gesture lets go of the arm (lowering starts or an action took over)
+    /// </summary>
+    public IEnumerator GestureRoutine(Pos targetPose, float holdSeconds, Action<float> onReach = null, Action onRelease = null)
     {
-        float duration = Mathf.Max(0.01f, timings.reachDuration);
-        float elapsed = 0f;
-        while (elapsed < duration)
+        // A gesture only decorates speech, so it does not interrupt an action
+        if (ArmInUse)
         {
-            elapsed += Time.deltaTime;
-            float t = timings.reachCurve.Evaluate(Mathf.Clamp01(elapsed / duration));
-            handTarget.SetPositionAndRotation(Vector3.Lerp(startPos.p, targetPos.p, t), Quaternion.Slerp(startPos.r, targetPos.r, t));
-            armRig.weight = t;
-            onUpdate?.Invoke(t);
-            yield return null;
+            Debug.Log($"{name}: arm is in use, gesture skipped.", this);
+            yield break;
         }
-        armRig.weight = 1f;
-    }
 
-    public IEnumerator ArmDownPhase(Action<float> onUpdate = null)
-    {
-        float blendDuration = Mathf.Max(0.01f, timings.ikBlendOutDuration);
-        float elapsed = 0f;
-        while (elapsed < blendDuration)
+        gestureActive = true;
+        int version = ++reachVersion;
+        bool released = false;
+        void Release()
         {
-            elapsed += Time.deltaTime;
-            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / blendDuration));
-            armRig.weight = Mathf.Lerp(1f, 0f, t);
-            onUpdate?.Invoke(t);
-            yield return null;
+            if (released) return;
+            released = true;
+            onRelease?.Invoke();
         }
-        armRig.weight = 0f;
+
+        try
+        {
+            Pos start = GetCurrentHandPose();
+            float duration = Mathf.Max(0.01f, timings.reachDuration);
+            for (float elapsed = 0f; elapsed < duration;)
+            {
+                elapsed += Time.deltaTime;
+                float t = timings.reachCurve.Evaluate(Mathf.Clamp01(elapsed / duration));
+                handTarget.SetPositionAndRotation(Vector3.Lerp(start.p, targetPose.p, t), Quaternion.Slerp(start.r, targetPose.r, t));
+                armRig.weight = t;
+                onReach?.Invoke(t);
+                yield return null;
+                // A newer reach owns the arm now, stop writing to it
+                if (version != reachVersion) yield break;
+            }
+            armRig.weight = 1f;
+
+            for (float held = 0f; held < holdSeconds; held += Time.deltaTime)
+            {
+                yield return null;
+                if (version != reachVersion) yield break;
+            }
+
+            Release();
+            float blendDuration = Mathf.Max(0.01f, timings.ikBlendOutDuration);
+            for (float elapsed = 0f; elapsed < blendDuration;)
+            {
+                elapsed += Time.deltaTime;
+                armRig.weight = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / blendDuration));
+                yield return null;
+                if (version != reachVersion) yield break;
+            }
+            armRig.weight = 0f;
+        }
+        finally
+        {
+            // After a takeover the new owner already cleared the flag and must keep the arm
+            if (version == reachVersion) gestureActive = false;
+            Release();
+        }
     }
 
     private float LeanMaxOverReach => EffectiveArmLength * (1f - spine.startRatio) + spine.reachBonus;

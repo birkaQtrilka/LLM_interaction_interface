@@ -20,8 +20,9 @@ public class PointGesture : IGestureHandler
             yield break;
         }
 
-        // Pointing uses the right arm. Skip it when that hand holds something or is already reaching
-        if (agent.Hand != null && (agent.Hand.State != HandState.Empty || (agent.Hand.IK != null && agent.Hand.IK.IsReaching)))
+        // Pointing uses the right arm, skip it when that hand holds an item
+        // A reach that is already running is handled by GrabIK.GestureRoutine
+        if (agent.Hand != null && agent.Hand.State != HandState.Empty)
         {
             Debug.Log($"{agent.name} skips pointing at {target}: right hand is busy.");
             yield break;
@@ -68,16 +69,11 @@ public class PointGesture : IGestureHandler
         // Reuses centralized turning calculation logic
         yield return MovementActions.EnsureFacing(agent, aim, 40f);
 
-        Pos startPose = armAnimator.GetCurrentHandPose();
-        armAnimator.SetTargetPose(startPose.p, startPose.r);
-
         // Reuses kinematics offset and pointing calculations encapsulated directly in GrabIK
         Pos targetPose = armAnimator.CalculatePointPose(aim);
 
-        yield return armAnimator.ArmReachPhase(startPose, targetPose, onReach);
-        yield return new WaitForSeconds(waitAfterReach);
-
-        agent.Anim.CrossFadeInFixedTime("Empty", 0.2f, (int)NPC_AnimLayer.Gestures);
-        yield return armAnimator.ArmDownPhase();
+        // The hand shape fades out when the arm lowers, or at once when an action takes the arm over
+        yield return armAnimator.GestureRoutine(targetPose, waitAfterReach, onReach,
+            () => agent.Anim.CrossFadeInFixedTime("Empty", 0.2f, (int)NPC_AnimLayer.Gestures));
     }
 }

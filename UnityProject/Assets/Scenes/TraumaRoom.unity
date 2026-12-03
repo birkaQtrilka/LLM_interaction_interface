@@ -3423,15 +3423,15 @@ MonoBehaviour:
   - instruction: Ask the nurse to connect the monitor to Tom
     goal: 6
     targetName: MonitorLeads
-    surfaceName:
+    surfaceName: 
   - instruction: Ask the nurse to pick up the tray and show the syringe on it to the anesthesiologist
     goal: 6
     targetName: Tray
-    surfaceName:
+    surfaceName: 
   - instruction: Ask the anesthesiologist to take the syringe from the tray and draw blood from Tom
     goal: 6
     targetName: Syringe
-    surfaceName:
+    surfaceName: 
   waitForScenarioEnd: 1
 --- !u!1 &946514464
 GameObject:
@@ -3655,7 +3655,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -39.185
+      value: -39.03
       objectReference: {fileID: 0}
     - target: {fileID: 2841466116192836888, guid: ff5bc589e1ac9304a9d122d2b47e8df2, type: 3}
       propertyPath: m_LocalPosition.y
@@ -4046,6 +4046,14 @@ PrefabInstance:
       propertyPath: spine.chain.Array.data[1].constraint
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 1069917467983886958, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: twist.chestTarget
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1069917467983886958, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: twist.chestConstraint
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 1791667219092404932, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -4098,6 +4106,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3219379260159041994, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: npc
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 3420338835628470066, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -4109,6 +4121,66 @@ PrefabInstance:
     - target: {fileID: 4183127329488507184, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_Enabled
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: armRig
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: elbowHint
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: crouch.rig
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: handTarget
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: twist.chestTarget
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: crouch.hipsOverride
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: crouch.leftKneeHint
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: crouch.rightKneeHint
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: crouch.leftFootTarget
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: twist.chestConstraint
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: crouch.rightFootTarget
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: spine.chain.Array.data[0].aimTarget
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: spine.chain.Array.data[1].aimTarget
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: spine.chain.Array.data[0].constraint
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: spine.chain.Array.data[1].constraint
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6824446517921876096, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_Enabled
@@ -4443,15 +4515,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.049102783
+      value: 0.021
       objectReference: {fileID: 0}
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.0009994525
+      value: -0.001
       objectReference: {fileID: 0}
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.012000086
+      value: 0.012
       objectReference: {fileID: 0}
     - target: {fileID: 2017825366826964835, guid: 327824a96715445499c51b73d5c78884, type: 3}
       propertyPath: m_LocalRotation.w
