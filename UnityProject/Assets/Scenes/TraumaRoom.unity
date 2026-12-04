@@ -3522,16 +3522,6 @@ MonoBehaviour:
     hintLines:
     - First time in this room? Ask if you can't find a kit.
     - Everything is somewhere in this room, doctor. Ask us where the intubation kit is.
-  - instruction: Ask someone to walk to another spot
-    goal: 5
-    targetName: 
-    surfaceName: 
-    speaker: Nurse
-    openLines:
-    - Where do you want us, doctor?
-    hintLines:
-    - Tell us where to stand. I can move to another spot.
-    - We can stand somewhere else if you want, doctor. Just say where.
   - instruction: Ask the nurse to connect the monitor to Tom
     goal: 6
     targetName: MonitorLeads
