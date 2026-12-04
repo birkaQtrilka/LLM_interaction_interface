@@ -82,8 +82,8 @@ public class IdleNudge : MonoBehaviour
             checkpointSeen = system.CurrentCheckpoint;
             nudgesThisTopic = 0;
         }
-        // Waiting for NPCs to finish acting is not idling
-        if (!system.IsSettled)
+        // Waiting for NPCs to finish acting is not idling, and typing counts as the player speaking
+        if (!system.IsSettled || system.chatManager.IsTyping)
         {
             idleTime = 0f;
             return;
