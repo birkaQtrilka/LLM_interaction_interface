@@ -3556,18 +3556,30 @@ MonoBehaviour:
     goal: 6
     targetName: IVCannula
     surfaceName: 
+    speaker: 
+    openLines: []
+    hintLines: []
   - instruction: Ask the anesthesiologist to intubate Tom
     goal: 6
     targetName: IntubationKit
     surfaceName: 
+    speaker: 
+    openLines: []
+    hintLines: []
   - instruction: Ask the anesthesia assistant to connect Tom to the ventilator
     goal: 6
     targetName: Ventilator
     surfaceName: 
+    speaker: 
+    openLines: []
+    hintLines: []
   - instruction: Ask for the trauma surgeon
     goal: 0
     targetName: 
     surfaceName: 
+    speaker: 
+    openLines: []
+    hintLines: []
   waitForScenarioEnd: 1
 --- !u!1 &946514464
 GameObject:
@@ -3612,6 +3624,7 @@ GameObject:
   - component: {fileID: 967212467}
   - component: {fileID: 967212466}
   - component: {fileID: 967212468}
+  - component: {fileID: 967212469}
   m_Layer: 0
   m_Name: AgentSystem
   m_TagString: Untagged
@@ -3712,6 +3725,24 @@ MonoBehaviour:
     - Look at his left thigh, doctor. It's red and very swollen. I think he's bleeding in there.
     - This bleeding is in his leg, doctor, and nothing we have in this room will stop it.
     - That thigh keeps swelling, doctor. Who can stop bleeding like that? It's your call.
+--- !u!114 &967212469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 967212465}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90d141f7108029945a414880486194b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scripts::ListenWhileTyping
+  system: {fileID: 967212466}
+  listenStates:
+  - nod
+  - tilt
+  minGap: 2.5
+  maxGap: 5
 --- !u!1 &978826009
 GameObject:
   m_ObjectHideFlags: 0
