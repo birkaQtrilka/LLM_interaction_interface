@@ -14,6 +14,8 @@ public class LookCast : MonoBehaviour
     [SerializeField] bool tellTheModel = true;
 
     public NPC Chosen { get; private set; }
+    // Who the look picks this frame. Unlike Chosen it is not sent to the model, so ListenWhileTyping can read it
+    public NPC LookedAt { get; private set; }
     // Null when the checkbox is off
     public string AddresseeName => tellTheModel && Chosen != null ? Chosen.name : null;
 
@@ -41,7 +43,9 @@ public class LookCast : MonoBehaviour
         Vector3 direction = eyes.transform.forward;
         Debug.DrawRay(origin, direction * distance, Color.green);
 
-        string text = Evaluate().label;
+        Choice choice = Evaluate();
+        LookedAt = choice.nurse;
+        string text = choice.label;
         if (text == shown) return;
         shown = text;
         Debug.Log("Look cast: " + shown);
