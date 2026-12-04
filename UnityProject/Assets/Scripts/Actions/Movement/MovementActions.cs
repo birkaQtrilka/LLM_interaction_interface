@@ -457,7 +457,7 @@ static class MovementActions
             agent.transform.rotation = targetRot;
             yield break;
         }
-
+        Debug.Log("TurnTowardsDirection: " + turnAngle);
         NavMeshAgent nav = agent.Nav;
         nav.isStopped = true;
         agent.Anim.SetFloat(TurnAngleHash, turnAngle);
