@@ -35,8 +35,8 @@ ModelImporter:
       name: AS_FP_AnneFleur_GeneralGrabRH
       takeName: Unreal Take
       internalID: 8993902097722301239
-      firstFrame: 0
-      lastFrame: 16
+      firstFrame: 0.3
+      lastFrame: 15.299999
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

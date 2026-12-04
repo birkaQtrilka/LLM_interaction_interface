@@ -29,7 +29,8 @@ public class EmotionalStateHandler : MonoBehaviour
 
     /// <summary>True while the Animator values are still blending towards CurrentEmotion.</summary>
     public bool IsTransitioning => _transition != null;
-
+    /// <summary>When true, SwitchToEmotionalState is ignored (A/B control NPC stays on its initial state).</summary>
+    public bool Locked { get; set; }
     /// <summary>Raised when CurrentEmotion changes. Arguments are (previous, new); previous is null for the initial state.</summary>
     public event Action<EmotionalStateSO, EmotionalStateSO> OnEmotionChanged;
 
@@ -76,6 +77,7 @@ public class EmotionalStateHandler : MonoBehaviour
     /// <summary>Switches to the given state. CurrentEmotion changes immediately; the Animator values blend towards it.</summary>
     public void SwitchToEmotionalState(EmotionalStateSO emotionalState)
     {
+        if (Locked) return;
         if (emotionalState == null)
         {
             Debug.LogWarning("Cannot switch to a null emotional state.", this);

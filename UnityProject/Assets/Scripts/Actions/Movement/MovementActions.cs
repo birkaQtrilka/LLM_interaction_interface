@@ -187,7 +187,7 @@ static class MovementActions
                 yield return StartTurn(agent, GetLookPos());
             }
 
-            yield return agent.StartCoroutine(BlendToIdle(agent));
+            agent.StartCoroutine( BlendToIdle(agent));
             arrived = true;
         }
 
@@ -204,10 +204,10 @@ static class MovementActions
                 agent.StopCoroutine(walkRoutine);
                 walkRoutine = null;
             }
-
-            agent.Anim.SetFloat(HorizontalHash, 0f);
-            agent.Anim.SetFloat(VerticalHash, 0f);
-            agent.Anim.SetFloat(MotionSpeedHash, 1f);
+            agent.GrabReceiver.EndTurnCorrection();
+            //agent.Anim.SetFloat(HorizontalHash, 0f);
+            //agent.Anim.SetFloat(VerticalHash, 0f);
+            //agent.Anim.SetFloat(MotionSpeedHash, 1f);
 
             agent.Nav.ResetPath();
             agent.Nav.isStopped = false;
@@ -359,6 +359,53 @@ static class MovementActions
         yield return TurnTowards(agent, targetPosition);
     }
 
+    // Like StartTurn, but when the target is already within agent.LookOnlyAngle the NPC only looks at it.
+    // It sits in the same queue, so the angle is checked after earlier turns have finished.
+    public static Coroutine StartTurnOrLook(NPC agent, System.Func<Vector3> getTarget, float lookSeconds)
+    {
+        activeTurns.TryGetValue(agent, out var previous);
+        var routine = agent.StartCoroutine(SerialTurnOrLook(agent, previous, getTarget, lookSeconds));
+        activeTurns[agent] = routine;
+        return routine;
+    }
+
+    public static IEnumerator FaceOrLook(NPC agent, System.Func<Vector3> getTarget, float lookSeconds)
+    {
+        yield return StartTurnOrLook(agent, getTarget, lookSeconds);
+    }
+
+    static IEnumerator SerialTurnOrLook(NPC agent, Coroutine previous, System.Func<Vector3> getTarget, float lookSeconds)
+    {
+        if (previous != null) yield return previous;
+
+        Vector3 target = getTarget();
+        if (IsWithinLookAngle(agent, target))
+        {
+            // Not awaited, so the look doesn't block the turn queue
+            agent.StartCoroutine(HoldLook(agent, getTarget, lookSeconds));
+            yield break;
+        }
+
+        yield return TurnTowards(agent, target);
+    }
+
+    static bool IsWithinLookAngle(NPC agent, Vector3 target)
+    {
+        Vector3 flatDir = target - agent.transform.position;
+        flatDir.y = 0f;
+        if (flatDir.sqrMagnitude < 0.0001f) return true;
+
+        float angle = Vector3.Angle(agent.transform.forward, flatDir);
+        return angle <= agent.LookOnlyAngle;
+    }
+
+    static IEnumerator HoldLook(NPC agent, System.Func<Vector3> getTarget, float seconds)
+    {
+        LookHandle handle = agent.Look.Request(getTarget, requireSight: false);
+        yield return new WaitForSeconds(seconds);
+        agent.Look.Release(handle);
+    }
+
     public static IEnumerator WaitForTurn(NPC agent)
     {
         if (activeTurns.TryGetValue(agent, out var c) && c != null)
@@ -416,8 +463,13 @@ static class MovementActions
         agent.Anim.SetFloat(TurnAngleHash, turnAngle);
         agent.Anim.SetTrigger(DoTurnHash);
 
+        float targetYaw = Quaternion.LookRotation(direction, Vector3.up).eulerAngles.y;
+        var receiver = agent.GrabReceiver;
+        receiver.BeginTurnCorrection(targetYaw);
+
         yield return Utils.MonitorAnimatorState(agent.Anim, TurnInPlaceHash, exitOnTransition: releaseOnTransition);
 
+        receiver.EndTurnCorrection();
         nav.isStopped = false;
     }
 

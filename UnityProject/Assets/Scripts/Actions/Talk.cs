@@ -55,20 +55,24 @@ public class Talk : IAgentAction
                 return;
             }
 
+            ParsedLine line = LineParser.Parse(msg);
+            // Rough speaking time, tune to your DialoguePlayer's typing speed
+            float lookSeconds = Mathf.Max(1.5f, line.CleanText.Length * 0.07f);
+
             string receiver = "you";
             if (isToUser)
             {
                 Transform player = context.contextLibrary.Player;
-                if (player != null) MovementActions.StartTurn(agent, player.position);
+                if (player != null) MovementActions.StartTurnOrLook(agent, () => player.position, lookSeconds);
                 else Debug.LogWarning("Player transform is null");
             }
             else
             {
                 receiver = other.name;
-                MovementActions.StartTurn(agent, other.transform.position);
+                Transform otherT = other.transform;
+                MovementActions.StartTurnOrLook(agent, () => otherT.position, lookSeconds);
             }
 
-            ParsedLine line = LineParser.Parse(msg);
             string header = $"<b>{action.agent}</b> to {receiver}: ";
 
             // CleanText has the gesture tags removed, so they are not fed back to the model

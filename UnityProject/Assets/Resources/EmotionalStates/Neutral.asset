@@ -15,6 +15,6 @@ MonoBehaviour:
   <Arousal>k__BackingField: 0
   <Valence>k__BackingField: 0
   <Ticks>k__BackingField:
-    <Frequency>k__BackingField: {x: 4, y: 10}
+    <Frequency>k__BackingField: {x: 20, y: 30}
     <Clips>k__BackingField:
     - {fileID: 8993902097722301239, guid: ddfbee9b1e69dd846a6e3d0299967e58, type: 3}

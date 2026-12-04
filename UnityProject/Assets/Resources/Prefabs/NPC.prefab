@@ -3260,8 +3260,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 3440937707871064362}
   m_AABB:
-    m_Center: {x: -0.000014692545, y: -0.0718957, z: 0.7760369}
-    m_Extent: {x: 0.53377366, y: 0.21732329, z: 0.7874724}
+    m_Center: {x: 0.033542134, y: 0.54035234, z: 0.12538086}
+    m_Extent: {x: 0.23944059, y: 0.8295715, z: 0.13681637}
   m_DirtyAABB: 0
 --- !u!1 &551764186759949069
 GameObject:
@@ -13180,7 +13180,7 @@ Transform:
   - {fileID: 7276473191600490344}
   - {fileID: 6130567598059482791}
   m_Father: {fileID: 2814251552981399850}
-  m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &6824446517921876096
 Animator:
   serializedVersion: 7
@@ -13215,6 +13215,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac814793abd12924ab3d522d9b7da6af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrabReceiver
+  correctionStartT: 0.15
+  correctionFinishT: 0.75
 --- !u!114 &1791667219092404932
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21011,8 +21013,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 3440937707871064362}
   m_AABB:
-    m_Center: {x: -0.0001527667, y: -0.07051618, z: 0.77826077}
-    m_Extent: {x: 0.53615844, y: 0.21851543, z: 0.78940195}
+    m_Center: {x: 0.033542134, y: 0.54035234, z: 0.12538086}
+    m_Extent: {x: 0.23944059, y: 0.8295715, z: 0.13681637}
   m_DirtyAABB: 0
 --- !u!1 &3656360907890373701
 GameObject:
@@ -31712,8 +31714,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 3440937707871064362}
   m_AABB:
-    m_Center: {x: 0.000025361776, y: -0.072611265, z: 0.779932}
-    m_Extent: {x: 0.5692935, y: 0.22240505, z: 0.7863631}
+    m_Center: {x: 0.033542134, y: 0.54035234, z: 0.12538086}
+    m_Extent: {x: 0.23944059, y: 0.8295715, z: 0.13681637}
   m_DirtyAABB: 0
 --- !u!1 &5084331797607706137
 GameObject:
@@ -39519,8 +39521,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 3440937707871064362}
   m_AABB:
-    m_Center: {x: -0.00014770031, y: -0.07345245, z: 0.77438486}
-    m_Extent: {x: 0.5350734, y: 0.21561354, z: 0.7858194}
+    m_Center: {x: 0.033542134, y: 0.54035234, z: 0.12538086}
+    m_Extent: {x: 0.23944059, y: 0.8295715, z: 0.13681637}
   m_DirtyAABB: 0
 --- !u!1 &6453008547881443856
 GameObject:
@@ -42382,6 +42384,11 @@ MonoBehaviour:
   grabPh: {fileID: 7400000, guid: 2c02e1ac8a3a2e3438409dbeacdbc15f, type: 2}
   holdPh: {fileID: 7400000, guid: 214dbba907c8f244c92f757a319de6b6, type: 2}
   releasePh: {fileID: 7400000, guid: f144d7c8bff72da4b816883daeaa5027, type: 2}
+  noIkGrabDelay: 1.5
+  controlGrabContactFraction: 0.8
+  controlSnapReleaseToTarget: 1
+  controlMode: 0
+  controlAnimationProfile: {fileID: 0}
   liveTweakOffset: 0
 --- !u!114 &4183127329488507184
 MonoBehaviour:
@@ -42420,6 +42427,9 @@ MonoBehaviour:
   _speedParameter: UseSpeed
   _stateEnterTimeout: 1
   _maxDuration: 30
+  _controlMode: 0
+  _defaultUseClip: {fileID: 0}
+  _defaultContactTime: 0.5
 --- !u!114 &3039827175972599006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42460,6 +42470,8 @@ MonoBehaviour:
   minApproachSpeed: 0.16
   minApproachDot: 0.68
   perDoorCooldown: 2
+  controlMode: 0
+  controlPushDistance: 0.9
 --- !u!1 &7152775332922470294
 GameObject:
   m_ObjectHideFlags: 0

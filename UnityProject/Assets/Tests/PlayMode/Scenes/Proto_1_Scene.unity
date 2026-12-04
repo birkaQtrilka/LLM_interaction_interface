@@ -231,6 +231,8 @@ MonoBehaviour:
   - transform: {fileID: 1515485808}
     description: 
     neighborDistanceThreshold: 1
+    grabbable: 0
+    usableOn: []
     neighbors: []
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
@@ -238,6 +240,8 @@ MonoBehaviour:
   - transform: {fileID: 889834146}
     description: 
     neighborDistanceThreshold: 1
+    grabbable: 0
+    usableOn: []
     neighbors: []
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
@@ -245,6 +249,8 @@ MonoBehaviour:
   - transform: {fileID: 2130469908}
     description: 
     neighborDistanceThreshold: 1
+    grabbable: 0
+    usableOn: []
     neighbors: []
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
@@ -252,8 +258,8 @@ MonoBehaviour:
   environment:
   - transform: {fileID: 1074326910}
     description: '{grabbable:true,canPlaceOn:false}'
-    grabbable: 1
     neighborDistanceThreshold: 1
+    grabbable: 1
     usableOn:
     - {fileID: 1074326910}
     neighbors: []
@@ -263,6 +269,8 @@ MonoBehaviour:
   - transform: {fileID: 1820304972}
     description: '{grabbable:false,canPlaceOn:true}'
     neighborDistanceThreshold: 0
+    grabbable: 0
+    usableOn: []
     neighbors: []
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
@@ -270,6 +278,8 @@ MonoBehaviour:
   - transform: {fileID: 2008853972}
     description: '{grabbable:false,canPlaceOn:true}'
     neighborDistanceThreshold: 1
+    grabbable: 0
+    usableOn: []
     neighbors: []
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
@@ -277,14 +287,17 @@ MonoBehaviour:
   - transform: {fileID: 193983044}
     description: '{grabbable:false,canPlaceOn:true}'
     neighborDistanceThreshold: 1
+    grabbable: 0
+    usableOn: []
     neighbors: []
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - transform: {fileID: 52645841}
     description: '{grabbable:true,canPlaceOn:false}'
-    grabbable: 1
     neighborDistanceThreshold: 1
+    grabbable: 1
+    usableOn: []
     neighbors: []
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
@@ -292,6 +305,8 @@ MonoBehaviour:
   - transform: {fileID: 856723458}
     description: '{grabbable:false,canPlaceOn:true}'
     neighborDistanceThreshold: 1
+    grabbable: 0
+    usableOn: []
     neighbors: []
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
@@ -299,16 +314,18 @@ MonoBehaviour:
   - transform: {fileID: 686402769}
     description: '{grabbable:false,canPlaceOn:true}'
     neighborDistanceThreshold: 1
+    grabbable: 0
+    usableOn: []
     neighbors: []
     boundingBox:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
-  includeChatHistory: 0
+  includeHistory: 0
   includePlayingAnimations: 0
   agents:
   - {fileID: 1860244335}
   <Player>k__BackingField: {fileID: 0}
-  maxMessageHistory: 10
+  historyInContext: 10
   showGizmos: 1
 --- !u!4 &163989117
 Transform:
@@ -961,6 +978,10 @@ MonoBehaviour:
   <contextLibrary>k__BackingField: {fileID: 163989116}
   <chatManager>k__BackingField: {fileID: 0}
   loadingAnimator: {fileID: 0}
+  maxFeedbackRounds: 2
+  errorBatchDelay: 0.3
+  checkScenario: 0
+  settleSeconds: 0.5
 --- !u!4 &967212467
 Transform:
   m_ObjectHideFlags: 0
@@ -1584,6 +1605,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 316466657384447840, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: m_AgentTypeID
+      value: -1372625422
+      objectReference: {fileID: 0}
     - target: {fileID: 2814251552981399850, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.61
