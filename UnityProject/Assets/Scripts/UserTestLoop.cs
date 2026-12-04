@@ -259,9 +259,10 @@ public class UserTestLoop : MonoBehaviour
         statusLabel.text = "Waiting...";
 
         yield return null;
-        yield return new WaitUntil(() => !agentSystem.IsBusy);
-        yield return null;
-        yield return new WaitUntil(() => agentSystem.AnimationLibrary.animations.Count == 0);
+        // One check, not one wait after another: a rejected plan goes back to the model,
+        // and the step must be judged on the new plan, not on the one that failed
+        yield return new WaitUntil(() => !agentSystem.IsBusy && !agentSystem.TurnPending
+                                         && agentSystem.AnimationLibrary.animations.Count == 0);
 
         if (StepPassed(steps[current]))
         {

@@ -43,6 +43,9 @@ public class AgentSystem : MonoBehaviour
 
     // No turn running and no action queued or playing
     public bool IsSettled => !IsBusy && animationLibrary != null && animationLibrary.animations.TrueForAll(a => a.isFinished);
+    // A turn is running, or action errors wait to be sent back to the model for a new plan.
+    // Unlike IsBusy it stays true between Round 1 and Round 2, and in the short wait before a feedback turn
+    public bool TurnPending => turnInProgress || pendingErrors.Count > 0;
     // Checkpoint id from the last scenario check. A new session starts at 1 on the backend too
     public int CurrentCheckpoint { get; private set; } = 1;
     public bool ScenarioFinished { get; private set; }
