@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// When the player has been idle, an NPC says a designer-written line for the current checkpoint. No model call
+// When the player has been idle, an NPC says a designer-written line. No model call
+// While a tutorial step is open the line is about that step, after the tutorial it is about the current checkpoint.
+// The first nudge on a step or checkpoint is an open question, so answering "yes" does not move things on.
+// Every later one there is a hint that names what is missing
 // Add this component only to scenes that play the scenario
 public class IdleNudge : MonoBehaviour
 {
@@ -13,22 +16,36 @@ public class IdleNudge : MonoBehaviour
         public int checkpoint;
         // Exact name of the NPC that says the line
         public string speaker;
+        // First nudge at this checkpoint: a question that names no procedure. One is picked at random
+        [TextArea] public string[] openLines;
+        // Later nudges at this checkpoint: says what is missing, so the player can give the order.
         // One is picked at random. Gesture tags work as in a talk action
-        [TextArea] public string[] lines;
+        [TextArea] public string[] hintLines;
     }
 
     // Model action ids count up from 0, so a negative id never clashes with one still in the list
     const int NudgeActionId = -1;
+    // After this many nudges in one silence it waits for the player, so an empty room does not keep talking
+    const int MaxNudgesPerSilence = 2;
 
     [SerializeField] AgentSystem system;
-    // Seconds without a player message, while nothing runs, before the nudge
+    // Optional. While a step is open, the nudge uses that step's lines instead of the checkpoint's,
+    // because a case nudge could make an NPC use up an item a later step needs
+    [SerializeField] UserTestLoop tutorial;
+    // Seconds without a player message, while nothing runs, before each nudge
     [SerializeField] float idleSeconds = 30f;
     // A checkpoint without an entry gets no nudge, for example the last one
     [SerializeField] List<CheckpointLines> nudges = new();
 
     float idleTime;
-    // Once per idle stretch: set by a nudge, cleared when the player sends a message
-    bool nudged;
+    // Cleared when the player sends a message
+    int nudgesThisSilence;
+    // Cleared when the step or checkpoint changes, not by a player message, so "yes" to the open question still leads to the hint
+    int nudgesThisTopic;
+    UserTestLoop.Step stepSeen;
+    int checkpointSeen;
+    // So the same line never plays twice in a row
+    string lastLine;
 
     void Start()
     {
@@ -50,38 +67,75 @@ public class IdleNudge : MonoBehaviour
     void OnPlayerMessage(string message)
     {
         idleTime = 0f;
-        nudged = false;
+        nudgesThisSilence = 0;
     }
+
+    UserTestLoop.Step CurrentStep => tutorial != null ? tutorial.CurrentStep : null;
 
     void Update()
     {
         // Nothing is left to nudge about after the end
         if (system.ScenarioFinished) return;
-        // Waiting for NPCs to finish acting is not idling
-        if (!system.IsSettled)
+        if (CurrentStep != stepSeen || system.CurrentCheckpoint != checkpointSeen)
+        {
+            stepSeen = CurrentStep;
+            checkpointSeen = system.CurrentCheckpoint;
+            nudgesThisTopic = 0;
+        }
+        // Waiting for NPCs to finish acting is not idling, and typing counts as the player speaking
+        if (!system.IsSettled || system.chatManager.IsTyping)
         {
             idleTime = 0f;
             return;
         }
         idleTime += Time.deltaTime;
-        if (nudged || idleTime < idleSeconds) return;
+        if (nudgesThisSilence >= MaxNudgesPerSilence || idleTime < idleSeconds) return;
 
-        nudged = true;
+        idleTime = 0f;
+        nudgesThisSilence++;
         Nudge();
+        nudgesThisTopic++;
     }
 
     void Nudge()
     {
-        CheckpointLines entry = nudges.Find(n => n.checkpoint == system.CurrentCheckpoint);
-        if (entry == null || entry.lines == null || entry.lines.Length == 0) return;
+        string speaker;
+        string[] openLines;
+        string[] hintLines;
+        UserTestLoop.Step step = CurrentStep;
+        if (step != null)
+        {
+            // A step without lines gets no nudge. Falling back to the case lines could break a later step
+            speaker = step.speaker;
+            openLines = step.openLines;
+            hintLines = step.hintLines;
+        }
+        else
+        {
+            CheckpointLines entry = nudges.Find(n => n.checkpoint == system.CurrentCheckpoint);
+            if (entry == null) return;
+            speaker = entry.speaker;
+            openLines = entry.openLines;
+            hintLines = entry.hintLines;
+        }
 
-        string line = entry.lines[UnityEngine.Random.Range(0, entry.lines.Length)];
+        string[] lines = nudgesThisTopic == 0 ? openLines : hintLines;
+        // With only one level filled in, that one is used
+        if (lines == null || lines.Length == 0) lines = openLines;
+        if (lines == null || lines.Length == 0) lines = hintLines;
+        if (lines == null || lines.Length == 0) return;
+
+        string line;
+        do line = lines[UnityEngine.Random.Range(0, lines.Length)];
+        while (lines.Length > 1 && line == lastLine);
+        lastLine = line;
+
         // Played as a normal talk, so it shows in the chat and lands in the history the model and the judge read
         var talk = new ActionData
         {
             id = NudgeActionId,
             name = "talk",
-            agent = entry.speaker,
+            agent = speaker,
             parameters = new[] { line, "user", "false" },
             runAfter = new int[0],
         };

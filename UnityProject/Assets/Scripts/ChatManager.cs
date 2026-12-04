@@ -10,17 +10,24 @@ public class ChatManager : MonoBehaviour
     [SerializeField] ScrollRect scrollRect;
 
     public string[] preparedMessages;
+    // A pause shorter than this still counts as typing, like a short pause in speech
+    [SerializeField] float typingGraceSeconds = 2f;
 
     TMP_InputField input;
     Button inputBtn;
+    float lastKeyTime = float.NegativeInfinity;
 
     public UnityEvent<string> OnTextSent;
     public bool CanSend => input.interactable;
+    // The player is writing a message. Typing stands in for speaking, so NPCs treat it as the player talking
+    // Empty text is not typing, so sending or clearing the field ends it at once
+    public bool IsTyping => input.interactable && input.text.Length > 0 && Time.time - lastKeyTime < typingGraceSeconds;
 
     private void Awake()
     {
         input = GetComponentInChildren<TMP_InputField>();
         input.onSubmit.AddListener(OnSubmit);
+        input.onValueChanged.AddListener(_ => lastKeyTime = Time.time);
         // Button OnClick is empty in the scene; Enter alone is easy to miss in Game view
         inputBtn = GetComponentInChildren<Button>();
         if (inputBtn != null) inputBtn.onClick.AddListener(() => OnSubmit(input.text));
