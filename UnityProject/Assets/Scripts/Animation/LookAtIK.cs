@@ -10,18 +10,9 @@ public class LookAtIK : MonoBehaviour
     [Tooltip("Character root whose blue (+Z) arrow faces forward and green (+Y) arrow faces up.")]
     [SerializeField] private Transform bodyTransform;
 
-    [Header("Smoothing")]
-    [SerializeField] private float targetSmoothTime = 0.2f;
-    [Tooltip("Maximum head turn speed in degrees/sec (0 = unlimited).")]
-    [SerializeField] private float maxTurnSpeed = 240f;
-    [Tooltip("Fixed distance to keep the floater from the head (avoids Spine/Neck/Head parallax flips).")]
-    [SerializeField] private float floaterDistance = 3f;
-
-    [Header("Limits")]
-    [Tooltip("Automatically reads yaw/pitch limits from single-axis MultiAimConstraints using their Aim/Up axes.")]
-    [SerializeField] private bool readLimitsFromConstraints = true;
-    [SerializeField] private Vector2 yawLimits = new Vector2(-75f, 75f);
-    [SerializeField] private Vector2 pitchLimits = new Vector2(-25f, 25f);
+    private LookProfile profile;
+    private Vector2 yawLimits;    // runtime copies, may be overridden by constraints
+    private Vector2 pitchLimits;
 
     private Coroutine weightRoutine;
     private float weightGoal = -1f;
@@ -33,6 +24,17 @@ public class LookAtIK : MonoBehaviour
 
     private void Awake()
     {
+        var npc = GetComponentInParent<NPC>();
+        profile = npc != null ? npc.LookProfile : null;
+        if (profile == null)
+        {
+            Debug.LogWarning($"{name}: no LookProfile found on NPC, using defaults.", this);
+            profile = ScriptableObject.CreateInstance<LookProfile>();
+        }
+
+        yawLimits = profile.YawLimits;
+        pitchLimits = profile.PitchLimits;
+
         EnsureFloaterExists();
     }
 
@@ -43,7 +45,7 @@ public class LookAtIK : MonoBehaviour
         string floaterName = $"LookAtFloater_{gameObject.name}";
         var go = new GameObject(floaterName);
         floater = go.transform;
-        floater.position = transform.position + transform.forward * floaterDistance;
+        floater.position = transform.position + transform.forward * profile.FloaterDistance;
 
         if (aimConstraint != null)
         {
@@ -69,7 +71,7 @@ public class LookAtIK : MonoBehaviour
                 }
             }
 
-            if (readLimitsFromConstraints)
+            if (profile.ReadLimitsFromConstraints)
                 ReadLimits(aims);
 
             if (headPivot == null)
@@ -98,6 +100,53 @@ public class LookAtIK : MonoBehaviour
 
         lastValidTargetDir = bodyTransform.forward;
         currentDir = bodyTransform.forward;
+    }
+
+    // ReadLimits, AxisToVector, OnDestroy: unchanged
+
+    public void SetTarget(Vector3 pos)
+    {
+        EnsureFloaterExists();
+
+        Vector3 origin = headPivot != null ? headPivot.position : transform.position;
+        Vector3 toTarget = pos - origin;
+        float dist = toTarget.magnitude;
+
+        Vector3 rawTargetDir = dist > 0.35f ? toTarget / dist : lastValidTargetDir;
+        lastValidTargetDir = rawTargetDir;
+
+        Vector3 targetDir = ClampToViewCone(rawTargetDir, updateHysteresis: true);
+
+        float floaterDistance = profile.FloaterDistance;
+
+        bool snap = aimConstraint == null || aimConstraint.weight < 0.005f;
+        if (snap)
+        {
+            currentDir = targetDir;
+            floater.position = origin + currentDir * floaterDistance;
+            return;
+        }
+
+        float smoothTime = profile.TargetSmoothTime;
+        float smoothT = smoothTime > 0.001f
+            ? 1f - Mathf.Exp(-Time.deltaTime / smoothTime)
+            : 1f;
+
+        Vector3 desiredDir = Vector3.Slerp(currentDir, targetDir, smoothT).normalized;
+
+        float maxTurnSpeed = profile.MaxTurnSpeed;
+        if (maxTurnSpeed > 0f)
+        {
+            float maxRadians = maxTurnSpeed * Mathf.Deg2Rad * Time.deltaTime;
+            currentDir = Vector3.RotateTowards(currentDir, desiredDir, maxRadians, 0f).normalized;
+        }
+        else
+        {
+            currentDir = desiredDir;
+        }
+
+        currentDir = ClampToViewCone(currentDir, updateHysteresis: false);
+        floater.position = origin + currentDir * floaterDistance;
     }
 
     private void ReadLimits(MultiAimConstraint[] aims)
@@ -139,48 +188,6 @@ public class LookAtIK : MonoBehaviour
     {
         if (floater != null && floater.gameObject != null)
             Destroy(floater.gameObject);
-    }
-
-    /// Call every frame. Snaps while the look isn't engaged, rotates smoothly otherwise.
-    public void SetTarget(Vector3 pos)
-    {
-        EnsureFloaterExists();
-
-        Vector3 origin = headPivot != null ? headPivot.position : transform.position;
-        Vector3 toTarget = pos - origin;
-        float dist = toTarget.magnitude;
-
-        Vector3 rawTargetDir = dist > 0.35f ? toTarget / dist : lastValidTargetDir;
-        lastValidTargetDir = rawTargetDir;
-
-        Vector3 targetDir = ClampToViewCone(rawTargetDir, updateHysteresis: true);
-
-        bool snap = aimConstraint == null || aimConstraint.weight < 0.005f;
-        if (snap)
-        {
-            currentDir = targetDir;
-            floater.position = origin + currentDir * floaterDistance;
-            return;
-        }
-
-        float smoothT = targetSmoothTime > 0.001f
-            ? 1f - Mathf.Exp(-Time.deltaTime / targetSmoothTime)
-            : 1f;
-
-        Vector3 desiredDir = Vector3.Slerp(currentDir, targetDir, smoothT).normalized;
-
-        if (maxTurnSpeed > 0f)
-        {
-            float maxRadians = maxTurnSpeed * Mathf.Deg2Rad * Time.deltaTime;
-            currentDir = Vector3.RotateTowards(currentDir, desiredDir, maxRadians, 0f).normalized;
-        }
-        else
-        {
-            currentDir = desiredDir;
-        }
-
-        currentDir = ClampToViewCone(currentDir, updateHysteresis: false);
-        floater.position = origin + currentDir * floaterDistance;
     }
 
     private Vector3 ClampToViewCone(Vector3 worldDir, bool updateHysteresis)

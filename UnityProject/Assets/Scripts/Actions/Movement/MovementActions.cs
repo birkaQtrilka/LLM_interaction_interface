@@ -141,16 +141,17 @@ static class MovementActions
 
             Vector3 lookPos = GetLookPos();
 
-            if (lookTransform != null)
-                look = agent.Look.Request(GetLookPos, requireSight: false);
+            
 
             if (!agent.Nav.hasPath || agent.Nav.remainingDistance <= agent.Nav.stoppingDistance + agent.StoppingDistOffset)
             {
-                yield return StartTurn(agent, lookPos);
+                yield return StartTurnOrLook(agent, GetLookPos, agent.LookProfile.WalkLinger);
             }
             else
             {
                 yield return WaitForTurn(agent);
+
+                if (lookTransform != null) look = agent.Look.Request(GetLookPos, requireSight: true);
                 walkRoutine = agent.StartCoroutine(WalkAndFace(agent, lookPos));
 
                 yield return WaitForArrivalOrStuck(agent.Nav);
@@ -193,10 +194,9 @@ static class MovementActions
 
         void end()
         {
-            // An NPC standing at its spot keeps it, so no one else is sent there. Its next move releases it
             if (!arrived) MovementReservation.Release(agent);
 
-            agent.Look.Release(look, agent.WalkLinger);
+            agent.Look.Release(look, agent.LookProfile.WalkLinger);
             look = null;
 
             if (walkRoutine != null)
@@ -205,9 +205,6 @@ static class MovementActions
                 walkRoutine = null;
             }
             agent.GrabReceiver.EndTurnCorrection();
-            //agent.Anim.SetFloat(HorizontalHash, 0f);
-            //agent.Anim.SetFloat(VerticalHash, 0f);
-            //agent.Anim.SetFloat(MotionSpeedHash, 1f);
 
             agent.Nav.ResetPath();
             agent.Nav.isStopped = false;
@@ -289,10 +286,8 @@ static class MovementActions
 
         rankedSpots.Sort((a, b) => a.length.CompareTo(b.length));
 
-        // NPCs that never walked, such as those at their start spot, hold no reservation, so where they stand counts too
         NPC[] others = Object.FindObjectsByType<NPC>();
 
-        // shortest path first; if another agent already reserved it or stands on it, try the next one
         foreach (var (spot, _) in rankedSpots)
         {
             if (SomeoneStandsOn(agent, others, spot.position)) continue;
@@ -300,7 +295,6 @@ static class MovementActions
                 return true;
         }
 
-        Debug.LogWarning("All move spots are taken for" + item);
         return false;
     }
 
@@ -396,7 +390,7 @@ static class MovementActions
         if (flatDir.sqrMagnitude < 0.0001f) return true;
 
         float angle = Vector3.Angle(agent.transform.forward, flatDir);
-        return angle <= agent.LookOnlyAngle;
+        return angle <= agent.LookProfile.LookOnlyAngle;
     }
 
     static IEnumerator HoldLook(NPC agent, System.Func<Vector3> getTarget, float seconds)
@@ -457,7 +451,6 @@ static class MovementActions
             agent.transform.rotation = targetRot;
             yield break;
         }
-        Debug.Log("TurnTowardsDirection: " + turnAngle);
         NavMeshAgent nav = agent.Nav;
         nav.isStopped = true;
         agent.Anim.SetFloat(TurnAngleHash, turnAngle);
@@ -500,12 +493,6 @@ static class MovementActions
         Vector3 initialDir = nav.steeringTarget - agent.transform.position;
         initialDir.y = 0f;
 
-        if (initialDir.sqrMagnitude > 0.001f)
-        {
-            float turnAngle = Vector3.SignedAngle(agent.transform.forward, initialDir.normalized, Vector3.up);
-            if (Mathf.Abs(turnAngle) > agent.MaxTurnAngle)
-                yield return TurnTowardsDirection(agent, initialDir, releaseOnTransition: true);
-        }
 
         while (nav.remainingDistance > nav.stoppingDistance + agent.StoppingDistOffset)
         {
