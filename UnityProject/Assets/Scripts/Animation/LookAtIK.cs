@@ -102,52 +102,44 @@ public class LookAtIK : MonoBehaviour
         currentDir = bodyTransform.forward;
     }
 
-    // ReadLimits, AxisToVector, OnDestroy: unchanged
+    private Vector3 currentLocal = Vector3.forward;
 
     public void SetTarget(Vector3 pos)
     {
         EnsureFloaterExists();
+        Transform refT = bodyTransform != null ? bodyTransform : transform;
 
         Vector3 origin = headPivot != null ? headPivot.position : transform.position;
         Vector3 toTarget = pos - origin;
         float dist = toTarget.magnitude;
-
         Vector3 rawTargetDir = dist > 0.35f ? toTarget / dist : lastValidTargetDir;
         lastValidTargetDir = rawTargetDir;
 
-        Vector3 targetDir = ClampToViewCone(rawTargetDir, updateHysteresis: true);
-
-        float floaterDistance = profile.FloaterDistance;
+        Vector3 targetLocal = ClampLocal(refT.InverseTransformDirection(rawTargetDir), true);
 
         bool snap = aimConstraint == null || aimConstraint.weight < 0.005f;
         if (snap)
         {
-            currentDir = targetDir;
-            floater.position = origin + currentDir * floaterDistance;
+            currentLocal = targetLocal;
+            PlaceFloater(origin, refT);
             return;
         }
 
         float smoothTime = profile.TargetSmoothTime;
-        float smoothT = smoothTime > 0.001f
-            ? 1f - Mathf.Exp(-Time.deltaTime / smoothTime)
-            : 1f;
-
-        Vector3 desiredDir = Vector3.Slerp(currentDir, targetDir, smoothT).normalized;
+        float smoothT = smoothTime > 0.001f ? 1f - Mathf.Exp(-Time.deltaTime / smoothTime) : 1f;
+        Vector3 desired = Vector3.Slerp(currentLocal, targetLocal, smoothT).normalized;
 
         float maxTurnSpeed = profile.MaxTurnSpeed;
-        if (maxTurnSpeed > 0f)
-        {
-            float maxRadians = maxTurnSpeed * Mathf.Deg2Rad * Time.deltaTime;
-            currentDir = Vector3.RotateTowards(currentDir, desiredDir, maxRadians, 0f).normalized;
-        }
-        else
-        {
-            currentDir = desiredDir;
-        }
+        currentLocal = maxTurnSpeed > 0f
+            ? Vector3.RotateTowards(currentLocal, desired, maxTurnSpeed * Mathf.Deg2Rad * Time.deltaTime, 0f).normalized
+            : desired;
 
-        currentDir = ClampToViewCone(currentDir, updateHysteresis: false);
-        floater.position = origin + currentDir * floaterDistance;
+        currentLocal = ClampLocal(currentLocal, false);
+        PlaceFloater(origin, refT);
     }
+
+    private void PlaceFloater(Vector3 origin, Transform refT)
+        => floater.position = origin + refT.TransformDirection(currentLocal) * profile.FloaterDistance;
 
     private void ReadLimits(MultiAimConstraint[] aims)
     {
@@ -190,11 +182,8 @@ public class LookAtIK : MonoBehaviour
             Destroy(floater.gameObject);
     }
 
-    private Vector3 ClampToViewCone(Vector3 worldDir, bool updateHysteresis)
+    private Vector3 ClampLocal(Vector3 local, bool updateHysteresis)
     {
-        Transform refT = bodyTransform != null ? bodyTransform : transform;
-        Vector3 local = refT.InverseTransformDirection(worldDir).normalized;
-
         float yaw = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
         float horiz = Mathf.Sqrt(local.x * local.x + local.z * local.z);
         float pitch = Mathf.Atan2(local.y, horiz) * Mathf.Rad2Deg;
@@ -236,7 +225,7 @@ public class LookAtIK : MonoBehaviour
             Mathf.Cos(yawRad) * cosPitch
         );
 
-        return refT.TransformDirection(clampedLocal).normalized;
+        return clampedLocal;
     }
 
     public void Engage(float duration, AnimationCurve curve) => BlendTo(1f, duration, curve);

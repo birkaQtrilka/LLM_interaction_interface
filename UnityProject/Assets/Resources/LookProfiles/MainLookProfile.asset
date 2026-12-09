@@ -15,7 +15,7 @@ MonoBehaviour:
   <MaxSightDistance>k__BackingField: 6
   <CheckInterval>k__BackingField: 0.1
   <ItemTolerance>k__BackingField: 0.5
-  <SightGrace>k__BackingField: 0
+  <SightGrace>k__BackingField: 1
   <TurnDuration>k__BackingField: 0.4
   <LookCurve>k__BackingField:
     serializedVersion: 2
@@ -41,7 +41,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  <LookOnlyAngle>k__BackingField: 30
+  <LookOnlyAngle>k__BackingField: 37.5
   <WalkLinger>k__BackingField: 0.5
   <GrabLinger>k__BackingField: 0.5
   <TargetSmoothTime>k__BackingField: 0.2

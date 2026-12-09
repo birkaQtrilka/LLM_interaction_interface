@@ -22,10 +22,8 @@ public sealed class LookHandle
 /// </summary>
 public class LookController
 {
-    public bool DebugDraw = true;
-
     readonly NPC npc;
-    readonly List<LookHandle> handles = new List<LookHandle>();
+    readonly List<LookHandle> handles = new();
 
     LookAtIK ik;
     Coroutine loop;
@@ -156,7 +154,7 @@ public class LookController
 
         if (dist > maxDist)
         {
-            if (DebugDraw)
+            if (debugDraw)
             {
                 Vector3 d = toItem / dist;
                 Debug.DrawRay(origin, d * maxDist, Color.yellow, duration);
@@ -172,7 +170,7 @@ public class LookController
         bool didHit = Physics.Raycast(origin, dir, out RaycastHit hit, dist, ~0, QueryTriggerInteraction.Ignore);
         bool visible = !didHit || hit.distance + tolerance >= dist;
 
-        if (DebugDraw)
+        if (debugDraw)
         {
             Vector3 thresholdPoint = origin + dir * Mathf.Max(0f, dist - tolerance);
             if (didHit)
