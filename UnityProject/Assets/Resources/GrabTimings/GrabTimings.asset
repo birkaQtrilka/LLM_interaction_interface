@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8e1865ed99a7e143b2c4fe8b0f0540f, type: 3}
   m_Name: GrabTimings
   m_EditorClassIdentifier: Scripts::GrabIKTimings
-  reachDuration: 3
+  reachDuration: 1.2679644
   reachCurve:
     serializedVersion: 2
     m_Curve:
@@ -37,11 +37,11 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  maxReachSettleTime: 0.243
-  ikBlendOutDuration: 2.59
-  leanFirstFraction: 0.701
+  maxReachSettleTime: 0.105
+  ikBlendOutDuration: 1
+  leanFirstFraction: 0.806
   twistResponseSpeed: 1.49
-  crouchStartLeanCompletion: 0.8
+  crouchStartLeanCompletion: 0.559
   crouchDuration: 1
   crouchCurve:
     serializedVersion: 2

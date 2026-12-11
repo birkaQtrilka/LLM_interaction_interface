@@ -180,7 +180,7 @@ Transform:
   m_GameObject: {fileID: 52645840}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.524, y: 0.397, z: -4.049}
+  m_LocalPosition: {x: 0.294, y: 0.221, z: -3.884}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -409,7 +409,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &175758259
 Transform:
   m_ObjectHideFlags: 0
@@ -801,7 +801,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &243025646
 Transform:
   m_ObjectHideFlags: 0
@@ -829,13 +829,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5625d577598b0c64b818c580f45871c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Scripts::GrabTest
-  npc: {fileID: 358253726}
+  npc: {fileID: 1881582816}
   targetNames:
   - phone
   - phone (3)
   - phone (1)
   - phone (2)
   - Brick
+  - Syringe
   animationLibrary: {fileID: 2033616363}
   agentSystem: {fileID: 967212466}
   testGrab: 0
@@ -3792,8 +3793,36 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 52645841}
     - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: maxArmStretch
+      value: 0.964
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: crouch.minDepth
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: spine.overshoot
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: twist.maxWeight
+      value: 0.682
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: spine.reachBonus
+      value: 0.36
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: spine.startRatio
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: spine.reachTolerance
+      value: 0.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 6631892925314578108, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: spine.armLengthOffset
+      value: -0.05
       objectReference: {fileID: 0}
     - target: {fileID: 7143666008480823539, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: m_Name
@@ -3847,10 +3876,10 @@ MonoBehaviour:
   showLean: 1
   showCrouch: 1
   showTwist: 1
-  showLabels: 1
-  leanShoulderShift: {x: 0, y: -0.1, z: 0.15}
+  showLabels: 0
+  leanShoulderShift: {x: 0, y: 0, z: 0.139}
   assumedFps: 60
-  scrubTime: 0.3
+  scrubTime: 0
   followLive: 1
 --- !u!1 &1916714150
 GameObject:
