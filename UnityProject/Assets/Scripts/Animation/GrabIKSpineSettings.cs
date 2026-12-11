@@ -8,9 +8,8 @@ public class GrabIKSpineSettings
     public SpineLeanLink[] chain;
     [Range(0.5f, 1f)] public float startRatio = 0.75f;
     [Range(0.1f, 1f)] public float maxWeight = 0.85f;
-    public float armLengthOffset = -0.1f;
     [Tooltip("Extra distance (meters) to overshoot the lean. Calculates reach as if the arm was shorter.")]
-    [Range(0f, 0.5f)] public float overshoot = 0.1f;
+    public float armLengthOffset = -0.1f;
     [Tooltip("Additional downward aim pitch for low reaches.")]
     [Range(0f, 45f)] public float extraDownwardPitch = 20f;
     [Tooltip("Maximum change from the unleaned spine aim direction.")]
