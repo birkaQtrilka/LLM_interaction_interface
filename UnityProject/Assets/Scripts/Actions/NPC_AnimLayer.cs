@@ -4,6 +4,6 @@ public enum NPC_AnimLayer
     EmotionTick = 1,
     Arms = 2,
     Gestures = 3,
-    ItemUse = 4,
-    Head = 5,
+    Head = 4,
+    ItemUse = 5,
 }

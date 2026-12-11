@@ -21,20 +21,13 @@ public class UseInteractable : MonoBehaviour
     [SerializeField] private UseInteractionProfile _heldProfile;
 
     [Header("Object Animation Response")]
-    [Tooltip("Explicit object Animator. Leave empty for targets with no animated response.")]
+    [Tooltip("Animator on this object, driven by the use script (as held tool or as target). Leave empty if this object is never animated by a use.")]
     [SerializeField] private Animator _responseAnimator;
-
-    [Tooltip("Trigger parameter fired on Response Animator when this object is targeted (e.g. Use, UseLater).")]
-    [SerializeField] private string _responseTrigger = "Use";
-
-    [SerializeField] private UseTiming _responseTiming = UseTiming.Contact;
 
     public UseInteractionProfile StandaloneProfile => _standaloneProfile;
     public UseInteractionProfile HeldProfile => _heldProfile;
     public IReadOnlyList<UseTargetCategory> TargetCategories => _targetCategories;
     public Animator ResponseAnimator => _responseAnimator;
-    public string ResponseTrigger => _responseTrigger;
-    public UseTiming ResponseTiming => _responseTiming;
     public Transform InteractionPoint => _interactionPoint != null ? _interactionPoint : transform.FindDeep("GrabSpot") ?? transform;
 
     public bool HasCategory(UseTargetCategory category)
@@ -53,24 +46,5 @@ public class UseInteractable : MonoBehaviour
                 return true;
 
         return false;
-    }
-
-    public void PlayResponse()
-    {
-        if (_responseAnimator == null || string.IsNullOrWhiteSpace(_responseTrigger)) return;
-        if (!HasTrigger(_responseAnimator, _responseTrigger))
-        {
-            Debug.LogWarning($"Use response on '{name}' has no Trigger parameter '{_responseTrigger}'.", this);
-            return;
-        }
-        _responseAnimator.ResetTrigger(_responseTrigger);
-        _responseAnimator.SetTrigger(_responseTrigger);
-    }
-
-    public void PlayHeldResponse(UseInteractionProfile profile)
-    {
-        if (profile == null || !HasTrigger(_responseAnimator, profile.HeldItemTrigger)) return;
-        _responseAnimator.ResetTrigger(profile.HeldItemTrigger);
-        _responseAnimator.SetTrigger(profile.HeldItemTrigger);
     }
 }

@@ -1,45 +1,27 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-[CustomEditor(typeof(UseInteractionProfile))]
+[CustomEditor(typeof(UseInteractionProfile), true)]
 public class UseInteractionProfileEditor : Editor
 {
-    private SerializedProperty _motion;
-    private SerializedProperty _npcClip;
-    private SerializedProperty _speed;
-    private SerializedProperty _contactTime;
-    private SerializedProperty _reachProfile;
-    private SerializedProperty _reachTimings;
+    private static readonly HashSet<string> RuleFields = new HashSet<string>
+    {
+        "_canUseOnSelf", "_acceptedCategories", "_consumesHeldItem"
+    };
 
     private SerializedProperty _canUseOnSelf;
     private SerializedProperty _acceptedCategories;
-    private SerializedProperty _heldItemTrigger;
-    private SerializedProperty _heldItemTiming;
     private SerializedProperty _consumesHeldItem;
-    private SerializedProperty _reachTargetMode;
-    private SerializedProperty _postReachNpcClip;
-
     private bool _showHeldRules;
 
     private void OnEnable()
     {
-        _motion = serializedObject.FindProperty("_motion");
-        _npcClip = serializedObject.FindProperty("_npcClip");
-        _speed = serializedObject.FindProperty("_speed");
-        _contactTime = serializedObject.FindProperty("_contactTime");
-        _reachProfile = serializedObject.FindProperty("_reachProfile");
-        _reachTimings = serializedObject.FindProperty("_reachTimings");
-
         _canUseOnSelf = serializedObject.FindProperty("_canUseOnSelf");
         _acceptedCategories = serializedObject.FindProperty("_acceptedCategories");
-        _heldItemTrigger = serializedObject.FindProperty("_heldItemTrigger");
-        _heldItemTiming = serializedObject.FindProperty("_heldItemTiming");
         _consumesHeldItem = serializedObject.FindProperty("_consumesHeldItem");
-        _reachTargetMode = serializedObject.FindProperty("_reachTargetMode");
-        _postReachNpcClip = serializedObject.FindProperty("_postReachNpcClip");
 
-        var profile = (UseInteractionProfile)target;
-        _showHeldRules = profile.HasHeldRulesConfigured;
+        _showHeldRules = ((UseInteractionProfile)target).HasHeldRulesConfigured;
     }
 
     public override void OnInspectorGUI()
@@ -48,26 +30,19 @@ public class UseInteractionProfileEditor : Editor
         var profile = (UseInteractionProfile)target;
 
         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-        EditorGUILayout.LabelField("NPC Motion", EditorStyles.boldLabel);
-        EditorGUILayout.PropertyField(_motion);
+        EditorGUILayout.LabelField($"Behavior ({target.GetType().Name})", EditorStyles.boldLabel);
 
-        var motion = (UseMotion)_motion.enumValueIndex;
-        if (motion == UseMotion.Clip)
+        // Every field of the concrete subclass, except the shared rule fields drawn below
+        var it = serializedObject.GetIterator();
+        bool enterChildren = true;
+        while (it.NextVisible(enterChildren))
         {
-            EditorGUILayout.PropertyField(_npcClip);
-            EditorGUILayout.PropertyField(_speed);
-            EditorGUILayout.PropertyField(_contactTime);
-        }
-        else
-        {
-            EditorGUILayout.PropertyField(_reachProfile);
-            EditorGUILayout.PropertyField(_reachTargetMode);
-            EditorGUILayout.PropertyField(_reachTimings);
-            EditorGUILayout.PropertyField(_postReachNpcClip, new GUIContent("Post-Reach NPC Clip (Optional)"));
-            EditorGUILayout.PropertyField(_speed);
+            enterChildren = false;
+            if (it.propertyPath == "m_Script" || RuleFields.Contains(it.propertyPath)) continue;
+            EditorGUILayout.PropertyField(it, true);
         }
 
-        string err = profile.ValidateMotion();
+        string err = profile.Validate();
         if (err != null)
             EditorGUILayout.HelpBox(err, MessageType.Error);
 
@@ -85,8 +60,6 @@ public class UseInteractionProfileEditor : Editor
 
             EditorGUILayout.PropertyField(_canUseOnSelf);
             EditorGUILayout.PropertyField(_acceptedCategories, new GUIContent("Accepted Target Categories"), true);
-            EditorGUILayout.PropertyField(_heldItemTrigger);
-            EditorGUILayout.PropertyField(_heldItemTiming);
             EditorGUILayout.PropertyField(_consumesHeldItem);
         }
         EditorGUILayout.EndVertical();

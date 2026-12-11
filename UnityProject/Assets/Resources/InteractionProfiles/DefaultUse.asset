@@ -9,17 +9,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fd7b47f2b9460c24fa84b499d3abc4fd, type: 3}
-  m_Name: PatientTool_Use
-  m_EditorClassIdentifier: Scripts::UseInteractionProfile
-  _motion: 0
-  _npcClip: {fileID: 8993902097722301239, guid: 0a780aeb5614f9d409073870566cca80, type: 3}
-  _speed: 1
-  _contactTime: 0.5
+  m_Script: {fileID: 11500000, guid: 443952dab255e274988cb5afe9cf61cc, type: 3}
+  m_Name: DefaultUse
+  m_EditorClassIdentifier: Scripts::ReachUse
+  _canUseOnSelf: 1
+  _acceptedCategories:
+  - {fileID: 11400000, guid: 0e0af506ec942114f89b9dfdf8c83d5b, type: 2}
+  - {fileID: 11400000, guid: 724b8dfeff81b7048a94eb23f50e4765, type: 2}
+  _consumesHeldItem: 0
   _reachProfile: {fileID: 11400000, guid: d411c56d993fde84f9131d7cbd4c00d5, type: 2}
   _reachTimings: {fileID: 11400000, guid: 503d17447cd7edc46a0bc86e34e70e75, type: 2}
-  _canUseOnSelf: 0
-  _acceptedCategories: []
+  _reachTargetMode: 0
+  _postReachNpcClip: {fileID: 0}
+  _speed: 1
   _heldItemTrigger: Use
   _heldItemTiming: 0
-  _consumesHeldItem: 1
+  _targetTrigger: 
+  _targetTiming: 1

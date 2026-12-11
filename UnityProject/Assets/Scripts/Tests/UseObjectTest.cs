@@ -2,29 +2,24 @@ using UnityEngine;
 
 public class UseObjectTest : MyTest
 {
-    [TextArea]
+    [SerializeField] string agentName = "Nurse";
     [SerializeField] string script = "Laptop";
     [SerializeField] string useOn = "Tom";
     private void Start()
     {
-        NoParameterGesture(script, useOn);
+        NoParameterGesture(script, useOn, agentName);
     }
 
     [ContextMenu("No Parameter Gesture")]
     public void Use()
     {
-        NoParameterGesture(script, useOn);
+        NoParameterGesture(script, useOn, agentName);
     }
 
-    public void NoParameterGesture(string itemName, string useOn)
+    public void NoParameterGesture(string itemName, string useOn, string agentName)
     {
-        var agents = FindObjectsByType<NPC>();
         var system = FindAnyObjectByType<AgentSystem>();
-        if (agents == null || agents.Length == 0)
-        {
-            Debug.LogWarning("No agents found");
-            return;
-        }
+
         if(system.GetObject(itemName) == null)
         {
             Debug.LogWarning($"No object with name '{itemName}' found in the context library");
@@ -36,7 +31,6 @@ public class UseObjectTest : MyTest
             return;
         }
 
-        var agent = agents[0];
         int id = 0;
         string res;
         res = system.AnimationLibrary.PlayAnimation(system,
@@ -44,7 +38,7 @@ public class UseObjectTest : MyTest
             {
                 id = id++,
                 name = "moveTo",
-                agent = agent.name,
+                agent = agentName,
                 parameters = new string[] { itemName }
                 
             }
@@ -55,7 +49,7 @@ public class UseObjectTest : MyTest
             {
                 id = id++,
                 name = "grab",
-                agent = agent.name,
+                agent = agentName,
                 runAfter = new int[] { id -2},
                 parameters = new string[] { itemName }
             }
@@ -67,7 +61,7 @@ public class UseObjectTest : MyTest
             {
                 id = id++,
                 name = "moveTo",
-                agent = agent.name,
+                agent = agentName,
                 runAfter = new int[] { id -2},
                 parameters = new string[] { useOn }
             }
@@ -79,7 +73,7 @@ public class UseObjectTest : MyTest
             {
                 id = id++,
                 name = "use",
-                agent = agent.name,
+                agent = agentName,
                 runAfter = new int[] { id -2},
                 parameters = new string[] { useOn }
             }

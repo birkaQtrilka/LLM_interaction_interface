@@ -13,6 +13,8 @@ public class FlyCamera : MonoBehaviour
 
     [Header("Vertical Movement")]
     [SerializeField] bool enableVerticalMovement = false;
+    [SerializeField] bool lockHeight = false;
+    [SerializeField] float height = 1.0f;
 
     float yaw;
     float pitch;
@@ -81,6 +83,12 @@ public class FlyCamera : MonoBehaviour
         if (velocity.sqrMagnitude < 0.0001f) return;
 
         transform.Translate(velocity * Time.deltaTime, Space.Self);
+        if(lockHeight)
+        {
+            Vector3 pos = transform.position;
+            pos.y = height;
+            transform.position = pos;
+        }
     }
 
     static bool PointerOverUi()

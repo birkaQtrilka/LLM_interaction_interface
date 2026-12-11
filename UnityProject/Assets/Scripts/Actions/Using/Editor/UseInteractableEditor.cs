@@ -11,8 +11,6 @@ public class UseInteractableEditor : Editor
     private SerializedProperty _interactionPoint;
     private SerializedProperty _heldProfile;
     private SerializedProperty _responseAnimator;
-    private SerializedProperty _responseTrigger;
-    private SerializedProperty _responseTiming;
 
     private Editor _standaloneProfileEditor;
     private Editor _heldProfileEditor;
@@ -28,8 +26,6 @@ public class UseInteractableEditor : Editor
         _interactionPoint = serializedObject.FindProperty("_interactionPoint");
         _heldProfile = serializedObject.FindProperty("_heldProfile");
         _responseAnimator = serializedObject.FindProperty("_responseAnimator");
-        _responseTrigger = serializedObject.FindProperty("_responseTrigger");
-        _responseTiming = serializedObject.FindProperty("_responseTiming");
     }
 
     private void OnDisable()
@@ -45,7 +41,7 @@ public class UseInteractableEditor : Editor
 
         DrawTargetSection(interactable);
         EditorGUILayout.Space(6);
-        DrawHeldToolSection(interactable);
+        DrawHeldToolSection();
         EditorGUILayout.Space(6);
         DrawSummarySection(interactable);
 
@@ -68,9 +64,9 @@ public class UseInteractableEditor : Editor
         var standalone = _standaloneProfile.objectReferenceValue as UseInteractionProfile;
         if (standalone != null)
         {
-            string motionErr = standalone.ValidateMotion();
-            if (motionErr != null)
-                EditorGUILayout.HelpBox(motionErr, MessageType.Error);
+            string err = standalone.Validate();
+            if (err != null)
+                EditorGUILayout.HelpBox(err, MessageType.Error);
 
             DrawInlineProfileEditor("Edit Direct Use Profile", standalone, ref _editStandaloneInline, ref _standaloneProfileEditor);
         }
@@ -91,7 +87,7 @@ public class UseInteractableEditor : Editor
         EditorGUILayout.EndVertical();
     }
 
-    private void DrawHeldToolSection(UseInteractable interactable)
+    private void DrawHeldToolSection()
     {
         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
         EditorGUILayout.LabelField("As a Held Tool (In NPC Hand)", EditorStyles.boldLabel);
@@ -107,9 +103,9 @@ public class UseInteractableEditor : Editor
         var held = _heldProfile.objectReferenceValue as UseInteractionProfile;
         if (held != null)
         {
-            string motionErr = held.ValidateMotion();
-            if (motionErr != null)
-                EditorGUILayout.HelpBox(motionErr, MessageType.Error);
+            string err = held.Validate();
+            if (err != null)
+                EditorGUILayout.HelpBox(err, MessageType.Error);
 
             if (!held.CanUseOnSelf && (held.AcceptedCategories == null || held.AcceptedCategories.Length == 0))
                 EditorGUILayout.HelpBox(
@@ -120,53 +116,49 @@ public class UseInteractableEditor : Editor
         }
 
         EditorGUILayout.Space(4);
-        DrawAnimatorSection(interactable, held);
+        DrawAnimatorSection(held);
         EditorGUILayout.EndVertical();
     }
 
-    private void DrawAnimatorSection(UseInteractable interactable, UseInteractionProfile held)
+    private void DrawAnimatorSection(UseInteractionProfile held)
     {
         var standalone = _standaloneProfile.objectReferenceValue as UseInteractionProfile;
-        bool canBeTargeted = standalone != null || (interactable.TargetCategories != null && interactable.TargetCategories.Count > 0);
 
         EditorGUILayout.LabelField("Object Animation Response", EditorStyles.boldLabel);
         EditorGUILayout.PropertyField(_responseAnimator, new GUIContent(
             "Response Animator",
-            "Animator on this object. Required if used as a Held Tool; optional if used as a Target."));
+            "Animator on this object, driven by the use script (as held tool or as target)."));
 
         var anim = _responseAnimator.objectReferenceValue as Animator;
 
-        // Held-tool trigger check
+        // This object as held tool: the held profile's triggers must exist here.
         if (held != null)
+            ReportMissingTriggers(anim, held, held.RequiredHeldTriggers, "held tool");
+
+        // This object as direct-use target: the direct profile's target triggers must exist here.
+        // Target triggers of held tools used ON this object are checked at runtime when the use starts.
+        if (standalone != null)
+            ReportMissingTriggers(anim, standalone, standalone.RequiredTargetTriggers, "direct-use target");
+    }
+
+    private static void ReportMissingTriggers(Animator anim, UseInteractionProfile profile, IEnumerable<string> required, string role)
+    {
+        if (required == null) return;
+        foreach (var trigger in required)
         {
+            if (string.IsNullOrWhiteSpace(trigger)) continue;
+
             if (anim == null)
             {
                 EditorGUILayout.HelpBox(
-                    $"Held items require a Response Animator with Trigger '{held.HeldItemTrigger}'.",
+                    $"'{profile.name}' needs a Response Animator with Trigger '{trigger}' ({role}).",
                     MessageType.Error);
             }
-            else if (!EditorHasTrigger(anim, held.HeldItemTrigger))
+            else if (!EditorHasTrigger(anim, trigger))
             {
                 EditorGUILayout.HelpBox(
-                    $"Response Animator '{anim.name}' is missing Trigger '{held.HeldItemTrigger}' (set on '{held.name}').",
+                    $"Response Animator '{anim.name}' is missing Trigger '{trigger}' (needed by '{profile.name}' as {role}).",
                     MessageType.Error);
-            }
-        }
-
-        // Target response fields only shown if this object can actually act as a target
-        if (canBeTargeted && anim != null)
-        {
-            EditorGUILayout.PropertyField(_responseTrigger, new GUIContent(
-                "Target Response Trigger",
-                "Trigger fired when this object is the TARGET of a use (leave empty if only held)."));
-            EditorGUILayout.PropertyField(_responseTiming, new GUIContent(
-                "Target Response Timing"));
-
-            if (!string.IsNullOrWhiteSpace(_responseTrigger.stringValue) && !EditorHasTrigger(anim, _responseTrigger.stringValue))
-            {
-                EditorGUILayout.HelpBox(
-                    $"Response Animator '{anim.name}' has no Trigger '{_responseTrigger.stringValue}'.",
-                    MessageType.Warning);
             }
         }
     }
