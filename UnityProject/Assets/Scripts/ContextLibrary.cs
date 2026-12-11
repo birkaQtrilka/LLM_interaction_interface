@@ -161,33 +161,40 @@ public class ContextLibrary : MonoBehaviour
         dataParts.Add($"name: {item.GetName()}");
 
         if (q.inclPosition)
-        {
             dataParts.Add($"position: {item.transform.position}");
-        }
 
         if (q.inclRotation)
-        {
             dataParts.Add($"rotation: {item.transform.eulerAngles}");
-        }
 
-        var usableTargets = UseInteractionResolver.GetUsableTargets(item.transform, item);
-        if (usableTargets.Count > 0)
+        // Read interaction capabilities directly from UseInteractable in the scene
+        var interactable = item.transform.GetComponent<UseInteractable>();
+        var usableTargets = interactable != null
+            ? UseInteractionResolver.GetUsableTargets(item.transform)
+            : null;
+
+        if (usableTargets != null && usableTargets.Count > 0)
         {
-            dataParts.Add($"usable: true");
+            dataParts.Add("usable: true");
             dataParts.Add($"usableOn: [{string.Join(", ", usableTargets.Select(x => x.name))}]");
         }
         else
         {
-            dataParts.Add($"usable: false");
+            dataParts.Add("usable: false");
         }
-        // New, optional field: objects like the Door can be used directly (empty hands or an incompatible item).
-        if (UseInteractionResolver.HasStandaloneUse(item.transform))
-            dataParts.Add($"usableDirectly: true");
+
+        // Objects like the Door can be used directly (empty hands or an incompatible held item)
+        if (interactable != null && interactable.StandaloneProfile != null)
+            dataParts.Add("usableDirectly: true");
 
         dataParts.Add($"grabbable: {item.grabbable}");
+
         // An item lying on another item, like the Syringe on the Tray, is its child object in the scene
-        EnvironmentItemTag under = item.transform.parent != null ? item.transform.parent.GetComponentInParent<EnvironmentItemTag>() : null;
-        if (under != null) dataParts.Add($"on: {under.name}");
+        EnvironmentItemTag under = item.transform.parent != null
+            ? item.transform.parent.GetComponentInParent<EnvironmentItemTag>()
+            : null;
+        if (under != null)
+            dataParts.Add($"on: {under.name}");
+
         if (q.inclReachable)
         {
             if (!q.inclBounds) item.RecalculateBounds();
@@ -197,15 +204,18 @@ public class ContextLibrary : MonoBehaviour
             {
                 var nav = agent.GetComponent<NavMeshAgent>();
                 var r = GetReach(nav, item);
-                if (r != Reach.Reachable) blocked.Add($"{agent.name}({r.ToString().ToLower()})");
-                if (r != Reach.Reachable) Debug.Log($"{item.GetName()} is not reachable for {agent.name}");
+                if (r != Reach.Reachable)
+                {
+                    blocked.Add($"{agent.name}({r.ToString().ToLower()})");
+                    Debug.Log($"{item.GetName()} is not reachable for {agent.name}");
+                }
             }
             dataParts.Add(blocked.Count == 0 ? "reachable: true" : $"notReachableBy: [{string.Join(", ", blocked)}]");
         }
+
         if (q.inclBounds)
         {
             item.RecalculateBounds();
-
             dataParts.Add($"boundsCenter: {item.boundingBox.center}");
             dataParts.Add($"boundsSize: {item.boundingBox.size}");
         }
@@ -216,22 +226,24 @@ public class ContextLibrary : MonoBehaviour
             try
             {
                 item.FindNeighbors();
-
-            }catch(System.Exception e)
+            }
+            catch (System.Exception e)
             {
                 Debug.LogError(e);
                 Debug.LogError("Error on item: " + item.transform);
             }
-            List<string> neighborNames = new();
+
+            var neighborNames = new List<string>(item.neighbors.Length);
             foreach (var neighbor in item.neighbors)
-            {
                 neighborNames.Add(neighbor.name);
-            }
+
             dataParts.Add($"neighbors: [{string.Join(", ", neighborNames)}]");
         }
-        if (!string.IsNullOrEmpty(item.description)) dataParts.Add($"description: {item.description}");
 
-        return dataParts ;
+        if (!string.IsNullOrEmpty(item.description))
+            dataParts.Add($"description: {item.description}");
+
+        return dataParts;
     }
 
     string GetSpotsContext(string result)

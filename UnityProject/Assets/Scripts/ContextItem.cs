@@ -7,8 +7,7 @@ public class ContextItem
     public Transform transform;
     public string description;
     public float neighborDistanceThreshold = 1f;
-    public bool grabbable = false;
-    public Transform[] usableOn;
+    [ReadOnly] public bool grabbable = false;
     [ReadOnly] public Transform[] neighbors;
 
     [HideInInspector] public Bounds boundingBox;

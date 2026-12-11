@@ -42,6 +42,7 @@ public class NPCUseController : MonoBehaviour
     private bool _slotOverridden;
     private GrabIK _ownedReachIK;
     private readonly List<KeyValuePair<AnimationClip, AnimationClip>> _pairs = new();
+    private Transform _tempReachProxy;
 
     public bool IsUsing => _active != null;
     public bool ControlMode { get => _controlMode; set => _controlMode = value; }
@@ -80,6 +81,8 @@ public class NPCUseController : MonoBehaviour
             ik = hand != null ? hand.IK : null;
             if (ik == null) { error = $"{_npc.name} has no GrabIK."; return null; }
             if (ik.IsReaching) { error = $"{_npc.name} is already reaching; cannot use now."; return null; }
+            if (use.Profile.PostReachNpcClip != null && _useSlotClip == null)
+            { error = $"{name}: Use Slot Clip is not assigned for Post-Reach NPC Clip."; return null; }
         }
 
         var session = new UseSession();
@@ -140,55 +143,24 @@ public class NPCUseController : MonoBehaviour
             float contactTime = _controlMode ? _defaultContactTime : profile.ContactTime;
             float speed = _controlMode ? 1f : profile.Speed;
 
-            var overrides = NPCAnimatorOverrides.GetOrCreate(anim);
-            if (overrides == null) { fail("Animator has no controller."); yield break; }
-
-            _pairs.Clear();
-            _pairs.Add(new KeyValuePair<AnimationClip, AnimationClip>(_useSlotClip, clip));
-            overrides.ApplyOverrides(_pairs);
-            _slotOverridden = true;
-            if (HasFloat(anim, _speedParameter)) anim.SetFloat(_speedParameter, speed);
-
-            int hash = Animator.StringToHash(_useState);
-            anim.CrossFadeInFixedTime(hash, _blendTime, layer, 0f);
-            yield return null; // the blend only starts on the next animator update
-
-            // Wait until the blend into the new Use is done. Right after an earlier use, the old Use state is still current
-            float waited = 0f;
-            while (anim.IsInTransition(layer) || anim.GetCurrentAnimatorStateInfo(layer).shortNameHash != hash)
-            {
-                waited += Time.deltaTime;
-                if (waited > _stateEnterTimeout) { fail($"ItemUse layer never entered state '{_useState}'."); yield break; }
-                yield return null;
-            }
-
-            Fire(UseTiming.Start);
-
-            float elapsed = 0f;
-            bool completed = false;
-            while (elapsed < _maxDuration)
-            {
-                if (use.Target == null) { fail("Use target was destroyed during playback."); yield break; }
-                if (use.HeldInteraction != null && _npc.GetItem() != use.HeldObject)
-                { fail("Held item was lost during the use."); yield break; }
-
-                var info = anim.GetCurrentAnimatorStateInfo(layer);
-                if (info.shortNameHash != hash) { fail("Use animation was interrupted."); yield break; }
-                if (!contacted && info.normalizedTime >= contactTime) OnContact();
-                if (info.normalizedTime >= 1f) { completed = true; break; }
-                elapsed += Time.deltaTime;
-                yield return null;
-            }
-            if (!completed) { fail("Use clip timed out."); yield break; }
-            OnContact(); // guarantees exactly one contact even if the clip jumped past ContactTime
+            yield return PlayClipRoutine(
+                clip,
+                speed,
+                contactTime,
+                use,
+                () => Fire(UseTiming.Start),
+                OnContact,
+                fail);
         }
         else // ReachIK
         {
-            Transform point = use.TargetInteraction != null ? use.TargetInteraction.InteractionPoint : use.Target;
+            Transform point = ResolveReachAnchor(use, out _tempReachProxy);
+            if (point == null) { fail("Reach target has no valid interaction point."); yield break; }
+
             Pos last = new Pos(point);
             Pos Evaluate()
             {
-                if (point != null) last = new Pos(point); // keeps the last pose if the target disappears
+                if (point != null) last = new Pos(point);
                 return last;
             }
 
@@ -205,9 +177,132 @@ public class NPCUseController : MonoBehaviour
                 elapsed += Time.deltaTime;
                 yield return null;
             }
-            if (!done) { fail("Reach timed out."); yield break; } // Finish cancels the reach
-            if (!contacted) fail("Reach ended without contact (missing dependencies or interrupted).");
+            if (!done) { fail("Reach timed out."); yield break; }
+            if (!contacted) { fail("Reach ended without contact (missing dependencies or interrupted)."); yield break; }
+
+            if (_tempReachProxy != null)
+            {
+                Destroy(_tempReachProxy.gameObject);
+                _tempReachProxy = null;
+            }
+
+            // Play follow-up NPC animation after the reach completes
+            if (profile.PostReachNpcClip != null)
+            {
+                bool clipFailed = false;
+                // Contact already happened during ReachIK, so do not provide another contact callback.
+                yield return PlayClipRoutine(profile.PostReachNpcClip, profile.Speed, 1f, use, null, err =>
+                {
+                    clipFailed = true;
+                    fail(err);
+                });
+                if (clipFailed) yield break;
+            }
         }
+    }
+
+    private IEnumerator PlayClipRoutine(AnimationClip clip, float speed, float contactTime, ResolvedUseInteraction use, Action onContact, Action<string> fail)
+    {
+        // Follow-up clips use the same playback path, but do not fire UseTiming.Start again.
+        yield return PlayClipRoutine(clip, speed, contactTime, use, null, onContact, fail);
+    }
+
+    private IEnumerator PlayClipRoutine(AnimationClip clip, float speed, float contactTime, ResolvedUseInteraction use, Action onStarted, Action onContact, Action<string> fail)
+    {
+        if (clip == null)
+        {
+            fail?.Invoke("Use clip is not assigned.");
+            yield break;
+        }
+
+        var anim = _npc != null ? _npc.Anim : null;
+        if (anim == null)
+        {
+            fail?.Invoke("NPC or Animator missing.");
+            yield break;
+        }
+
+        var overrides = NPCAnimatorOverrides.GetOrCreate(anim);
+        if (overrides == null)
+        {
+            fail?.Invoke("Animator has no controller.");
+            yield break;
+        }
+
+        _pairs.Clear();
+        _pairs.Add(new KeyValuePair<AnimationClip, AnimationClip>(_useSlotClip, clip));
+        overrides.ApplyOverrides(_pairs);
+        _slotOverridden = true;
+        if (HasFloat(anim, _speedParameter)) anim.SetFloat(_speedParameter, speed);
+
+        int layer = (int)NPC_AnimLayer.ItemUse;
+        int hash = Animator.StringToHash(_useState);
+        anim.CrossFadeInFixedTime(hash, _blendTime, layer, 0f);
+        yield return null; // the blend only starts on the next animator update
+
+        // Wait until the blend into the new Use is done. After an earlier use, the old Use state may still be current.
+        float waited = 0f;
+        while (anim.IsInTransition(layer) || anim.GetCurrentAnimatorStateInfo(layer).shortNameHash != hash)
+        {
+            waited += Time.deltaTime;
+            if (waited > _stateEnterTimeout)
+            {
+                fail?.Invoke($"ItemUse layer never entered state '{_useState}'.");
+                yield break;
+            }
+            yield return null;
+        }
+
+        onStarted?.Invoke();
+
+        // A null callback means contact was already handled by an earlier phase (ReachIK).
+        bool contactHandled = onContact == null;
+        float elapsed = 0f;
+        bool completed = false;
+        while (elapsed < _maxDuration)
+        {
+            if (use.Target == null)
+            {
+                fail?.Invoke("Use target was destroyed during playback.");
+                yield break;
+            }
+            if (use.HeldInteraction != null && _npc.GetItem() != use.HeldObject)
+            {
+                fail?.Invoke("Held item was lost during the use.");
+                yield break;
+            }
+
+            var info = anim.GetCurrentAnimatorStateInfo(layer);
+            if (info.shortNameHash != hash)
+            {
+                fail?.Invoke("Use animation was interrupted.");
+                yield break;
+            }
+
+            if (!contactHandled && info.normalizedTime >= contactTime)
+            {
+                contactHandled = true;
+                onContact?.Invoke();
+            }
+
+            if (info.normalizedTime >= 1f)
+            {
+                completed = true;
+                break;
+            }
+
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        if (!completed)
+        {
+            fail?.Invoke("Use clip timed out.");
+            yield break;
+        }
+
+        // Guarantee one contact if the clip jumped past ContactTime. This is skipped for post-reach clips.
+        if (!contactHandled) onContact?.Invoke();
     }
 
     private static IEnumerator Wrap(IEnumerator inner, Action onDone)
@@ -220,6 +315,7 @@ public class NPCUseController : MonoBehaviour
     {
         if (session != _active) return;
         _active = null;
+        if (_tempReachProxy != null) { Destroy(_tempReachProxy.gameObject); _tempReachProxy = null; }
 
         if (_ownedReachIK != null) { _ownedReachIK.CancelReach(); _ownedReachIK = null; } // no-op if already finished
         StopAllCoroutines(); // prevents any late contact callbacks from our own routines
@@ -245,5 +341,53 @@ public class NPCUseController : MonoBehaviour
         foreach (var x in a.parameters)
             if (x.name == p && x.type == AnimatorControllerParameterType.Float) return true;
         return false;
+    }
+
+    private static Transform ResolveReachAnchor(ResolvedUseInteraction use, out Transform tempProxy)
+    {
+        tempProxy = null;
+        Transform fallback = use.TargetInteraction != null ? use.TargetInteraction.InteractionPoint : null;
+        if (fallback == null) fallback = use.Target;
+
+        if (use.Profile.ReachTargetMode != ReachTargetMode.ClosestColliderPoint
+            || use.Target == null)
+        {
+            return fallback;
+        }
+
+        Vector3 refPos = use.HeldObject != null ? use.HeldObject.position : fallback.position;
+        Collider[] colliders = use.Target.GetComponentsInChildren<Collider>();
+
+        Collider bestCollider = null;
+        Vector3 bestWorldPoint = fallback.position;
+        float bestSqrDist = float.MaxValue;
+
+        foreach (var col in colliders)
+        {
+            if (col == null || !col.enabled || col.isTrigger) continue;
+
+            Vector3 closest = (col is MeshCollider mc && !mc.convex)
+                ? col.bounds.ClosestPoint(refPos)
+                : col.ClosestPoint(refPos);
+
+            float sqr = (closest - refPos).sqrMagnitude;
+            if (sqr < bestSqrDist)
+            {
+                bestSqrDist = sqr;
+                bestWorldPoint = closest;
+                bestCollider = col;
+            }
+        }
+
+        if (bestCollider == null) return fallback;
+
+        // Attach a lightweight proxy to the hit collider so it moves with the target
+        // without sliding continuously as the syringe moves toward it.
+        var go = new GameObject("TempReachPoint");
+        tempProxy = go.transform;
+        tempProxy.SetParent(bestCollider.transform, false);
+        tempProxy.position = bestWorldPoint;
+        tempProxy.rotation = fallback.rotation;
+        return tempProxy;
     }
 }

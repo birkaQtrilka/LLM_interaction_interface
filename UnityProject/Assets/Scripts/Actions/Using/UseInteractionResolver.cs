@@ -1,5 +1,5 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
 public readonly struct ResolvedUseInteraction
 {
@@ -29,48 +29,53 @@ public static class UseInteractionResolver
         return interaction != null && interaction.StandaloneProfile != null;
     }
 
-    public static List<Transform> GetUsableTargets(Transform heldObject, ContextItem legacyItem)
+    public static List<Transform> GetUsableTargets(Transform heldObject)
     {
         var result = new List<Transform>();
-        if (legacyItem?.usableOn != null)
-            foreach (var t in legacyItem.usableOn)
-                if (t != null && !result.Contains(t)) result.Add(t);
-
         var held = heldObject != null ? heldObject.GetComponent<UseInteractable>() : null;
         if (held == null || held.HeldProfile == null) return result;
 
+        if (held.HeldProfile.CanUseOnSelf)
+            result.Add(held.transform);
+
         foreach (var candidate in Object.FindObjectsByType<UseInteractable>())
-            if (!result.Contains(candidate.transform) && CanUseHeldOn(held, candidate.transform, legacyItem))
+        {
+            if (candidate != null && !result.Contains(candidate.transform) && CanUseHeldOn(held, candidate.transform))
                 result.Add(candidate.transform);
+        }
         return result;
     }
 
-    public static bool CanUseHeldOn(UseInteractable held, Transform target, ContextItem legacyItem = null)
+    public static bool CanUseHeldOn(UseInteractable held, Transform target)
     {
         if (held == null || held.HeldProfile == null || target == null) return false;
         if (held.transform == target) return held.HeldProfile.CanUseOnSelf;
-        if (legacyItem?.usableOn != null)
-            foreach (var allowed in legacyItem.usableOn)
-                if (allowed != null && allowed == target) return true;
+
         var targetInteraction = target.GetComponent<UseInteractable>();
         if (targetInteraction == null || held.HeldProfile.AcceptedCategories == null) return false;
+
         foreach (var category in held.HeldProfile.AcceptedCategories)
             if (targetInteraction.HasCategory(category)) return true;
+
         return false;
     }
 
-    public static string Resolve(Transform target, Transform heldObject, ContextItem legacyItem, out ResolvedUseInteraction interaction)
+    public static string Resolve(Transform target, Transform heldObject, out ResolvedUseInteraction interaction)
     {
         interaction = default;
         if (target == null) return "Use target no longer exists.";
+
         var targetInteraction = target.GetComponent<UseInteractable>();
         var heldInteraction = heldObject != null ? heldObject.GetComponent<UseInteractable>() : null;
-        if (CanUseHeldOn(heldInteraction, target, legacyItem))
+
+        if (CanUseHeldOn(heldInteraction, target))
         {
             string error = heldInteraction.HeldProfile.ValidateMotion();
             if (error != null) return error;
+
             if (!UseInteractable.HasTrigger(heldInteraction.ResponseAnimator, heldInteraction.HeldProfile.HeldItemTrigger))
                 return $"Held item '{heldObject.name}' needs a Response Animator with Trigger '{heldInteraction.HeldProfile.HeldItemTrigger}'.";
+
             bool isSelfUse = target == heldObject;
             interaction = new ResolvedUseInteraction(
                 target,
@@ -80,13 +85,16 @@ public static class UseInteractionResolver
                 heldInteraction.HeldProfile);
             return null;
         }
+
         if (targetInteraction != null && targetInteraction.StandaloneProfile != null)
         {
             string error = targetInteraction.StandaloneProfile.ValidateMotion();
             if (error != null) return error;
+
             interaction = new ResolvedUseInteraction(target, heldObject, targetInteraction, null, targetInteraction.StandaloneProfile);
             return null;
         }
+
         return heldObject != null
             ? $"'{heldObject.name}' cannot be used on '{target.name}', and the target has no standalone use profile."
             : $"'{target.name}' has no standalone use profile.";

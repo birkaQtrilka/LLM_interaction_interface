@@ -19,13 +19,12 @@ public class Use : IAgentAction
         void start()
         {
             // Resolved at actual start: the held item may have changed since queuing.
-            Transform target = context.GetObject(param[0])?.transform ?? context.GetAgent(param[0])?.transform;
+            Transform target = context.GetAny(param[0]);
             if (target == null) { error = $"Invalid use target: could not find object or agent '{param[0]}'."; return; }
 
             Transform held = agent.GetItem(); // real held object, not a name lookup
-            ContextItem legacy = held != null ? context.GetObject(held.name) : null;
 
-            error = UseInteractionResolver.Resolve(target, held, legacy, out resolved);
+            error = UseInteractionResolver.Resolve(target, held, out resolved);
             if (error != null) return;
 
             controller = agent.GetComponent<NPCUseController>();

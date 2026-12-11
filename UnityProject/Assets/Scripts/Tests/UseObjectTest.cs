@@ -4,12 +4,19 @@ public class UseObjectTest : MyTest
 {
     [TextArea]
     [SerializeField] string script = "Laptop";
+    [SerializeField] string useOn = "Tom";
     private void Start()
     {
-        NoParameterGesture(script);
+        NoParameterGesture(script, useOn);
     }
 
-    void NoParameterGesture(string itemName)
+    [ContextMenu("No Parameter Gesture")]
+    public void Use()
+    {
+        NoParameterGesture(script, useOn);
+    }
+
+    public void NoParameterGesture(string itemName, string useOn)
     {
         var agents = FindObjectsByType<NPC>();
         var system = FindAnyObjectByType<AgentSystem>();
@@ -23,7 +30,11 @@ public class UseObjectTest : MyTest
             Debug.LogWarning($"No object with name '{itemName}' found in the context library");
             return;
         }
-        if (system.GetAnim(0) != null) return;
+        if (system.GetAnim(0) != null)
+        {
+            Debug.LogWarning($"Animation with id 0 already exists in the animation library");
+            return;
+        }
 
         var agent = agents[0];
         int id = 0;
@@ -58,7 +69,7 @@ public class UseObjectTest : MyTest
                 name = "moveTo",
                 agent = agent.name,
                 runAfter = new int[] { id -2},
-                parameters = new string[] { agents[1].name }
+                parameters = new string[] { useOn }
             }
         );
         if (res != null) { Debug.LogError(res); return; }
@@ -70,7 +81,7 @@ public class UseObjectTest : MyTest
                 name = "use",
                 agent = agent.name,
                 runAfter = new int[] { id -2},
-                parameters = new string[] { agents[1].name }
+                parameters = new string[] { useOn }
             }
         );
         if (res != null) { Debug.LogError(res); return; }

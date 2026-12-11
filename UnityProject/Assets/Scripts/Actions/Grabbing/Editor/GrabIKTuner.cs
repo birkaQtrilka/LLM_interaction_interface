@@ -42,7 +42,7 @@ public class GrabIKTuner : EditorWindow
         {
             if (GUILayout.Button("Find in scene"))
 #if UNITY_2022_2_OR_NEWER
-                dbg = FindFirstObjectByType<GrabIKDebugger>();
+                dbg = FindAnyObjectByType<GrabIKDebugger>();
 #else
                 dbg = FindObjectOfType<GrabIKDebugger>();
 #endif

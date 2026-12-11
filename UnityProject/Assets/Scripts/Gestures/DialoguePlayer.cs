@@ -61,7 +61,7 @@ public class DialoguePlayer : MonoBehaviour
             // The text itself grows (not maxVisibleCharacters), so the bubble height follows the typed part
             if (message != null && visible != lastVisible)
             {
-                message.SetText(header + ChatMessage.Plain(text.Substring(0, visible)));
+                message.SetText(header + ChatMessage.Plain(text[..visible]));
                 ctx.chatManager.ScrollToBottom();
                 lastVisible = visible;
             }
