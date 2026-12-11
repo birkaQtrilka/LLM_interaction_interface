@@ -46,11 +46,46 @@ public class GrabIK : MonoBehaviour
         (upperArm != null && forearm != null && hand != null
             ? Vector3.Distance(upperArm.position, forearm.position)
                 + Vector3.Distance(forearm.position, hand.position) + spine.armLengthOffset : 0f);
-    public float EffectiveArmLength => Mathf.Max(0.01f, ArmLength - spine.overshoot);
-    public float MaxReachDistance => EffectiveArmLength + (HasSpineLean ? Mathf.Max(0f, spine.reachBonus) : 0f) + Mathf.Max(0f, crouch.reachMargin);
+    public float EffectiveArmLength => Mathf.Max(0.01f, ArmLength);
+    public float MaxReachDistance => EffectiveArmLength + (HasSpineLean ? Mathf.Max(0f, spine.reachBonus) : 0f);
     public float MaxCrouchDepth => (crouch.rig != null && (hips != null || (crouch.hipsOverride != null && crouch.hipsOverride.data.constrainedObject != null)))
         ? Mathf.Max(0f, crouch.maxDepth) : 0f;
+    // ---- Debug / tuning access (GrabIKDebugger + GrabIKTuner) ----
+    public GrabIKSpineSettings SpineSettings => spine;
+    public GrabIKCrouchSettings CrouchSettings => crouch;
+    public GrabIKTwistSettings TwistSettings => twist;
+    public GrabIKTimings Timings => timings;
+    public Transform Hips => hips != null ? hips
+        : (crouch.hipsOverride != null ? crouch.hipsOverride.data.constrainedObject : null);
+    public Vector3 PostureTarget => postureTarget;
+    public Vector3 SampledLeanShoulder => sampledLeanShoulder;
+    public float CrouchTargetDepth => crouchTargetDepth;
+    public float TwistWeight => twistWeight;
+    public float ArmWeight => armRig != null ? armRig.weight : 0f;
+    public bool ExtraLeanRequired => extraLeanRequired;
+    public bool HasLean => HasSpineLean;
+    public bool HasTwistConstraint => HasTwist;
+    public float MaxArmStretch => maxArmStretch;
+    public float ChainLength => chainLength > 0f ? chainLength
+        : (upperArm != null && forearm != null && hand != null
+            ? Vector3.Distance(upperArm.position, forearm.position) + Vector3.Distance(forearm.position, hand.position) : 0f);
+    /// <summary>Seconds since the current reach started (keeps counting through the blend-out)</summary>
+    public float ReachTime { get; private set; }
+    public float PreviewLeanWeight(Vector3 targetPos) => CalculateLeanWeight(targetPos);
+    private Vector3[] sampledBonePositions, sampledBoneAims;
+    private Vector3[] scratchBonePositions, scratchBoneAims;
+    private Vector3 sampledTwistPos, sampledTwistAim;
+    private Quaternion sampledTwistRot;
 
+    /// <summary>Spine aim for a target without touching any state (edit-mode preview)</summary>
+    public Vector3 PreviewSpineAim(Vector3 targetPos, out Vector3 neutral)
+    {
+        neutral = Vector3.forward;
+        var top = TopLink;
+        if (top == null) return neutral;
+        neutral = top.Bone.TransformDirection(((IMultiAimConstraintData)top.constraint.data).aimAxis).normalized;
+        return ComputeSpineAim(targetPos, neutral);
+    }
     public float GetReachDistance(Vector3 targetPos)
     {
         if (upperArm == null) return float.PositiveInfinity;
@@ -83,7 +118,7 @@ public class GrabIK : MonoBehaviour
     private float twistWeight, armLength, chainLength, leanWeight, sampledLeanWeight, requestedLeanWeight, appliedCrouchDepth;
     private int sampleFrame = -1, stableLeanFrames, reachVersion;
     private bool reachClampWarned;
-    private bool isGrabbing, gestureActive, resolvingPosture, crouchAuthorized, feetPlanted, hintsCaptured;
+    private bool isGrabbing, gestureActive, crouchAuthorized, feetPlanted, hintsCaptured;
     private bool extraLeanRequired, crouchTargetValid, crouchTargetConverged, leanDecided;
     private float crouchProgress, crouchTargetDepth;
     private Vector3 sampledShoulder, sampledLeanShoulder, previousLeanShoulder, postureTarget, reachStartPosition, spineAimDirection;
@@ -197,54 +232,202 @@ public class GrabIK : MonoBehaviour
             ? stableLeanFrames + 1 : 0;
 
         previousLeanShoulder = sampledLeanShoulder;
+
+        if (spine.chain != null)
+        {
+            int len = spine.chain.Length;
+            if (sampledBonePositions == null || sampledBonePositions.Length != len)
+            {
+                sampledBonePositions = new Vector3[len];
+                sampledBoneAims = new Vector3[len];
+                scratchBonePositions = new Vector3[len];
+                scratchBoneAims = new Vector3[len];
+            }
+
+            for (int i = 0; i < len; i++)
+            {
+                var link = spine.chain[i];
+                if (link == null || !link.IsValid) continue;
+                // Subtract crouchOffset so bone pivots live in the same un-crouched space as sampledLeanShoulder
+                sampledBonePositions[i] = link.Bone.position - crouchOffset;
+                sampledBoneAims[i] = link.Bone.TransformDirection(link.axis).normalized;
+            }
+        }
+        if (HasTwist && (object)twist.chestConstraint is MultiAimConstraint twistAim)
+        {
+            Transform chest = twistAim.data.constrainedObject;
+            sampledTwistPos = chest.position - crouchOffset;
+            sampledTwistRot = chest.rotation;
+            sampledTwistAim = chest.TransformDirection(((IMultiAimConstraintData)twistAim.data).aimAxis).normalized;
+        }
         sampleFrame = Time.frameCount;
         UpdateSpineAim();
     }
 
+    private Vector3 PredictPostLeanShoulder(float targetLeanWeight)
+    {
+        Vector3 predicted = sampledLeanShoulder;
+        if (spineAimDirection.sqrMagnitude < 0.001f) return predicted;
+
+        bool hasTwistAim = HasTwist && (object)twist.chestConstraint is MultiAimConstraint;
+        MultiAimConstraint twistAim = hasTwistAim ? (MultiAimConstraint)(object)twist.chestConstraint : null;
+        Transform chestBone = twistAim != null ? twistAim.data.constrainedObject : null;
+
+        Vector3 twistPos = sampledTwistPos;
+        Quaternion twistRot = sampledTwistRot;
+        Vector3 twistAimDir = sampledTwistAim;
+
+        if (HasSpineLean && spine.chain != null && sampledBonePositions != null)
+        {
+            int len = spine.chain.Length;
+            Array.Copy(sampledBonePositions, scratchBonePositions, len);
+            Array.Copy(sampledBoneAims, scratchBoneAims, len);
+
+            for (int i = 0; i < len; i++)
+            {
+                var link = spine.chain[i];
+                if (link == null || !link.IsValid) continue;
+
+                float currentW = Mathf.Clamp01(sampledLeanWeight * link.weightScale);
+                float targetW = Mathf.Clamp01(targetLeanWeight * link.weightScale);
+                if (targetW <= currentW + 0.0001f) continue;
+
+                float frac = Mathf.Clamp01((targetW - currentW) / Mathf.Max(0.001f, 1f - currentW));
+                Quaternion fullRot = Quaternion.FromToRotation(scratchBoneAims[i], spineAimDirection);
+                Quaternion deltaRot = Quaternion.Slerp(Quaternion.identity, fullRot, frac);
+
+                Vector3 pivot = scratchBonePositions[i];
+                predicted = pivot + deltaRot * (predicted - pivot);
+
+                if (chestBone != null && (chestBone == link.Bone || chestBone.IsChildOf(link.Bone)))
+                {
+                    twistPos = pivot + deltaRot * (twistPos - pivot);
+                    twistRot = deltaRot * twistRot;
+                    twistAimDir = deltaRot * twistAimDir;
+                }
+
+                for (int j = i + 1; j < len; j++)
+                {
+                    if (spine.chain[j] == null || !spine.chain[j].IsValid) continue;
+                    scratchBonePositions[j] = pivot + deltaRot * (scratchBonePositions[j] - pivot);
+                    scratchBoneAims[j] = deltaRot * scratchBoneAims[j];
+                }
+            }
+        }
+
+        if (twistAim != null && !twistAim.data.maintainOffset)
+        {
+            float targetLeanNorm = spine.maxWeight > 0.001f ? targetLeanWeight / spine.maxWeight : 0f;
+            float currentTwistW = Mathf.Clamp01(twistWeight);
+            float targetTwistW = Mathf.Clamp01(targetLeanNorm * twist.maxWeight);
+
+            if (targetTwistW > currentTwistW + 0.0001f)
+            {
+                Vector3 toTarget = postureTarget - twistPos;
+                if (toTarget.sqrMagnitude > 0.0001f)
+                {
+                    float frac = Mathf.Clamp01((targetTwistW - currentTwistW) / Mathf.Max(0.001f, 1f - currentTwistW));
+                    Quaternion fullRot = Quaternion.FromToRotation(twistAimDir, toTarget.normalized);
+
+                    var data = twistAim.data;
+                    if (!data.constrainedXAxis || !data.constrainedYAxis || !data.constrainedZAxis)
+                    {
+                        Quaternion localDelta = Quaternion.Inverse(twistRot) * fullRot * twistRot;
+                        Vector3 e = localDelta.eulerAngles;
+                        if (!data.constrainedXAxis) e.x = 0f;
+                        if (!data.constrainedYAxis) e.y = 0f;
+                        if (!data.constrainedZAxis) e.z = 0f;
+                        fullRot = twistRot * Quaternion.Euler(e) * Quaternion.Inverse(twistRot);
+                    }
+
+                    Quaternion deltaRot = Quaternion.Slerp(Quaternion.identity, fullRot, frac);
+                    predicted = twistPos + deltaRot * (predicted - twistPos);
+                }
+            }
+        }
+
+        return predicted;
+    }
+
     private bool LeanSettled => !HasSpineLean || (leanDecided && stableLeanFrames >= 2);
     private bool CrouchInProgress => crouchAuthorized && crouchTargetDepth > 0f
-        && (crouchProgress < 1f || !crouchTargetConverged || !LeanSettled);
+    && (crouchProgress < 1f || !crouchTargetConverged);
+
+    private float CalculateCrouchDepthFrom(Vector3 leanShoulder, Vector3 targetPos)
+    {
+        if (crouch.rig == null || hips == null || sampleFrame < 0) return 0f;
+        float needed = ResidualCrouchDepth(leanShoulder, targetPos, EffectiveArmLength);
+        if (needed < Mathf.Max(0f, crouch.minDepth)) return 0f;
+        return Mathf.Min(needed, Mathf.Max(0f, crouch.maxDepth));
+    }
 
     private void UpdateReachPosture(float progress)
     {
         float leanProgress = Mathf.Clamp01(progress / Mathf.Clamp(timings.leanFirstFraction, 0.1f, 0.9f));
-        bool evaluated = sampleFrame >= 0 && sampleFrame < Time.frameCount && stableLeanFrames >= 2;
+        bool hasSample = sampleFrame >= 0;
 
-        if (!leanDecided && HasSpineLean && leanProgress >= 1f && evaluated)
+        Vector3 predictedShoulder = hasSample ? PredictPostLeanShoulder(requestedLeanWeight) : upperArm.position;
+
+        if (HasSpineLean && hasSample)
         {
-            leanDecided = true;
-            if (Vector3.Distance(sampledLeanShoulder, postureTarget) > EffectiveArmLength + spine.reachTolerance)
+            if (!leanDecided)
+            {
+                leanDecided = true;
+                if (Vector3.Distance(predictedShoulder, postureTarget) > EffectiveArmLength + spine.reachTolerance)
+                {
+                    extraLeanRequired = true;
+                    // Promote target lean weight immediately; SetLeanWeight still eases it in via leanProgress
+                    requestedLeanWeight = Mathf.Clamp01(spine.maxWeight);
+                    predictedShoulder = PredictPostLeanShoulder(requestedLeanWeight);
+                }
+            }
+            else if (leanProgress >= 1f && stableLeanFrames >= 2
+                     && Vector3.Distance(sampledLeanShoulder, postureTarget) > EffectiveArmLength + spine.reachTolerance)
+            {
+                // Fallback if twist/animation shifted the real shoulder slightly short of prediction
                 extraLeanRequired = true;
+                requestedLeanWeight = Mathf.MoveTowards(requestedLeanWeight, Mathf.Clamp01(spine.maxWeight),
+                    Time.deltaTime / Mathf.Max(0.1f, timings.leanFirstFraction));
+                predictedShoulder = PredictPostLeanShoulder(requestedLeanWeight);
+            }
+
+            SetLeanWeight(Mathf.SmoothStep(0f, requestedLeanWeight, leanProgress));
         }
 
-        if (extraLeanRequired)
-            requestedLeanWeight = Mathf.MoveTowards(requestedLeanWeight, Mathf.Clamp01(spine.maxWeight),
-                Time.deltaTime / Mathf.Max(0.1f, timings.leanFirstFraction));
-
-        if (HasSpineLean) SetLeanWeight(Mathf.SmoothStep(0f, requestedLeanWeight, leanProgress));
-
-        if (!crouchAuthorized && sampleFrame >= 0)
+        if (!crouchAuthorized && hasSample)
         {
-            float leanCompletion = LeanSettled ? 1f : Mathf.Min(0.999f, Mathf.SmoothStep(0f, 1f, leanProgress));
-            if (leanCompletion >= Mathf.Clamp01(timings.crouchStartLeanCompletion)) crouchAuthorized = true;
+            // crouchStartLeanCompletion now acts as a true overlap control (0 = immediate, 0.25 = lean leads slightly)
+            float leanCompletion = Mathf.SmoothStep(0f, 1f, leanProgress);
+            if (leanCompletion >= Mathf.Clamp01(timings.crouchStartLeanCompletion))
+                crouchAuthorized = true;
         }
         if (!crouchAuthorized) return;
 
-        float desiredDepth = CalculateCrouchDepth(postureTarget);
+        float desiredDepth = CalculateCrouchDepthFrom(predictedShoulder, postureTarget);
         if (!crouchTargetValid)
         {
             crouchTargetDepth = desiredDepth;
             crouchTargetValid = true;
+            if (desiredDepth <= 0f || Mathf.Abs(desiredDepth - crouchTargetDepth) > spine.reachTolerance)
+            {
+                float retargetSpeed = Mathf.Max(0.01f, crouch.maxDepth) / Mathf.Max(0.01f, timings.crouchDuration);
+                crouchTargetDepth = Mathf.MoveTowards(crouchTargetDepth, desiredDepth, retargetSpeed * Time.deltaTime);
+            }
         }
-        else if (Mathf.Abs(desiredDepth - crouchTargetDepth) > spine.reachTolerance)
+        else if (desiredDepth <= 0f || Mathf.Abs(desiredDepth - crouchTargetDepth) > spine.reachTolerance)
         {
             float retargetSpeed = Mathf.Max(0.01f, crouch.maxDepth) / Mathf.Max(0.01f, timings.crouchDuration);
             crouchTargetDepth = Mathf.MoveTowards(crouchTargetDepth, desiredDepth, retargetSpeed * Time.deltaTime);
         }
-        crouchTargetConverged = Mathf.Abs(desiredDepth - crouchTargetDepth) <= spine.reachTolerance;
+
+        crouchTargetConverged = desiredDepth <= 0f
+            ? crouchTargetDepth <= 0.0001f
+            : Mathf.Abs(desiredDepth - crouchTargetDepth) <= spine.reachTolerance;
 
         if (crouchTargetDepth > 0f)
             crouchProgress = Mathf.MoveTowards(crouchProgress, 1f, Time.deltaTime / Mathf.Max(0.01f, timings.crouchDuration));
+        else
+            crouchProgress = 0f;
 
         appliedCrouchDepth = crouchTargetDepth * Mathf.Clamp01(timings.crouchCurve.Evaluate(crouchProgress));
         if (appliedCrouchDepth > 0f && !feetPlanted) PlantFeet();
@@ -265,6 +448,7 @@ public class GrabIK : MonoBehaviour
         gestureActive = false;
         isGrabbing = true;
         int version = ++reachVersion;
+        ReachTime = 0f;
         reachClampWarned = false;
         // Above 0 only after a takeover, blending on from it keeps the arm from dropping to its animated pose first
         float startWeight = armRig.weight;
@@ -318,7 +502,7 @@ public class GrabIK : MonoBehaviour
             {
                 if (version != reachVersion || !isGrabbing || !isActiveAndEnabled) yield break;
                 elapsed += Time.deltaTime;
-
+                ReachTime = elapsed;
                 // Keep evaluating tracking target in case it moves dynamically
                 gripTarget = targetPoseProvider();
                 desiredHoldPose = PoseUtil.Matrix(gripTarget) * offset;
@@ -340,7 +524,8 @@ public class GrabIK : MonoBehaviour
                 UpdateReachPosture(progress);
                 UpdateTwist();
 
-                if (progress >= 1f && sampleFrame >= 0 && !CrouchInProgress && Vector3.Distance(hand.position, targetPos) <= spine.reachTolerance)
+                if (progress >= 1f && sampleFrame >= 0 && LeanSettled && !CrouchInProgress
+                    && Vector3.Distance(hand.position, targetPos) <= spine.reachTolerance)
                     finalPoseFrames++;
                 else finalPoseFrames = 0;
 
@@ -348,13 +533,12 @@ public class GrabIK : MonoBehaviour
                 if (finalPoseFrames >= 2) break;
             }
 
-            resolvingPosture = false;
             if (version != reachVersion || !isGrabbing || !isActiveAndEnabled) yield break;
             handTarget.SetPositionAndRotation(ClampToReach(targetPos), targetRot);
             armRig.weight = 1f;
             yield return null;
             if (version != reachVersion || !isGrabbing || !isActiveAndEnabled) yield break;
-
+            float contactTime = elapsed;
             ContactError = Vector3.Distance(hand.position, targetPos);
             onContact?.Invoke();
 
@@ -362,11 +546,14 @@ public class GrabIK : MonoBehaviour
             float blendElapsed = 0f;
             float initialCrouchDepth = appliedCrouchDepth;
             float targetLean = requestedLeanWeight;
-
+            Transform anchor = crouch.hintAnchor != null ? crouch.hintAnchor : transform.root;
+            Vector3 blendLocalPos = anchor.InverseTransformPoint(handTarget.position);
+            Quaternion blendLocalRot = Quaternion.Inverse(anchor.rotation) * handTarget.rotation;
             while (blendElapsed < blendDuration)
             {
                 if (version != reachVersion || !isGrabbing || !isActiveAndEnabled) yield break;
                 blendElapsed += Time.deltaTime;
+                ReachTime = contactTime + blendElapsed;
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(blendElapsed / blendDuration));
 
                 armRig.weight = 1f - t;
@@ -374,6 +561,13 @@ public class GrabIK : MonoBehaviour
                 SetCrouch(appliedCrouchDepth, 1f);
                 SetLeanWeight(Mathf.Lerp(targetLean, 0f, t));
                 UpdateTwist();
+                Vector3 desiredWorld = anchor.TransformPoint(blendLocalPos);
+                Vector3 fromShoulder = desiredWorld - upperArm.position;
+                float maxDist = chainLength * maxArmStretch;
+                Vector3 clampedPos = fromShoulder.magnitude > maxDist
+                    ? upperArm.position + fromShoulder.normalized * maxDist
+                    : desiredWorld;
+                handTarget.SetPositionAndRotation(clampedPos, anchor.rotation * blendLocalRot);
                 yield return null;
             }
         }
@@ -385,7 +579,6 @@ public class GrabIK : MonoBehaviour
 
     private void ResetPostureState()
     {
-        resolvingPosture = true;
         appliedCrouchDepth = 0f;
         crouchProgress = 0f;
         crouchTargetDepth = 0f;
@@ -407,11 +600,12 @@ public class GrabIK : MonoBehaviour
         if (reachAnimator != null && isGrabbing) reachAnimator.cullingMode = previousCullingMode;
         reachVersion++;
         SetCrouch(0f, 0f);
-        feetPlanted = resolvingPosture = crouchAuthorized = extraLeanRequired = leanDecided = crouchTargetValid = crouchTargetConverged = false;
+        feetPlanted = crouchAuthorized = extraLeanRequired = leanDecided = crouchTargetValid = crouchTargetConverged = false;
         sampleFrame = -1;
         stableLeanFrames = 0;
         appliedCrouchDepth = requestedLeanWeight = crouchProgress = crouchTargetDepth = 0f;
         spineAimDirection = Vector3.zero;
+        ReachTime = 0f;
 
         ResetTwist();
         SetLeanWeight(0f);
@@ -497,7 +691,7 @@ public class GrabIK : MonoBehaviour
     private float CalculateCrouchDepth(Vector3 targetPos)
     {
         if (crouch.rig == null || hips == null || sampleFrame < 0) return 0f;
-        float reach = Mathf.Max(0.01f, EffectiveArmLength + crouch.reachMargin);
+        float reach = EffectiveArmLength;
         float needed = ResidualCrouchDepth(sampledLeanShoulder, targetPos, reach);
         if (needed < Mathf.Max(0f, crouch.minDepth)) return 0f;
         return Mathf.Min(needed, Mathf.Max(0f, crouch.maxDepth));
@@ -609,6 +803,25 @@ public class GrabIK : MonoBehaviour
                 link.constraint.weight = leanWeight * link.weightScale;
     }
 
+    private Vector3 ComputeSpineAim(Vector3 targetPos, Vector3 neutral)
+    {
+        Transform refBone = TopLink.Bone;
+        Vector3 forward = Vector3.ProjectOnPlane(neutral, Vector3.up).normalized;
+        if (forward.sqrMagnitude < 0.001f)
+            forward = (crouch.hintAnchor != null ? crouch.hintAnchor : transform.root).forward;
+
+        Vector3 direction = targetPos - refBone.position;
+        if (direction.sqrMagnitude < 0.001f) direction = neutral;
+
+        float ahead = Mathf.Max(0.01f, Vector3.Dot(direction, forward));
+        float pitch = Mathf.Atan2(-direction.y, ahead) * Mathf.Rad2Deg;
+        if (targetPos.y < upperArm.position.y) pitch += spine.extraDownwardPitch;
+        pitch = Mathf.Clamp(pitch, 0f, spine.maxForwardAngle);
+
+        Vector3 desired = forward * Mathf.Cos(pitch * Mathf.Deg2Rad) + Vector3.down * Mathf.Sin(pitch * Mathf.Deg2Rad);
+        return Vector3.RotateTowards(neutral, desired, Mathf.Clamp(spine.maxForwardAngle, 0f, 85f) * Mathf.Deg2Rad, 0f).normalized;
+    }
+
     private void PrepareSpineAim(Vector3 targetPos)
     {
         var reference = TopLink;
@@ -621,21 +834,7 @@ public class GrabIK : MonoBehaviour
             link.neutralAim = link.Bone.TransformDirection(link.axis).normalized;
         }
 
-        Transform refBone = reference.Bone;
-        Vector3 neutral = reference.neutralAim;
-        Vector3 forward = Vector3.ProjectOnPlane(neutral, Vector3.up).normalized;
-        if (forward.sqrMagnitude < 0.001f) forward = crouch.hintAnchor.forward;
-
-        Vector3 direction = targetPos - refBone.position;
-        if (direction.sqrMagnitude < 0.001f) direction = neutral;
-
-        float ahead = Mathf.Max(0.01f, Vector3.Dot(direction, forward));
-        float pitch = Mathf.Atan2(-direction.y, ahead) * Mathf.Rad2Deg;
-        if (targetPos.y < upperArm.position.y) pitch += spine.extraDownwardPitch;
-        pitch = Mathf.Clamp(pitch, 0f, spine.maxForwardAngle);
-
-        Vector3 desired = forward * Mathf.Cos(pitch * Mathf.Deg2Rad) + Vector3.down * Mathf.Sin(pitch * Mathf.Deg2Rad);
-        spineAimDirection = Vector3.RotateTowards(neutral, desired, Mathf.Clamp(spine.maxForwardAngle, 0f, 85f) * Mathf.Deg2Rad, 0f).normalized;
+        spineAimDirection = ComputeSpineAim(targetPos, reference.neutralAim);
         UpdateSpineAim();
     }
 
@@ -653,9 +852,7 @@ public class GrabIK : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         if (!gizmos || upperArm == null || forearm == null || hand == null) return;
-        float currentArmLength = Application.isPlaying && armLength > 0f ? armLength :
-            (Vector3.Distance(upperArm.position, forearm.position) + Vector3.Distance(forearm.position, hand.position) + spine.armLengthOffset);
-        float effectiveLength = Mathf.Max(0.01f, currentArmLength - spine.overshoot);
+        float effectiveLength = EffectiveArmLength;
 
         Gizmos.color = Color.cyan; Gizmos.DrawWireSphere(upperArm.position, effectiveLength * spine.startRatio);
         Gizmos.color = Color.red; Gizmos.DrawWireSphere(upperArm.position, effectiveLength);

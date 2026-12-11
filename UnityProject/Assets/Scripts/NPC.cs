@@ -9,23 +9,11 @@ public class NPC : MonoBehaviour
     [field: SerializeField] public NavMeshAgent Nav { get; private set; }
     [field: SerializeField] public GrabReceiver GrabReceiver { get; private set; }
     [field: SerializeField] public Animator Anim { get; private set; }
-    [field: SerializeField] public LookSettings LookSettings { get; private set; } = new LookSettings { 
-        MaxSightDistance = 6f, 
-        CheckInterval = 0.1f, 
-        ItemTolerance = 0.5f 
-    };
-    [field: SerializeField] public AnimationCurve LookCurve { get; private set; }
-    [Tooltip("How fast does the head look to a certain position")]
-    [field: SerializeField] public float TurnDuration { get; private set; } = 0.2f;
-    [Tooltip("How long does it still look at the item after arriving at it")]
-    [field: SerializeField] public float WalkLinger { get; private set; } = .9f;
-    [Tooltip("How long does it still look at the item after grabbing it")]
-    [field: SerializeField] public float GrabLinger { get; private set; } = .5f;
+    [Header("Look")]
+    [field: SerializeField] public LookProfile LookProfile { get; private set; }
     [Tooltip("Where the eyes are so other NPCs can look at this NPC's face")]
     [field: SerializeField] public Transform LookSpot { get; private set; }
-    [Tooltip("If the target (the player being talked to, or an item being pointed at) is within this many degrees " +
-         "of where the NPC is already facing, the NPC only looks at it with its head instead of turning its body.")]
-    [field: SerializeField, Range(0f, 90f)] public float LookOnlyAngle { get; private set; } = 30f;
+
     [Header("Movement Settings")]
     [field: SerializeField] public float WalkSpeedMult { get; private set; } = 1f;
     [Tooltip("The angle before walking at which it needs to do a turn animation instead of immediately walking")]

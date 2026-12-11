@@ -22,12 +22,8 @@ public sealed class LookHandle
 /// </summary>
 public class LookController
 {
-    public bool DebugDraw = true;
-    /// <summary>How long sight can be blocked before the head turns away (prevents flicker).</summary>
-    public float SightGrace = 0.2f;
-
     readonly NPC npc;
-    readonly List<LookHandle> handles = new List<LookHandle>();
+    readonly List<LookHandle> handles = new();
 
     LookAtIK ik;
     Coroutine loop;
@@ -83,7 +79,7 @@ public class LookController
 
             if (handles.Count > 0)
             {
-                top = handles[handles.Count - 1];   // most recent request wins
+                top = handles[^1];   // most recent request wins
                 source = top.Position;
             }
             else if (lingerPosition != null && Time.time < lingerUntil)
@@ -115,8 +111,8 @@ public class LookController
     {
         if (engaged == on || IK == null) return;
         engaged = on;
-        if (on) IK.Engage(npc.TurnDuration, npc.LookCurve);
-        else IK.Disengage(npc.TurnDuration, npc.LookCurve);
+        if (on) IK.Engage(npc.LookProfile.TurnDuration, npc.LookProfile.LookCurve);
+        else IK.Disengage(npc.LookProfile.TurnDuration, npc.LookProfile.LookCurve);
     }
 
     static bool TryEvaluate(Func<Vector3> source, out Vector3 pos)
@@ -139,10 +135,10 @@ public class LookController
 
         if (Time.time >= nextSightCheck)
         {
-            nextSightCheck = Time.time + npc.LookSettings.CheckInterval;
+            nextSightCheck = Time.time + npc.LookProfile.CheckInterval;
             if (CanSee(target)) lastSeen = Time.time;
         }
-        return Time.time - lastSeen <= SightGrace;
+        return Time.time - lastSeen <= npc.LookProfile.SightGrace;
     }
 
     bool CanSee(Vector3 target)
@@ -150,13 +146,15 @@ public class LookController
         Vector3 origin = npc.Head.position;
         Vector3 toItem = target - origin;
         float dist = toItem.magnitude;
-        float maxDist = npc.LookSettings.MaxSightDistance;
-        float tolerance = npc.LookSettings.ItemTolerance;
-        float duration = npc.LookSettings.CheckInterval;
+        var p = npc.LookProfile;
+        float maxDist = p.MaxSightDistance;
+        float tolerance = p.ItemTolerance;
+        float duration = p.CheckInterval;
+        bool debugDraw = p.DebugDraw;
 
         if (dist > maxDist)
         {
-            if (DebugDraw)
+            if (debugDraw)
             {
                 Vector3 d = toItem / dist;
                 Debug.DrawRay(origin, d * maxDist, Color.yellow, duration);
@@ -172,7 +170,7 @@ public class LookController
         bool didHit = Physics.Raycast(origin, dir, out RaycastHit hit, dist, ~0, QueryTriggerInteraction.Ignore);
         bool visible = !didHit || hit.distance + tolerance >= dist;
 
-        if (DebugDraw)
+        if (debugDraw)
         {
             Vector3 thresholdPoint = origin + dir * Mathf.Max(0f, dist - tolerance);
             if (didHit)

@@ -13,7 +13,6 @@ public class GrabIKCrouchSettings
     public Transform leftKneeHint, rightKneeHint;
     [Tooltip("Non-animated transform the hints are kept relative to. Defaults to root.")]
     public Transform hintAnchor;
-    public float reachMargin = 0f;
     public float maxDepth = 0.6f;
     public float minDepth = 0.05f;
 }

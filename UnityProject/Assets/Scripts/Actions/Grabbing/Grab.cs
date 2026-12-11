@@ -58,7 +58,7 @@ public class Grab : IAgentAction
 
         void end()
         {
-            agent.Look.Release(lookHandle, agent.GrabLinger);
+            agent.Look.Release(lookHandle, agent.LookProfile.GrabLinger);
             lookHandle = null;
             if (agent.Hand != null && agent.Hand.State == HandState.Grabbing)
                 agent.Hand.ForceRelease();
