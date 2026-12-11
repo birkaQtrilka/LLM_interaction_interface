@@ -15426,7 +15426,6 @@ MonoBehaviour:
     startRatio: 0.75
     maxWeight: 0.85
     armLengthOffset: -0.1
-    overshoot: 0.1
     extraDownwardPitch: 20
     maxForwardAngle: 75
     settleTolerance: 0.02
@@ -15442,7 +15441,6 @@ MonoBehaviour:
     leftKneeHint: {fileID: 0}
     rightKneeHint: {fileID: 0}
     hintAnchor: {fileID: 0}
-    reachMargin: 0
     maxDepth: 0.6
     minDepth: 0.05
   twist:
@@ -23788,7 +23786,7 @@ MonoBehaviour:
   handTarget: {fileID: 71292551022944862}
   elbowHint: {fileID: 2528937000070744226}
   reachAnimator: {fileID: 6824446517921876096}
-  maxArmStretch: 0.97
+  maxArmStretch: 0.964
   timings: {fileID: 11400000, guid: 503d17447cd7edc46a0bc86e34e70e75, type: 2}
   upperArm: {fileID: 782907755715340927}
   forearm: {fileID: 1543107430540665992}
@@ -23802,15 +23800,14 @@ MonoBehaviour:
     - constraint: {fileID: 5688984426391665352}
       aimTarget: {fileID: 2203624302792374784}
       weightScale: 0.7
-    startRatio: 0.75
+    startRatio: 0.5
     maxWeight: 0.85
-    armLengthOffset: -0.1
-    overshoot: 0.1
+    armLengthOffset: -0.05
     extraDownwardPitch: 20
     maxForwardAngle: 75
     settleTolerance: 0.02
-    reachBonus: 0.3
-    reachTolerance: 0.015
+    reachBonus: 0.36
+    reachTolerance: 0.08
   crouch:
     rig: {fileID: 1962404919017882025}
     hipsOverride: {fileID: 1717381453778377400}
@@ -23821,13 +23818,12 @@ MonoBehaviour:
     leftKneeHint: {fileID: 3428070438103445805}
     rightKneeHint: {fileID: 8528888103978855231}
     hintAnchor: {fileID: 0}
-    reachMargin: 0
     maxDepth: 0.6
-    minDepth: 0.05
+    minDepth: 0.1
   twist:
     chestConstraint: {fileID: 5820220463787933223}
     chestTarget: {fileID: 1469614717371196065}
-    maxWeight: 0.642
+    maxWeight: 0.682
   gizmos: 0
   handForward: {x: 0.97, y: -0.24, z: -0.03}
   handUp: {x: 0, y: 1, z: 0}
@@ -42314,10 +42310,10 @@ GameObject:
   - component: {fileID: 7329515217725834280}
   - component: {fileID: 4136373774462263662}
   - component: {fileID: 3104293997989802013}
-  - component: {fileID: 4183127329488507184}
   - component: {fileID: 3420338835628470066}
   - component: {fileID: 3039827175972599006}
   - component: {fileID: 3219379260159041994}
+  - component: {fileID: 5984684052894533776}
   m_Layer: 3
   m_Name: NPC
   m_TagString: Untagged
@@ -42475,24 +42471,6 @@ MonoBehaviour:
   controlMode: 0
   controlAnimationProfile: {fileID: 0}
   liveTweakOffset: 0
---- !u!114 &4183127329488507184
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7143666008480823539}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eb03689eddefe9f4da27a5b79d4c4962, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Scripts::NPCDebugVisualization
-  npc: {fileID: 7329515217725834280}
-  debugTarget: {fileID: 0}
-  drawZones: 1
-  drawReserveRings: 1
-  drawGlobalReservations: 1
-  alwaysDraw: 0
 --- !u!114 &3420338835628470066
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42507,7 +42485,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Scripts::NPCUseController
   _useSlotClip: {fileID: 7400000, guid: ffb2648a2916da04ba5e6ea18c6b7e9a, type: 2}
   _useState: Use
-  _reachState: UseReach
   _emptyState: Empty
   _speedParameter: UseSpeed
   _blendTime: 0.25
@@ -42529,13 +42506,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Scripts::UseInteractable
   _standaloneProfile: {fileID: 0}
-  _heldProfile: {fileID: 0}
-  _categories:
+  _targetCategories:
   - {fileID: 11400000, guid: 0e0af506ec942114f89b9dfdf8c83d5b, type: 2}
-  _responseAnimator: {fileID: 0}
-  _responseTrigger: Use
-  _responseTiming: 1
   _interactionPoint: {fileID: 0}
+  _heldProfile: {fileID: 0}
+  _responseAnimator: {fileID: 0}
 --- !u!114 &3219379260159041994
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42558,6 +42533,31 @@ MonoBehaviour:
   perDoorCooldown: 2
   controlMode: 0
   controlPushDistance: 0.9
+--- !u!114 &5984684052894533776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7143666008480823539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80aa25771939e3a429dc21a81ddbc01f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scripts::GrabIKDebugger
+  grab: {fileID: 6631892925314578108}
+  previewTarget: {fileID: 0}
+  alwaysDraw: 0
+  showReachZones: 1
+  showPath: 1
+  showLean: 1
+  showCrouch: 1
+  showTwist: 1
+  showLabels: 1
+  leanShoulderShift: {x: 0, y: 0, z: 0.139}
+  assumedFps: 60
+  scrubTime: 0
+  followLive: 1
 --- !u!1 &7152775332922470294
 GameObject:
   m_ObjectHideFlags: 0

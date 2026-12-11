@@ -18,3 +18,7 @@ MonoBehaviour:
     <Frequency>k__BackingField: {x: 20, y: 30}
     <Clips>k__BackingField:
     - {fileID: 8993902097722301239, guid: ddfbee9b1e69dd846a6e3d0299967e58, type: 3}
+    - {fileID: 8993902097722301239, guid: cae117925e1129e42a0ea620b281f73a, type: 3}
+    - {fileID: 8993902097722301239, guid: 67e12664d018a354d9f75862381153b4, type: 3}
+    - {fileID: 8993902097722301239, guid: 6c026fb74ee3a7f4495df217b5b76525, type: 3}
+    - {fileID: 8993902097722301239, guid: f5f8d9a611570434da9b1e58f655aa18, type: 3}

@@ -176,7 +176,7 @@ public class GrabIKDebugger : MonoBehaviour
 
     void OnDrawGizmos()
     {
-        if (!alwaysDraw && !Selection.Contains(gameObject)) return;
+        if (!alwaysDraw || !Selection.Contains(gameObject)) return;
         if (!Recompute()) return;
         Draw();
     }
