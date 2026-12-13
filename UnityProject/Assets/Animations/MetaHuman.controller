@@ -356,7 +356,7 @@ BlendTree:
   m_Name: Idle
   m_Childs:
   - serializedVersion: 2
-    m_Motion: {fileID: 8993902097722301239, guid: f74af82765d845e438c5d2a75cbdfe61, type: 3}
+    m_Motion: {fileID: 8993902097722301239, guid: 905649380f11655428194d1b65713a7c, type: 3}
     m_Threshold: 0
     m_Position: {x: 0, y: 0}
     m_TimeScale: 1
@@ -364,7 +364,7 @@ BlendTree:
     m_DirectBlendParameter: Blend
     m_Mirror: 0
   - serializedVersion: 2
-    m_Motion: {fileID: 8993902097722301239, guid: f74af82765d845e438c5d2a75cbdfe61, type: 3}
+    m_Motion: {fileID: 8993902097722301239, guid: 905649380f11655428194d1b65713a7c, type: 3}
     m_Threshold: 0.5
     m_Position: {x: 0.991, y: 0.136}
     m_TimeScale: 1
