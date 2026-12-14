@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -42,6 +43,7 @@ public class NPC : MonoBehaviour
     public int ReserveRings { get; private set; } = 4;
     [field: SerializeField] public EmotionalStateHandler EmotionalStateHandler { get; private set; }
     [field: SerializeField] public HandController Hand { get; private set; }
+    [field: SerializeField] public TextMeshPro tag { get; private set; }
 
     [Header("Turn Angle Gizmos")]
     [SerializeField] private bool showGizmos = true;
@@ -53,6 +55,10 @@ public class NPC : MonoBehaviour
     public bool RightHandTaken => Hand != null && Hand.Held != null;
     LookController look;
     public LookController Look => look ??= new LookController(this);
+    private void Start()
+    {
+        tag.text = name;
+    }
     public void GrabItem(Transform item)
     {
         if (!RightHandTaken)
