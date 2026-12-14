@@ -67,6 +67,8 @@ static class MovementActions
 
         void start()
         {
+            PathYieldHandler.CancelYield(agent);
+
             if (pos.IsTransform && pos.transform == null)
             {
                 error = $"Move target '{targetLabel}' no longer exists.";
@@ -147,12 +149,13 @@ static class MovementActions
             }
             else
             {
+                PathYieldHandler.ClearPathFor(agent, forceCheck: true);
                 yield return WaitForTurn(agent);
 
                 if (lookTransform != null) look = agent.Look.Request(GetLookPos, requireSight: true);
                 walkRoutine = agent.StartCoroutine(WalkAndFace(agent, lookPos));
 
-                yield return WaitForArrivalOrStuck(agent.Nav);
+                yield return WaitForArrivalOrStuck(agent.Nav, () => PathYieldHandler.ClearPathFor(agent));
                 if (walkRoutine != null)
                 {
                     agent.StopCoroutine(walkRoutine);
@@ -212,7 +215,7 @@ static class MovementActions
     }
     // Like Utils.MonitorMovement, but gives up when the NPC stops getting closer. The checks after it then report the
     // NPC as stuck, instead of it walking on the spot forever. Time spent turning in place (isStopped) does not count
-    static IEnumerator WaitForArrivalOrStuck(NavMeshAgent nav)
+    static IEnumerator WaitForArrivalOrStuck(NavMeshAgent nav, System.Action onTick = null)
     {
         yield return new WaitUntil(() => !nav.pathPending);
 
@@ -222,6 +225,7 @@ static class MovementActions
         {
             if (!nav.isStopped)
             {
+                onTick?.Invoke();
                 if (nav.remainingDistance < closest - StuckProgress)
                 {
                     closest = nav.remainingDistance;
@@ -234,6 +238,40 @@ static class MovementActions
                 }
             }
             yield return null;
+        }
+    }
+
+    internal static IEnumerator WalkDirectRoutine(NPC agent, Vector3 destination, System.Action<Coroutine> onWalkStarted)
+    {
+        yield return WaitForTurn(agent);
+
+        if (agent == null || agent.Nav == null || !agent.Nav.enabled || !agent.Nav.isOnNavMesh)
+            yield break;
+
+        if (!agent.Nav.SetDestination(destination))
+            yield break;
+
+        while (agent.Nav.pathPending)
+            yield return null;
+
+        if (!agent.Nav.hasPath || agent.Nav.pathStatus == NavMeshPathStatus.PathInvalid)
+            yield break;
+
+        if (agent.Nav.remainingDistance > agent.Nav.stoppingDistance + agent.StoppingDistOffset)
+        {
+            Coroutine walk = agent.StartCoroutine(WalkAndFace(agent, destination));
+            onWalkStarted?.Invoke(walk);
+
+            yield return WaitForArrivalOrStuck(agent.Nav);
+
+            if (walk != null)
+            {
+                agent.StopCoroutine(walk);
+                onWalkStarted?.Invoke(null);
+            }
+
+            if (agent != null)
+                yield return BlendToIdle(agent);
         }
     }
 

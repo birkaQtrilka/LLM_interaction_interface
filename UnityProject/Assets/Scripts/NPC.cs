@@ -26,6 +26,8 @@ public class NPC : MonoBehaviour
     [Tooltip("Distance to item where we start facing the item")]
     [field: SerializeField] public float FaceDistance { get; private set; } = 2f;
     [field: SerializeField] public float DampTime { get; private set; } = 0.15f;
+    [Tooltip("Whether this NPC can move out of the way when blocking another walking agent's path")]
+    [field: SerializeField] public bool CanYieldPath { get; set; } = true;
     [Header("Reservation Tweaks")]
     [field: SerializeField, Tooltip("Extra gap when approaching an object")]
     public float ApproachGap { get; private set; } = 0.3f;

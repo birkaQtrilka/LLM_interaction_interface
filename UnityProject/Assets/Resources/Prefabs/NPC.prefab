@@ -42640,6 +42640,7 @@ MonoBehaviour:
   <AngleForLerpRotation>k__BackingField: 7
   <FaceDistance>k__BackingField: 0.2
   <DampTime>k__BackingField: 0.15
+  <CanYieldPath>k__BackingField: 1
   <ApproachGap>k__BackingField: 0.3
   <StandoffOffset>k__BackingField: 0.18
   <StoppingDistOffset>k__BackingField: 0.05
@@ -42647,7 +42648,7 @@ MonoBehaviour:
   <ReserveRings>k__BackingField: 2
   <EmotionalStateHandler>k__BackingField: {fileID: 2168150618839496090}
   <Hand>k__BackingField: {fileID: 3104293997989802013}
-  <tag>k__BackingField: {fileID: 0}
+  <tag>k__BackingField: {fileID: 7438203614180388228}
   showGizmos: 1
   gizmoHeightOffset: -0.78
   gizmoRadius: 1.5
