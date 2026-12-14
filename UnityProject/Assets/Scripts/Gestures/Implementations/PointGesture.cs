@@ -7,6 +7,8 @@ public class PointGesture : IGestureHandler
     public string Name => "point";
     public string Layer => "hands";
     public const float POINT_OFFSET = 0.0f;
+    public const int layer = 6;
+
     public IEnumerator Execute(
         AgentSystem ctx,
         ActionData talkData,
@@ -42,7 +44,7 @@ public class PointGesture : IGestureHandler
             if (!started && t > .8f)
             {
                 started = true;
-                agent.Anim.Play("point", (int)NPC_AnimLayer.Gestures);
+                agent.Anim.Play("point", layer);
             }
         }, waitAfterReach: 2);
     }
@@ -68,7 +70,7 @@ public class PointGesture : IGestureHandler
             yield return MovementActions.FaceOrLook(agent, getSpot, lookSeconds);
             onReach?.Invoke(1f);
             yield return new WaitForSeconds(waitAfterReach);
-            agent.Anim.CrossFadeInFixedTime("Empty", 0.2f, (int)NPC_AnimLayer.Gestures);
+            agent.Anim.CrossFadeInFixedTime("Empty", 0.2f, layer);
             yield break;
         }
 
@@ -79,7 +81,6 @@ public class PointGesture : IGestureHandler
             yield break;
         }
 
-        // Reuses centralized turning calculation logic
         yield return MovementActions.FaceOrLook(agent, getSpot, lookSeconds);
 
         // Reuses kinematics offset and pointing calculations encapsulated directly in GrabIK
@@ -87,6 +88,6 @@ public class PointGesture : IGestureHandler
 
         // The hand shape fades out when the arm lowers, or at once when an action takes the arm over
         yield return armAnimator.GestureRoutine(targetPose, waitAfterReach, onReach,
-            () => agent.Anim.CrossFadeInFixedTime("Empty", 0.2f, (int)NPC_AnimLayer.Gestures));
+            () => agent.Anim.CrossFadeInFixedTime("Empty", 0.2f, layer), agent.PointingTimings);
     }
 }

@@ -152,6 +152,56 @@ Transform:
   - {fileID: 920010006}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &45638107
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 45638108}
+  - component: {fileID: 45638109}
+  m_Layer: 0
+  m_Name: Gesture
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &45638108
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 45638107}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1841364040}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &45638109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 45638107}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08a092a396850644c82137dd0b3a2501, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Scripts::GestureTest
+  script:
+  - '[nod isPositive=true], wait[shrug] wait[think] wait[point target=Tom]waitlong[simpleHandGesture name=beckon] wait [simpleHandGesture name=palmOut] wait[simpleHandGesture name=offer]'
+  gestures:
+  - '[point target=Tray]'
+  delayBetweenGestures: 0.5
+  withTalking: 0
 --- !u!1001 &73234862
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4561,7 +4611,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1129116110
 Transform:
   m_ObjectHideFlags: 0
@@ -4590,8 +4640,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Scripts::UseObjectTest
   agentName: Nurse
-  script: Tray
-  useOn: AnesthesiaAssistant
+  script: Syringe
+  useOn: Tom
 --- !u!114 &1164383692 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7329515217725834280, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
@@ -7729,6 +7779,7 @@ Transform:
   m_Children:
   - {fileID: 1313105618}
   - {fileID: 1129116110}
+  - {fileID: 45638108}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1872236678

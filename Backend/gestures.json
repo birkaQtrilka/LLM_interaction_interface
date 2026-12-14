@@ -28,5 +28,16 @@
     "name": "thumbs_up",
     "args": "",
     "doc": "the speaking agent gives a thumbs up with its hand. Use it to confirm that something is done or is fine, for example 'All good'. Do not combine it with talkingHands or point in the same line."
+  },
+  {
+    "name": "simpleHandGesture",
+    "args": "name=name",
+    "doc": "the speaking agent gives an animation from this list: -beckon(when signaling other agent to come), -offer (when talking about giving/offering an object either present past or future), -palmOut (when signaling to stop in any context). These animations happen only with the hands, so they can be combined only with head gestures, such as lookAt, headTilt, simpleHeadGesture etc."
+  },
+  {
+    "name": "simpleHeadGesture",
+    "args": "name=name",
+    "doc": "the speaking agent gives an animation from this list: -think (when the agent is in a thinking mood, is saying that he's thinking about something or is answering a difficult question), -shrug (when the agent doesn't know something, or is saying I don't know). These animations happen only with the head, so they can be combined only with hand gestures, such as point, talkingHands, simpleHandGesture etc."
   }
+
 ]

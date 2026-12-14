@@ -13,6 +13,8 @@ public class NPC : MonoBehaviour
     [field: SerializeField] public LookProfile LookProfile { get; private set; }
     [Tooltip("Where the eyes are so other NPCs can look at this NPC's face")]
     [field: SerializeField] public Transform LookSpot { get; private set; }
+    [Header("Pointing")]
+    [field: SerializeField] public GrabIKTimings PointingTimings { get; private set; }
 
     [Header("Movement Settings")]
     [field: SerializeField] public float WalkSpeedMult { get; private set; } = 1f;

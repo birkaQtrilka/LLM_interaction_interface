@@ -184,16 +184,16 @@ public class GrabIK : MonoBehaviour
     }
 
     // Kinematic utility designed specifically for pointing logic
-    public Pos CalculatePointPose(Vector3 targetPosition, float distanceOffset = 0.1f)
+    public Pos CalculatePointPose(Vector3 targetPosition, float distanceOffset = 0f)
     {
         Vector3 shoulderPos = upperArm.position;
-        Vector3 targetDir = (targetPosition - shoulderPos).normalized;
+        Vector3 toTarget = targetPosition - shoulderPos;
+        Vector3 targetDir = toTarget.sqrMagnitude > 0.0001f ? toTarget.normalized : transform.forward;
         Quaternion targetRot = GetHandRotationFacing(targetDir, Vector3.up);
 
-        float currentArmLength = Vector3.Distance(shoulderPos, hand.position);
-        Vector3 targetPos = shoulderPos + targetDir * (currentArmLength - distanceOffset);
-
-        return new Pos(targetPos, targetRot);
+        // Real bone length, not the current (bent) hand distance
+        float reach = Mathf.Max(0.01f, ChainLength * maxArmStretch - distanceOffset);
+        return new Pos(shoulderPos + targetDir * reach, targetRot);
     }
 
     private void Update()
@@ -625,8 +625,10 @@ public class GrabIK : MonoBehaviour
     /// It only starts on a free arm, and an action that reaches meanwhile takes the arm over (see ReachRoutine)
     /// onRelease runs once, when the gesture lets go of the arm (lowering starts or an action took over)
     /// </summary>
-    public IEnumerator GestureRoutine(Pos targetPose, float holdSeconds, Action<float> onReach = null, Action onRelease = null)
+    public IEnumerator GestureRoutine(Pos targetPose, float holdSeconds, Action<float> onReach = null, Action onRelease = null, GrabIKTimings timing = null)
     {
+        timing ??= timings;
+
         // A gesture only decorates speech, so it does not interrupt an action
         if (ArmInUse)
         {
@@ -646,29 +648,45 @@ public class GrabIK : MonoBehaviour
 
         try
         {
+            float duration = Mathf.Max(0.01f, timing.reachDuration);
+
             Pos start = GetCurrentHandPose();
-            float duration = Mathf.Max(0.01f, timings.reachDuration);
+            Vector3 startOffset = start.p - upperArm.position;
+            float startLen = startOffset.magnitude;
+            Vector3 startDir = startOffset / Mathf.Max(0.0001f, startLen);
+
             for (float elapsed = 0f; elapsed < duration;)
             {
                 elapsed += Time.deltaTime;
-                float t = timings.reachCurve.Evaluate(Mathf.Clamp01(elapsed / duration));
-                handTarget.SetPositionAndRotation(Vector3.Lerp(start.p, targetPose.p, t), Quaternion.Slerp(start.r, targetPose.r, t));
+                float t = timing.reachCurve.Evaluate(Mathf.Clamp01(elapsed / duration));
+
+                Vector3 shoulder = upperArm.position;
+                Vector3 toTarget = targetPose.p - shoulder;
+                float targetLen = toTarget.magnitude;
+                Vector3 targetDir = toTarget / Mathf.Max(0.0001f, targetLen);
+
+                Vector3 dir = Vector3.Slerp(startDir, targetDir, t);
+                float len = Mathf.Lerp(startLen, targetLen, t);
+                handTarget.SetPositionAndRotation(
+                    ClampToReach(shoulder + dir * len),
+                    Quaternion.Slerp(start.r, targetPose.r, t));
+
                 armRig.weight = t;
                 onReach?.Invoke(t);
                 yield return null;
-                // A newer reach owns the arm now, stop writing to it
                 if (version != reachVersion) yield break;
             }
             armRig.weight = 1f;
 
             for (float held = 0f; held < holdSeconds; held += Time.deltaTime)
             {
+                handTarget.position = ClampToReach(targetPose.p);
                 yield return null;
                 if (version != reachVersion) yield break;
             }
 
             Release();
-            float blendDuration = Mathf.Max(0.01f, timings.ikBlendOutDuration);
+            float blendDuration = Mathf.Max(0.01f, timing.ikBlendOutDuration);
             for (float elapsed = 0f; elapsed < blendDuration;)
             {
                 elapsed += Time.deltaTime;

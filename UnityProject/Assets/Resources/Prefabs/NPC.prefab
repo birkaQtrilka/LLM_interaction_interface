@@ -42402,6 +42402,7 @@ MonoBehaviour:
   <Anim>k__BackingField: {fileID: 6824446517921876096}
   <LookProfile>k__BackingField: {fileID: 11400000, guid: 849de845aa9a2d74b89bf6470e7e7f84, type: 2}
   <LookSpot>k__BackingField: {fileID: 3884437543034509990}
+  <PointingTimings>k__BackingField: {fileID: 11400000, guid: 96f47cd5bb7aa1f47b9358dfa8bd7047, type: 2}
   <WalkSpeedMult>k__BackingField: 3
   <MaxTurnAngle>k__BackingField: 60
   <AngleForLerpRotation>k__BackingField: 7
