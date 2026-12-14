@@ -15,7 +15,7 @@ MonoBehaviour:
   <Arousal>k__BackingField: 0
   <Valence>k__BackingField: 0
   <Ticks>k__BackingField:
-    <Frequency>k__BackingField: {x: 15.2, y: 30.3}
+    <Frequency>k__BackingField: {x: 9.4, y: 15}
     _groups:
     - _name: Ticks
       _weight: 0.29333332
@@ -28,12 +28,12 @@ MonoBehaviour:
       - {fileID: 8993902097722301239, guid: 6c026fb74ee3a7f4495df217b5b76525, type: 3}
       - {fileID: 8993902097722301239, guid: f5f8d9a611570434da9b1e58f655aa18, type: 3}
     - _name: Group 2
-      _weight: 0.37333333
-      _color: {r: 0.3825, g: 0.51892585, b: 0.85, a: 1}
+      _weight: 0.53666663
+      _color: {r: 0.8509804, g: 0.40404457, b: 0.38431373, a: 1}
       _noTick: 0
       _clips: []
     - _name: No Tick
-      _weight: 0.33333334
+      _weight: 0.17000008
       _color: {r: 0.42, g: 0.42, b: 0.45, a: 1}
       _noTick: 1
       _clips: []
