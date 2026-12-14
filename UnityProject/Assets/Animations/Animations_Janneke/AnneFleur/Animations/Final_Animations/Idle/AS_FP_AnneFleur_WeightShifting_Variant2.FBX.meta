@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: cae117925e1129e42a0ea620b281f73a
+guid: 8336f88489355634390d2d28008dd3d9
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -35,8 +35,8 @@ ModelImporter:
       name: AS_FP_AnneFleur_WeightShifting_Variant2
       takeName: Unreal Take
       internalID: 8993902097722301239
-      firstFrame: 2
-      lastFrame: 334
+      firstFrame: 1
+      lastFrame: 237
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

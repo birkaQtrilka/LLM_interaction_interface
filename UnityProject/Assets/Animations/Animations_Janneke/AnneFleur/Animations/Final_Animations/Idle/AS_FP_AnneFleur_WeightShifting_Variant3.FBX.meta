@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 67e12664d018a354d9f75862381153b4
+guid: 1c4e8fedcc841c34a8f78cde285b5bd8
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -36,7 +36,7 @@ ModelImporter:
       takeName: Unreal Take
       internalID: 8993902097722301239
       firstFrame: 2
-      lastFrame: 332
+      lastFrame: 210
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
