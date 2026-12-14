@@ -42545,7 +42545,7 @@ GameObject:
   - component: {fileID: 3039827175972599006}
   - component: {fileID: 3219379260159041994}
   - component: {fileID: 5984684052894533776}
-  m_Layer: 3
+  m_Layer: 6
   m_Name: NPC
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -42612,7 +42612,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.3
+  m_Radius: 0.25
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
