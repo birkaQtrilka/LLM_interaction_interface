@@ -87,14 +87,6 @@ public class GrabIKDebugger : MonoBehaviour
             }
         }
 
-        if (!r && wasReaching)
-        {
-            if (bestLean > 0f)
-                Debug.Log($"LeanShoulderShift: {bestShift.ToString("F3")}  (peak lean {bestLean:0.00} / {grab.SpineSettings.maxWeight:0.00})", this);
-            else
-                Debug.Log("LeanShoulderShift: lean stayed <= 30% of maxWeight during this reach.", this);
-        }
-
         wasReaching = r;
     }
 

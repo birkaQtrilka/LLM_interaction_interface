@@ -26,6 +26,8 @@ public class NPC : MonoBehaviour
     [Tooltip("Distance to item where we start facing the item")]
     [field: SerializeField] public float FaceDistance { get; private set; } = 2f;
     [field: SerializeField] public float DampTime { get; private set; } = 0.15f;
+    [Tooltip("Whether this NPC can move out of the way when blocking another walking agent's path")]
+    [field: SerializeField] public bool CanYieldPath { get; set; } = true;
     [Header("Reservation Tweaks")]
     [field: SerializeField, Tooltip("Extra gap when approaching an object")]
     public float ApproachGap { get; private set; } = 0.3f;
@@ -43,7 +45,7 @@ public class NPC : MonoBehaviour
     public int ReserveRings { get; private set; } = 4;
     [field: SerializeField] public EmotionalStateHandler EmotionalStateHandler { get; private set; }
     [field: SerializeField] public HandController Hand { get; private set; }
-    [field: SerializeField] public TextMeshPro tag { get; private set; }
+    [field: SerializeField] public new TextMeshPro tag { get; private set; }
 
     [Header("Turn Angle Gizmos")]
     [SerializeField] private bool showGizmos = true;
