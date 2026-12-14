@@ -26,6 +26,10 @@ static class MovementActions
     static readonly Vector3[] cornerBuffer = new Vector3[128];
     static readonly List<(Transform spot, float length)> rankedSpots = new();
 
+    const float BlockedAtDestSeconds = 0.25f;
+    const float MaxYieldWaitSeconds = 1.5f;
+    const float BlockerCheckInterval = 0.1f;
+
     public static AnimAction Build(NPC agent, TransOrPos pos, ActionData action, AgentSystem context = null)
     {
         // --- Look setup -------------------------------------------------------
@@ -155,7 +159,8 @@ static class MovementActions
                 if (lookTransform != null) look = agent.Look.Request(GetLookPos, requireSight: true);
                 walkRoutine = agent.StartCoroutine(WalkAndFace(agent, lookPos));
 
-                yield return WaitForArrivalOrStuck(agent.Nav, () => PathYieldHandler.ClearPathFor(agent));
+                yield return WaitForArrivalOrStuck(agent, () => PathYieldHandler.ClearPathFor(agent));
+                
                 if (walkRoutine != null)
                 {
                     agent.StopCoroutine(walkRoutine);
@@ -213,34 +218,171 @@ static class MovementActions
 
         return new AnimAction(action, start, behavior(), end);
     }
-    // Like Utils.MonitorMovement, but gives up when the NPC stops getting closer. The checks after it then report the
-    // NPC as stuck, instead of it walking on the spot forever. Time spent turning in place (isStopped) does not count
-    static IEnumerator WaitForArrivalOrStuck(NavMeshAgent nav, System.Action onTick = null)
+
+
+    static IEnumerator WaitForArrivalOrStuck(NPC agent, System.Action onTick = null)
     {
-        yield return new WaitUntil(() => !nav.pathPending);
+        if (agent == null || agent.Nav == null)
+            yield break;
+
+        NavMeshAgent nav = agent.Nav;
+        while (agent != null && nav != null && nav.enabled && nav.isOnNavMesh && nav.pathPending)
+            yield return null;
 
         float closest = float.MaxValue;
         float noProgressFor = 0f;
-        while (Utils.IsAgentMoving(nav) || nav.isStopped)
+        float blockedAtDestFor = 0f;
+        float yieldWaitFor = 0f;
+        float nextBlockerCheck = 0f;
+        bool pausedForYield = false;
+        bool hasBlocker = false;
+        bool blockerYielding = false;
+
+        while (agent != null && nav != null && nav.enabled && nav.isOnNavMesh && (Utils.IsAgentMoving(nav) || nav.isStopped))
         {
-            if (!nav.isStopped)
+            // External stop (e.g., TurnTowardsDirection): don't count stuck time or interfere
+            if (nav.isStopped && !pausedForYield)
             {
-                onTick?.Invoke();
-                if (nav.remainingDistance < closest - StuckProgress)
-                {
-                    closest = nav.remainingDistance;
-                    noProgressFor = 0f;
-                }
-                else
-                {
-                    noProgressFor += Time.deltaTime;
-                    if (noProgressFor > StuckSeconds) yield break;
-                }
+                yield return null;
+                continue;
             }
+
+            onTick?.Invoke();
+
+            float arrivalGrace = nav.stoppingDistance + agent.StoppingDistOffset + 0.5f;
+            bool nearDest = nav.hasPath && nav.remainingDistance <= arrivalGrace;
+            bool movingSlowly = nav.velocity.sqrMagnitude < 0.04f; // < 0.2 m/s
+
+            if (Time.time >= nextBlockerCheck && (pausedForYield || nearDest || movingSlowly))
+            {
+                nextBlockerCheck = Time.time + BlockerCheckInterval;
+                hasBlocker = TryGetBlockingNPCInFront(agent, out blockerYielding);
+            }
+            else if (!pausedForYield && !nearDest && !movingSlowly)
+            {
+                hasBlocker = false;
+                blockerYielding = false;
+            }
+
+            // 1. Pause briefly while a yielding NPC in front moves out of the way
+            if (hasBlocker && blockerYielding)
+            {
+                if (!pausedForYield)
+                {
+                    pausedForYield = true;
+                    nav.isStopped = true;
+                }
+
+                yieldWaitFor += Time.deltaTime;
+                if (yieldWaitFor > MaxYieldWaitSeconds)
+                {
+                    nav.isStopped = false;
+                    pausedForYield = false;
+                    yieldWaitFor = 0f;
+
+                    if (nearDest)
+                        yield break;
+                }
+
+                yield return null;
+                continue;
+            }
+
+            if (pausedForYield)
+            {
+                nav.isStopped = false;
+                pausedForYield = false;
+                yieldWaitFor = 0f;
+            }
+
+            // 2. If a non-yielding NPC blocks the destination and we're barely moving, stop cleanly
+            if (nearDest && hasBlocker && movingSlowly)
+            {
+                blockedAtDestFor += Time.deltaTime;
+                if (blockedAtDestFor >= BlockedAtDestSeconds)
+                    yield break;
+            }
+            else
+            {
+                blockedAtDestFor = 0f;
+            }
+
+            // 3. Standard progress check
+            if (nav.remainingDistance < closest - StuckProgress)
+            {
+                closest = nav.remainingDistance;
+                noProgressFor = 0f;
+            }
+            else
+            {
+                noProgressFor += Time.deltaTime;
+                if (noProgressFor > StuckSeconds)
+                    yield break;
+            }
+
             yield return null;
         }
+
+        if (pausedForYield && nav != null && nav.enabled && nav.isOnNavMesh)
+            nav.isStopped = false;
     }
 
+    static bool TryGetBlockingNPCInFront(NPC agent, out bool blockerIsYielding)
+    {
+        blockerIsYielding = false;
+        NavMeshAgent nav = agent.Nav;
+        if (nav == null || !nav.hasPath)
+            return false;
+
+        Vector3 myPos = agent.transform.position;
+        Vector3 moveDir = nav.steeringTarget - myPos;
+        moveDir.y = 0f;
+        if (moveDir.sqrMagnitude < 0.0025f)
+        {
+            moveDir = nav.destination - myPos;
+            moveDir.y = 0f;
+        }
+        if (moveDir.sqrMagnitude < 0.0025f)
+            moveDir = agent.transform.forward;
+
+        moveDir.y = 0f;
+        if (moveDir.sqrMagnitude < 0.0001f)
+            return false;
+        moveDir.Normalize();
+
+        bool foundNonYielding = false;
+        NPC[] npcs = Object.FindObjectsByType<NPC>();
+        foreach (NPC other in npcs)
+        {
+            if (other == null || other == agent || !other.gameObject.activeInHierarchy || other.Nav == null)
+                continue;
+
+            Vector3 toOther = other.transform.position - myPos;
+            if (Mathf.Abs(toOther.y) > 1.5f)
+                continue;
+            toOther.y = 0f;
+
+            float checkDist = nav.radius + other.Nav.radius + 0.3f;
+            float distSq = toOther.sqrMagnitude;
+            if (distSq > checkDist * checkDist)
+                continue;
+
+            bool overlapping = distSq < 0.04f;
+            bool inFront = !overlapping && Vector3.Dot(toOther / Mathf.Sqrt(distSq), moveDir) > 0.25f;
+            if (!inFront && !overlapping)
+                continue;
+
+            if (PathYieldHandler.IsYielding(other))
+            {
+                blockerIsYielding = true;
+                return true;
+            }
+
+            foundNonYielding = true;
+        }
+
+        return foundNonYielding;
+    }
     internal static IEnumerator WalkDirectRoutine(NPC agent, Vector3 destination, System.Action<Coroutine> onWalkStarted)
     {
         yield return WaitForTurn(agent);
@@ -262,8 +404,7 @@ static class MovementActions
             Coroutine walk = agent.StartCoroutine(WalkAndFace(agent, destination));
             onWalkStarted?.Invoke(walk);
 
-            yield return WaitForArrivalOrStuck(agent.Nav);
-
+            yield return WaitForArrivalOrStuck(agent);
             if (walk != null)
             {
                 agent.StopCoroutine(walk);
@@ -337,13 +478,20 @@ static class MovementActions
     // Compared on the floor plane only, because a spot and an NPC's pivot are not at the same height
     static bool SomeoneStandsOn(NPC self, NPC[] npcs, Vector3 spot)
     {
-        const float occupiedRadius = 0.5f;
+        float selfRadius = self.Nav != null ? self.Nav.radius : 0.35f;
+
         foreach (NPC npc in npcs)
         {
-            if (npc == self) continue;
+            if (npc == null || npc == self || !npc.gameObject.activeInHierarchy)
+                continue;
+
+            float otherRadius = npc.Nav != null ? npc.Nav.radius : 0.35f;
+            float occupiedRadius = Mathf.Max(0.5f, selfRadius + otherRadius + 0.15f);
+
             Vector3 d = npc.transform.position - spot;
             d.y = 0f;
-            if (d.sqrMagnitude < occupiedRadius * occupiedRadius) return true;
+            if (d.sqrMagnitude < occupiedRadius * occupiedRadius)
+                return true;
         }
         return false;
     }
@@ -525,33 +673,37 @@ static class MovementActions
     static IEnumerator WalkAndFace(NPC agent, Vector3 pos)
     {
         var nav = agent.Nav;
-
-        Vector3 initialDir = nav.steeringTarget - agent.transform.position;
-        initialDir.y = 0f;
-
+        const float minWalkAnimSpeed = 0.15f;
 
         while (nav.remainingDistance > nav.stoppingDistance + agent.StoppingDistOffset)
         {
-            Vector3 targetDir = nav.remainingDistance < agent.FaceDistance
-                ? pos - agent.transform.position
-                : nav.desiredVelocity;
-            targetDir.y = 0f;
+            float currentSpeed = nav.isStopped ? 0f : nav.velocity.magnitude;
+            float speedFactor = nav.speed > 0.01f ? Mathf.Clamp01(currentSpeed / nav.speed) : 0f;
 
             float h = 0f;
             float v = 0f;
 
-            if (targetDir.sqrMagnitude > 0.001f)
+            if (currentSpeed >= minWalkAnimSpeed)
             {
-                Vector3 normTarget = targetDir.normalized;
-                float angle = Vector3.SignedAngle(agent.transform.forward, normTarget, Vector3.up);
-                h = Mathf.Clamp(angle / agent.MaxTurnAngle, -1f, 1f);
-                v = Mathf.Max(0f, Vector3.Dot(agent.transform.forward, normTarget));
+                Vector3 targetDir = nav.remainingDistance < agent.FaceDistance
+                    ? pos - agent.transform.position
+                    : nav.desiredVelocity;
+                targetDir.y = 0f;
+
+                if (targetDir.sqrMagnitude > 0.001f)
+                {
+                    Vector3 normTarget = targetDir.normalized;
+                    float angle = Vector3.SignedAngle(agent.transform.forward, normTarget, Vector3.up);
+                    h = Mathf.Clamp(angle / agent.MaxTurnAngle, -1f, 1f);
+                    v = Mathf.Max(0f, Vector3.Dot(agent.transform.forward, normTarget)) * speedFactor;
+                }
             }
 
-            float currentSpeed = nav.velocity.magnitude;
             float motionSpeed = (agent.WalkSpeedMult > 0.001f) ? (currentSpeed / agent.WalkSpeedMult) : 1f;
-            if (currentSpeed > 0.05f)
+            if (currentSpeed >= minWalkAnimSpeed)
                 motionSpeed = Mathf.Max(motionSpeed, 0.5f);
+            else
+                motionSpeed = 1f; // let Vertical=0 blend cleanly to Idle
 
             agent.Anim.SetFloat(HorizontalHash, h, agent.DampTime, Time.deltaTime);
             agent.Anim.SetFloat(VerticalHash, v, agent.DampTime, Time.deltaTime);
@@ -559,5 +711,44 @@ static class MovementActions
 
             yield return null;
         }
+    }
+    static bool IsBlockedByNPCAtDestination(NPC agent, out bool blockerIsYielding)
+    {
+        blockerIsYielding = false;
+        var nav = agent.Nav;
+        if (!nav.hasPath) return false;
+
+        float arrivalGrace = nav.stoppingDistance + agent.StoppingDistOffset + 0.5f;
+        if (nav.remainingDistance > arrivalGrace) return false;
+
+        NPC[] npcs = Object.FindObjectsByType<NPC>(); // or cache/pass your NPC list
+        Vector3 myPos = agent.transform.position;
+        Vector3 toDest = nav.destination - myPos;
+        toDest.y = 0f;
+
+        foreach (NPC other in npcs)
+        {
+            if (other == null || other == agent || !other.gameObject.activeInHierarchy || other.Nav == null)
+                continue;
+
+            Vector3 toOther = other.transform.position - myPos;
+            toOther.y = 0f;
+            float minSeparation = agent.Nav.radius + other.Nav.radius + 0.2f;
+
+            if (toOther.sqrMagnitude <= minSeparation * minSeparation)
+            {
+                // Confirm the other NPC is actually between us and the destination (or at the destination)
+                if (toDest.sqrMagnitude < 0.001f || Vector3.Dot(toOther.normalized, toDest.normalized) > 0.25f)
+                {
+                    if (PathYieldHandler.IsYielding(other))
+                    {
+                        blockerIsYielding = true;
+                        return true;
+                    }
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

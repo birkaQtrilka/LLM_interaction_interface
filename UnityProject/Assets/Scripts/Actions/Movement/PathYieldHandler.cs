@@ -8,13 +8,20 @@ public static class PathYieldHandler
     public static bool Enabled = true;
 
     const float CheckInterval = 0.2f;
-    const float MaxLookAheadDistance = 8f;
     const float PathBlockPadding = 0.3f;
     const float ClearSpotPadding = 0.45f;
     const float MinFallbackPadding = 0.15f;
     const float MaxVerticalDelta = 1.5f;
     const int DirectionsPerRing = 16;
-    static readonly float[] SearchRadii = { 1.0f, 1.6f, 2.3f, 3.2f };
+
+    const float MinLookAheadDistance = 6f;
+    const float LookAheadSeconds = 3.5f;      // how many seconds of walking we look ahead
+    const float TowardWalkerPenalty = 4f;     // cost per metre the blocker walks toward the walker
+    const float CorridorSampleSpacing = 0.4f;
+    static readonly float[] ExtraRadii = { 0f, 0.3f, 0.6f, 1.0f, 1.5f, 2.2f };
+
+    static float LookAheadFor(NPC walker) =>
+        Mathf.Max(MinLookAheadDistance, walker.Nav.speed * LookAheadSeconds);
 
     sealed class YieldState
     {
@@ -88,17 +95,26 @@ public static class PathYieldHandler
         NPC[] npcs = Object.FindObjectsByType<NPC>();
         foreach (NPC other in npcs)
         {
-            if (!CanYieldNow(walker, other))
+            if (other == null || other == walker || other.Nav == null)
                 continue;
 
             if (!IsInPath(walker, other, walkerCornerBuffer, cornerCount, out float distToPath))
                 continue;
 
-            if (!TryFindYieldSpot(walker, other, npcs, walkerCornerBuffer, cornerCount, distToPath, out Vector3 yieldSpot))
+            if (!CanYieldNow(walker, other))
                 continue;
 
-            if (!MovementReservation.TryReserveExact(other, yieldSpot, out Vector3 reservedSpot, matchRadius: 0.25f))
+            if (!TryFindYieldSpot(walker, other, npcs, walkerCornerBuffer, cornerCount, distToPath, out Vector3 yieldSpot))
+            {
+                Debug.Log($"[PathYield] {other.name}: no yield spot found", other);   // temporary
                 continue;
+            }
+
+            if (!MovementReservation.TryReserveExact(other, yieldSpot, out Vector3 reservedSpot, matchRadius: 0.25f))
+            {
+                Debug.Log($"[PathYield] {other.name}: reservation failed", other);    // temporary
+                continue;
+            }
 
             StartYield(other, reservedSpot);
         }
@@ -123,11 +139,13 @@ public static class PathYieldHandler
         return true;
     }
 
+
+
     static bool IsInPath(NPC walker, NPC other, Vector3[] corners, int cornerCount, out float minDist)
     {
         float blockRadius = walker.Nav.radius + other.Nav.radius + PathBlockPadding;
         float footY = other.transform.position.y - other.Nav.baseOffset;
-        minDist = MinDistanceToPolylineXZ(other.transform.position, footY, corners, cornerCount, MaxLookAheadDistance);
+        minDist = MinDistanceToPolylineXZ(other.transform.position, footY, corners, cornerCount, LookAheadFor(walker));
         return minDist <= blockRadius;
     }
 
@@ -141,101 +159,172 @@ public static class PathYieldHandler
         out Vector3 bestSpot)
     {
         float desiredClearance = walker.Nav.radius + blocker.Nav.radius + ClearSpotPadding;
-        if (TrySearchYieldSpot(walker, blocker, npcs, walkerCorners, walkerCornerCount, desiredClearance, out bestSpot))
+        if (TrySearchYieldSpot(walker, blocker, npcs, walkerCorners, walkerCornerCount, desiredClearance, currentDistToPath, out bestSpot))
             return true;
 
         float fallbackClearance = Mathf.Max(
             walker.Nav.radius + blocker.Nav.radius + MinFallbackPadding,
             currentDistToPath + 0.25f);
         if (fallbackClearance < desiredClearance)
-            return TrySearchYieldSpot(walker, blocker, npcs, walkerCorners, walkerCornerCount, fallbackClearance, out bestSpot);
+            return TrySearchYieldSpot(walker, blocker, npcs, walkerCorners, walkerCornerCount, fallbackClearance, currentDistToPath, out bestSpot);
 
         bestSpot = default;
         return false;
     }
 
     static bool TrySearchYieldSpot(
-        NPC walker,
-        NPC blocker,
-        NPC[] npcs,
-        Vector3[] walkerCorners,
-        int walkerCornerCount,
-        float requiredClearance,
-        out Vector3 bestSpot)
+    NPC walker, NPC blocker, NPC[] npcs,
+    Vector3[] walkerCorners, int walkerCornerCount,
+    float requiredClearance, float currentDistToPath,
+    out Vector3 bestSpot)
     {
-        bestSpot = default;
-        float bestScore = float.MaxValue;
-        bool found = false;
-
         candidatePath ??= new NavMeshPath();
         evaluatedCandidates.Clear();
+
+        // Same window for "am I blocking" and "is this spot clear"
+        float window = LookAheadFor(walker) + 2f;
 
         Vector3 origin = blocker.transform.position;
         if (NavMesh.SamplePosition(origin, out NavMeshHit originHit, 1.5f, blocker.Nav.areaMask))
             origin = originHit.position;
 
-        float currentDistToWalker = DistanceXZ(blocker.transform.position, walker.transform.position);
+        // Where the walker passes the blocker, and which way it is heading there
+        ClosestPointOnPolylineXZ(origin, walkerCorners, walkerCornerCount, window, out Vector3 foot, out Vector3 pathDir);
+        Vector3 side = new Vector3(-pathDir.z, 0f, pathDir.x);
+
+        float blockRadius = walker.Nav.radius + blocker.Nav.radius + PathBlockPadding;
+        float corridorRadius = Mathf.Min(blockRadius, requiredClearance - 0.02f);
         float personalSpace = walker.Nav.radius + blocker.Nav.radius + 0.1f;
 
-        foreach (float radius in SearchRadii)
+        float bestScore = float.MaxValue;
+        Vector3 best = default;
+        bool found = false;
+
+        void Evaluate(Vector3 raw)
         {
-            for (int i = 0; i < DirectionsPerRing; i++)
+            if (!NavMesh.SamplePosition(raw, out NavMeshHit hit, 0.75f, blocker.Nav.areaMask))
+                return;
+
+            Vector3 candidate = hit.position;
+            if (IsNearEvaluated(candidate, 0.25f))
+                return;
+            evaluatedCandidates.Add(candidate);
+
+            if (MinDistanceToPolylineXZ(candidate, candidate.y, walkerCorners, walkerCornerCount, window) < requiredClearance)
+                return;
+
+            // Cheap lower bound on the final score, so we skip CalculatePath for hopeless candidates
+            Vector3 disp = candidate - origin;
+            disp.y = 0f;
+            float lowerBound = disp.magnitude + TowardWalkerPenalty * Mathf.Max(0f, -Vector3.Dot(disp, pathDir));
+            if (lowerBound >= bestScore)
+                return;
+
+            if (MovementReservation.IsTaken(blocker, candidate, personalSpace))
+                return;
+            if (IsOccupiedByOtherNPC(walker, blocker, npcs, candidate, personalSpace))
+                return;
+
+            if (!blocker.Nav.CalculatePath(candidate, candidatePath) || candidatePath.status != NavMeshPathStatus.PathComplete)
+                return;
+
+            int n = candidatePath.GetCornersNonAlloc(candidateCornerBuffer);
+            if (n < 2)
+                return;
+
+            // Never route back through the walker's corridor
+            if (PathReentersCorridor(candidateCornerBuffer, n, walkerCorners, walkerCornerCount, corridorRadius, window))
+                return;
+
+            float score = PathLength(candidateCornerBuffer, n);
+
+            // Penalise how far the blocker goes toward the walker (against the walker's travel direction)
+            float maxToward = 0f;
+            for (int c = 1; c < n; c++)
             {
-                float angle = i * (Mathf.PI * 2f / DirectionsPerRing);
-                Vector3 raw = origin + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
+                Vector3 d = candidateCornerBuffer[c] - origin;
+                d.y = 0f;
+                maxToward = Mathf.Max(maxToward, -Vector3.Dot(d, pathDir));
+            }
+            score += TowardWalkerPenalty * maxToward;
 
-                if (!NavMesh.SamplePosition(raw, out NavMeshHit hit, 0.75f, blocker.Nav.areaMask))
-                    continue;
-
-                Vector3 candidate = hit.position;
-                if (IsNearEvaluated(candidate, 0.25f))
-                    continue;
-                evaluatedCandidates.Add(candidate);
-
-                float distToPath = MinDistanceToPolylineXZ(candidate, candidate.y, walkerCorners, walkerCornerCount, float.PositiveInfinity);
-                if (distToPath < requiredClearance)
-                    continue;
-
-                if (MovementReservation.IsTaken(blocker, candidate, personalSpace))
-                    continue;
-
-                if (IsOccupiedByOtherNPC(walker, blocker, npcs, candidate, personalSpace))
-                    continue;
-
-                if (!blocker.Nav.CalculatePath(candidate, candidatePath) || candidatePath.status != NavMeshPathStatus.PathComplete)
-                    continue;
-
-                int candCornerCount = candidatePath.GetCornersNonAlloc(candidateCornerBuffer);
-                if (candCornerCount < 2)
-                    continue;
-
-                float pathLen = PathLength(candidateCornerBuffer, candCornerCount);
-                float score = pathLen;
-
-                // Prefer stepping away from the approaching walker rather than toward it.
-                float candDistToWalker = DistanceXZ(candidate, walker.transform.position);
-                if (candDistToWalker < currentDistToWalker)
-                    score += 1.0f;
-
-                float minApproachToWalker = MinDistanceToPolylineXZ(
-                    walker.transform.position,
-                    walker.transform.position.y - walker.Nav.baseOffset,
-                    candidateCornerBuffer,
-                    candCornerCount,
-                    float.PositiveInfinity);
-                if (minApproachToWalker < personalSpace + 0.15f)
-                    score += 2.5f;
-
-                if (score < bestScore)
-                {
-                    bestScore = score;
-                    bestSpot = candidate;
-                    found = true;
-                }
+            if (score < bestScore)
+            {
+                bestScore = score;
+                best = candidate;
+                found = true;
             }
         }
 
+        // Exact sidestep, straight off the path
+        float target = requiredClearance + 0.05f;
+        Evaluate(foot + side * target);
+        Evaluate(foot - side * target);
+
+        // Rings start at the minimum useful distance and grow in small steps
+        float needed = Mathf.Max(0.4f, requiredClearance - currentDistToPath);
+        foreach (float extra in ExtraRadii)
+        {
+            float radius = needed + extra;
+            for (int i = 0; i < DirectionsPerRing; i++)
+            {
+                float angle = i * (Mathf.PI * 2f / DirectionsPerRing);
+                Evaluate(origin + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius));
+            }
+        }
+
+        bestSpot = best;
         return found;
+    }
+
+    static void ClosestPointOnPolylineXZ(Vector3 point, Vector3[] corners, int count, float maxTraverseDist,
+    out Vector3 closest, out Vector3 direction)
+    {
+        closest = corners[0];
+        direction = Vector3.forward;
+        float best = float.MaxValue;
+        float traversed = 0f;
+
+        for (int i = 0; i < count - 1 && traversed <= maxTraverseDist; i++)
+        {
+            Vector3 a = corners[i], b = corners[i + 1];
+            float dx = b.x - a.x, dz = b.z - a.z;
+            float lenSq = dx * dx + dz * dz;
+            if (lenSq < 1e-6f) continue;
+
+            float t = Mathf.Clamp01(((point.x - a.x) * dx + (point.z - a.z) * dz) / lenSq);
+            float cx = a.x + dx * t, cz = a.z + dz * t;
+            float d = (point.x - cx) * (point.x - cx) + (point.z - cz) * (point.z - cz);
+            if (d < best)
+            {
+                best = d;
+                closest = new Vector3(cx, Mathf.Lerp(a.y, b.y, t), cz);
+                float inv = 1f / Mathf.Sqrt(lenSq);
+                direction = new Vector3(dx * inv, 0f, dz * inv);   // direction the walker travels here
+            }
+            traversed += Mathf.Sqrt(lenSq);
+        }
+    }
+
+    // True if the blocker's route leaves the walker's corridor and then comes back into it.
+    // The start is ignored, because the blocker begins inside the corridor.
+    static bool PathReentersCorridor(Vector3[] pathCorners, int pathCount, Vector3[] walkerCorners,
+        int walkerCount, float corridorRadius, float window)
+    {
+        bool left = false;
+        for (int i = 0; i < pathCount - 1; i++)
+        {
+            Vector3 a = pathCorners[i], b = pathCorners[i + 1];
+            int steps = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(a, b) / CorridorSampleSpacing));
+            for (int s = (i == 0 ? 0 : 1); s <= steps; s++)
+            {
+                Vector3 p = Vector3.Lerp(a, b, (float)s / steps);
+                float d = MinDistanceToPolylineXZ(p, p.y, walkerCorners, walkerCount, window);
+                if (d > corridorRadius) left = true;
+                else if (left) return true;
+            }
+        }
+        return false;
     }
 
     static bool IsNearEvaluated(Vector3 point, float minSpacing)
