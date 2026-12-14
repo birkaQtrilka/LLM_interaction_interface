@@ -141,8 +141,6 @@ static class MovementActions
 
             Vector3 lookPos = GetLookPos();
 
-            
-
             if (!agent.Nav.hasPath || agent.Nav.remainingDistance <= agent.Nav.stoppingDistance + agent.StoppingDistOffset)
             {
                 yield return StartTurnOrLook(agent, GetLookPos, agent.LookProfile.WalkLinger);
@@ -184,11 +182,11 @@ static class MovementActions
                     ReportError($"Could not reach '{targetLabel}': agent got stuck before arriving.");
                     yield break;
                 }
+                agent.StartCoroutine( BlendToIdle(agent));
 
-                yield return StartTurn(agent, GetLookPos());
+                yield return StartTurnOrLook(agent, GetLookPos, 2);
             }
 
-            agent.StartCoroutine( BlendToIdle(agent));
             arrived = true;
         }
 
