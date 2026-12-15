@@ -8,7 +8,8 @@ public static class LineParser
 {
     // example: "Special thanks [point target=NPC1] to J"
     //captures zero or more arguments, each consisting of whitespace followed by a key=value pair.
-    static readonly Regex Tag = new(@"\[(\w+)((?:\s+\w+=\w+)*)\]");
+    // \s* after "[" and before "]" also accepts "[ nod isPositive=true ]", which the LLM sometimes writes
+    static readonly Regex Tag = new(@"\[\s*(\w+)((?:\s+\w+=\w+)*)\s*\]");
 
     public static ParsedLine Parse(string raw)
     {
