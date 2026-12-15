@@ -110,6 +110,12 @@ public class AgentSystem : MonoBehaviour
 
     void OnAnimationEnded(AnimationInstance anim)
     {
+        // A finished procedure on Tom gets a thumbs up. Use.cs writes "Nurse used IVCannula on Tom" or "Nurse used Ventilator"
+        string last = contextLibrary.History.Count > 0 ? contextLibrary.History[contextLibrary.History.Count - 1] : "";
+        if (anim.data.name == "use" && last.StartsWith(anim.data.agent + " used ")
+            && (last.EndsWith(" on Tom") || last.EndsWith(" used Ventilator")))
+            GetAgent(anim.data.agent)?.Anim.CrossFadeInFixedTime("thumbs_up", 0.25f, (int)NPC_AnimLayer.Gestures);
+
         // After the end there is nothing left to judge
         if (!checkPending && !ScenarioFinished)
             StartCoroutine(CheckScenarioWhenSettled());
