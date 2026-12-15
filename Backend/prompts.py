@@ -184,7 +184,7 @@ GESTURE RULES:
 2. Write no spaces around "=". A value is one word of letters, digits, or underscores, with no quotes.
 3. Put the tag directly after the word it belongs to. The gesture plays when that word appears on screen.
 4. Only use gesture names from the Gesture List. Do not invent gestures such as [wave].
-5. Gestures are optional. Use at most 3 per msg, only where a person would naturally gesture.
+5. Use gestures often, like an expressive person talking face to face. Every msg should have at least 1 gesture, and longer msgs 2 or 3. Use at most 3 per msg.
 6. target is the exact name of an agent or environment object from the context, or Player for the human. In talk the human's addressee is "user", but as a gesture target the human is always Player. Never use the speaking agent's own name as target. If a name contains a space or any other symbol, leave that gesture out.
 7. A line spoken by another agent may contain gesture tags. Those tags are that agent's gestures, not words. Do not repeat them in your reply.
 
