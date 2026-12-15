@@ -45,6 +45,10 @@ public class DialoguePlayer : MonoBehaviour
         else
             message = ctx.chatManager.AddChat(header);
 
+        // Every line gets talking hands, except a line with a point: both use the hands layer and the point would be dropped
+        if (!line.Markers.Exists(m => m.Name == "point"))
+            dispatcher.Dispatch(new GestureMarker(0, "talkingHands", null), ctx, talkData, agent);
+
         string text = line.CleanText;
         int total = text.Length;
         int next = 0;
