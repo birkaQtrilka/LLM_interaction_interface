@@ -45,8 +45,12 @@ public class DialoguePlayer : MonoBehaviour
         else
             message = ctx.chatManager.AddChat(header);
 
-        // Every line gets talking hands, except a line with a point: both use the hands layer and the point would be dropped
-        if (!line.Markers.Exists(m => m.Name == "point"))
+        // Every line gets talking hands, except a line with a point: both use the hands layer and the point would be dropped.
+        // Also not during the thumbs up after a procedure (AgentSystem), because the report line right after it would cut it off
+        int hands = (int)NPC_AnimLayer.Gestures;
+        bool thumbsUp = agent.Anim.GetCurrentAnimatorStateInfo(hands).IsName("thumbs_up")
+                        || agent.Anim.GetNextAnimatorStateInfo(hands).IsName("thumbs_up");
+        if (!line.Markers.Exists(m => m.Name == "point") && !thumbsUp)
             dispatcher.Dispatch(new GestureMarker(0, "talkingHands", null), ctx, talkData, agent);
 
         string text = line.CleanText;
