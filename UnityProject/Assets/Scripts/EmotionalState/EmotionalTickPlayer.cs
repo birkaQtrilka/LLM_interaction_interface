@@ -26,6 +26,9 @@ public class EmotionalTickPlayer : MonoBehaviour
     [SerializeField] private string _turnTrigger = "DoTurn";
     [SerializeField, Min(0f)] private float _movementThreshold = 0.01f;
 
+    [Header("For A/B Testing")]
+    public bool controlMode = false;
+
     private static readonly List<KeyValuePair<AnimationClip, AnimationClip>> _pairs = new();
 
     private Animator _anim;
@@ -90,6 +93,7 @@ public class EmotionalTickPlayer : MonoBehaviour
 
     private void Restart()
     {
+        if(controlMode) return; // A/B control NPC disables ticks
         if (!_ready) return;
         if (_playing) return; // a running tick finishes, then the loop re-reads the new state
         if (_loop != null) StopCoroutine(_loop);

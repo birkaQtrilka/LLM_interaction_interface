@@ -22,6 +22,8 @@ public class ControlNPCSetup : MonoBehaviour
     [Tooltip("Freeze the emotion at its initial state so Arousal/Valence stay constant (walk blend trees stay on the same clips).")]
     [SerializeField] private bool lockEmotion = true;
     [SerializeField] private bool logResult = true;
+    [Tooltip("Keep RigBuilder, GrabIK and LookAtIK running but in their own control mode (fixed reach point, no lean/crouch/twist, no head look). Off = disable them entirely like before.")]
+    [SerializeField] private bool keepReachRig = true;
 
     private void Awake()
     {
@@ -38,6 +40,8 @@ public class ControlNPCSetup : MonoBehaviour
         {
             var emotion = GetComponentInChildren<EmotionalStateHandler>(true);
             if (emotion != null) emotion.Locked = true;
+            EmotionalTickPlayer tick = GetComponentInChildren<EmotionalTickPlayer>(true);
+            if (tick != null) tick.controlMode = true;
         }
 
         var names = new HashSet<string>(disableComponentTypes);
@@ -50,6 +54,15 @@ public class ControlNPCSetup : MonoBehaviour
                 mb.enabled = false;
                 disabled.Add(mb.GetType().Name);
             }
+        }
+
+        if (keepReachRig)
+        {
+            foreach (var g in GetComponentsInChildren<GrabIK>(true)) g.ControlMode = true;
+            foreach (var l in GetComponentsInChildren<LookAtIK>(true)) l.ControlMode = true;
+            names.Remove("RigBuilder");
+            names.Remove("GrabIK");
+            names.Remove("LookAtIK");
         }
 
         if (logResult)

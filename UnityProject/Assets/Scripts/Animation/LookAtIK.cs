@@ -22,6 +22,22 @@ public class LookAtIK : MonoBehaviour
     private Vector3 lastValidTargetDir = Vector3.forward;
     private float behindYawSign = 1f;
 
+    [SerializeField] private bool controlMode;
+
+    /// <summary>A/B control: the head never looks at anything and the aim rig stays at weight 0.</summary>
+    public bool ControlMode
+    {
+        get => controlMode;
+        set
+        {
+            controlMode = value;
+            if (!value) return;
+            if (weightRoutine != null) { StopCoroutine(weightRoutine); weightRoutine = null; }
+            weightGoal = 0f;
+            if (aimConstraint != null) aimConstraint.weight = 0f;
+        }
+    }
+
     private void Awake()
     {
         var npc = GetComponentInParent<NPC>();
@@ -40,7 +56,7 @@ public class LookAtIK : MonoBehaviour
 
     private void EnsureFloaterExists()
     {
-        if (floater != null) return;
+        if (controlMode || floater != null) return;
 
         string floaterName = $"LookAtFloater_{gameObject.name}";
         var go = new GameObject(floaterName);
@@ -106,6 +122,7 @@ public class LookAtIK : MonoBehaviour
 
     public void SetTarget(Vector3 pos)
     {
+        if (controlMode) return;
         EnsureFloaterExists();
         Transform refT = bodyTransform != null ? bodyTransform : transform;
 
@@ -239,6 +256,7 @@ public class LookAtIK : MonoBehaviour
 
     private void BlendTo(float goal, float duration, AnimationCurve curve)
     {
+        if (controlMode) return;
         bool atGoal = aimConstraint == null || Mathf.Approximately(aimConstraint.weight, goal);
         if (Mathf.Approximately(weightGoal, goal) && atGoal) return;
 

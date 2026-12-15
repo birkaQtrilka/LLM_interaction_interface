@@ -32,6 +32,14 @@ public class GrabIK : MonoBehaviour
     [SerializeField] private Vector3 handForward;
     [SerializeField] private Vector3 handUp;
 
+    [Header("A/B Control")]
+    [Tooltip("Reaches go to a fixed point in front of the NPC instead of the real target, with no lean, crouch or twist, like a canned animation.")]
+    [SerializeField] private bool _controlMode;
+    [Tooltip("Where the hold point goes in control mode, relative to the shoulder in body space (x right, y up, z forward).")]
+    [SerializeField] private Vector3 _controlReachOffset = new Vector3(0f, -0.1f, 0.45f);
+
+    public bool ControlMode { get => _controlMode; set => _controlMode = value; }
+    private bool controlReach; // latched at reach start so a mid-reach toggle can't half-apply
     // State properties
     public float AppliedCrouchDepth => appliedCrouchDepth;
     public float LeanWeight => leanWeight;
@@ -216,6 +224,7 @@ public class GrabIK : MonoBehaviour
     private void LateUpdate()
     {
         if (!isGrabbing || upperArm == null) return;
+        if (controlReach) { sampleFrame = Time.frameCount; return; }
         sampledShoulder = upperArm.position;
         Vector3 crouchOffset = Vector3.zero;
 
@@ -349,7 +358,7 @@ public class GrabIK : MonoBehaviour
         return predicted;
     }
 
-    private bool LeanSettled => !HasSpineLean || (leanDecided && stableLeanFrames >= 2);
+    private bool LeanSettled => controlReach || !HasSpineLean || (leanDecided && stableLeanFrames >= 2);
     private bool CrouchInProgress => crouchAuthorized && crouchTargetDepth > 0f
     && (crouchProgress < 1f || !crouchTargetConverged);
 
@@ -443,6 +452,17 @@ public class GrabIK : MonoBehaviour
             yield break;
         }
         if (timings == null) timings = this.timings;
+        controlReach = _controlMode;
+        Transform ctrlAnchor = crouch.hintAnchor != null ? crouch.hintAnchor : transform.root;
+        Vector3 ctrlLocal = controlReach
+            ? ctrlAnchor.InverseTransformPoint(upperArm.position) + _controlReachOffset
+            : Vector3.zero;
+        bool control = controlReach;
+
+        // In control mode the point is fixed in the body frame, so it follows the NPC while walking
+        Pos GetTargetPose() => control
+            ? new Pos(ctrlAnchor.TransformPoint(ctrlLocal), ctrlAnchor.rotation)
+            : targetPoseProvider();
 
         // An action takes the arm from a running gesture: the new reachVersion makes the gesture stop on its next frame
         gestureActive = false;
@@ -466,10 +486,10 @@ public class GrabIK : MonoBehaviour
         {
             handTarget.SetPositionAndRotation(startPos, startRot);
 
-            Matrix4x4 offset = PoseUtil.Local(profile.handOffsetPosition, profile.handOffsetEuler);
+            Matrix4x4 offset = control ? Matrix4x4.identity : PoseUtil.Local(profile.handOffsetPosition, profile.handOffsetEuler);
             Matrix4x4 holdInHand = PoseUtil.Pose(hand).inverse * PoseUtil.Pose(holdPoint);
 
-            Pos gripTarget = targetPoseProvider();
+            Pos gripTarget = GetTargetPose();
             Matrix4x4 desiredHoldPose = PoseUtil.Matrix(gripTarget) * offset;
             Vector3 desiredHoldPos = desiredHoldPose.GetPosition();
 
@@ -487,8 +507,8 @@ public class GrabIK : MonoBehaviour
             Vector3 targetPos = desiredHoldPos - (targetRot * localHoldPos);
 
             postureTarget = targetPos;
-            requestedLeanWeight = CalculateLeanWeight(targetPos);
-            PrepareSpineAim(targetPos);
+            requestedLeanWeight = control ? 0f : CalculateLeanWeight(targetPos);
+            if (!control) PrepareSpineAim(targetPos);
 
             ResetPostureState();
 
@@ -504,7 +524,7 @@ public class GrabIK : MonoBehaviour
                 elapsed += Time.deltaTime;
                 ReachTime = elapsed;
                 // Keep evaluating tracking target in case it moves dynamically
-                gripTarget = targetPoseProvider();
+                gripTarget = GetTargetPose();
                 desiredHoldPose = PoseUtil.Matrix(gripTarget) * offset;
                 desiredHoldPos = desiredHoldPose.GetPosition();
 
@@ -521,8 +541,12 @@ public class GrabIK : MonoBehaviour
                 handTarget.SetPositionAndRotation(ClampToReach(Vector3.Lerp(startPos, targetPos, t)), Quaternion.Slerp(startRot, targetRot, t));
 
                 armRig.weight = Mathf.Lerp(startWeight, 1f, t);
-                UpdateReachPosture(progress);
-                UpdateTwist();
+                // inside the loop
+                if (!control)
+                {
+                    UpdateReachPosture(progress);
+                    UpdateTwist();
+                }
 
                 if (progress >= 1f && sampleFrame >= 0 && LeanSettled && !CrouchInProgress
                     && Vector3.Distance(hand.position, targetPos) <= spine.reachTolerance)
