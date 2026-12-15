@@ -63,7 +63,11 @@ public class Talk : IAgentAction
             if (isToUser)
             {
                 Transform player = context.contextLibrary.Player;
-                if (player != null) MovementActions.StartTurnOrLook(agent, () => player.position, lookSeconds);
+                if (player != null)
+                {
+                    MovementActions.StartTurnOrLook(agent, () => player.position, lookSeconds);
+                    agent.Interest = player;
+                }
                 else Debug.LogWarning("Player transform is null");
             }
             else
@@ -71,8 +75,18 @@ public class Talk : IAgentAction
                 receiver = other.name;
                 Transform otherT = other.transform;
                 MovementActions.StartTurnOrLook(agent, () => otherT.position, lookSeconds);
-            }
+                agent.Interest = otherT;
 
+            }
+            //if (isToUser)
+            //{
+            //    Transform player = context.contextLibrary.Player;
+            //    if (player != null) agent.Interest?.SetInterest(player);
+            //}
+            //else
+            //{
+            //    agent.Interest?.SetInterest(other);
+            //}
             string header = $"<b>{action.agent}</b> to {receiver}: ";
 
             // CleanText has the gesture tags removed, so they are not fed back to the model

@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -16,6 +15,9 @@ public class FlyCamera : MonoBehaviour
     [SerializeField] bool lockHeight = false;
     [SerializeField] float height = 1.0f;
 
+    [Header("Boundaries")]
+    [SerializeField] BoxCollider boundary;
+
     float yaw;
     float pitch;
     bool looking;
@@ -27,6 +29,11 @@ public class FlyCamera : MonoBehaviour
         yaw = euler.y;
         pitch = euler.x;
         if (pitch > 180f) pitch -= 360f;
+
+        if (boundary != null)
+        {
+            transform.position = ClampToBounds(transform.position);
+        }
     }
 
     void Update()
@@ -83,12 +90,32 @@ public class FlyCamera : MonoBehaviour
         if (velocity.sqrMagnitude < 0.0001f) return;
 
         transform.Translate(velocity * Time.deltaTime, Space.Self);
-        if(lockHeight)
+
+        if (lockHeight)
         {
             Vector3 pos = transform.position;
             pos.y = height;
             transform.position = pos;
         }
+
+        if (boundary != null)
+        {
+            transform.position = ClampToBounds(transform.position);
+        }
+    }
+
+    Vector3 ClampToBounds(Vector3 worldPos)
+    {
+        Vector3 localPos = boundary.transform.InverseTransformPoint(worldPos);
+        Vector3 halfSize = boundary.size * 0.5f;
+        Vector3 min = boundary.center - halfSize;
+        Vector3 max = boundary.center + halfSize;
+
+        localPos.x = Mathf.Clamp(localPos.x, min.x, max.x);
+        localPos.y = Mathf.Clamp(localPos.y, min.y, max.y);
+        localPos.z = Mathf.Clamp(localPos.z, min.z, max.z);
+
+        return boundary.transform.TransformPoint(localPos);
     }
 
     static bool PointerOverUi()

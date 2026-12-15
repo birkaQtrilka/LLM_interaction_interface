@@ -46,6 +46,8 @@ public class NPC : MonoBehaviour
     [field: SerializeField] public EmotionalStateHandler EmotionalStateHandler { get; private set; }
     [field: SerializeField] public HandController Hand { get; private set; }
     [field: SerializeField] public new TextMeshPro tag { get; private set; }
+    [Header("Interest")]
+    [field: SerializeField] public Transform Interest { get; set; }
 
     [Header("Turn Angle Gizmos")]
     [SerializeField] private bool showGizmos = true;

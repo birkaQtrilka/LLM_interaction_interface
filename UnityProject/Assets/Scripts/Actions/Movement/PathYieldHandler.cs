@@ -426,7 +426,9 @@ public static class PathYieldHandler
             walk => state.walkRoutine = walk);
 
         bool arrived = false;
-        if (blocker != null && blocker.Nav != null && blocker.Nav.enabled && blocker.Nav.isOnNavMesh)
+        if (blocker == null) yield break;
+
+        if (blocker.Nav != null && blocker.Nav.enabled && blocker.Nav.isOnNavMesh)
         {
             arrived = !blocker.Nav.hasPath ||
                       blocker.Nav.remainingDistance <= blocker.Nav.stoppingDistance + blocker.StoppingDistOffset + 0.15f;
@@ -434,11 +436,15 @@ public static class PathYieldHandler
             blocker.Nav.isStopped = false;
         }
 
-        if (!arrived && blocker != null)
+        if (!arrived)
             MovementReservation.Release(blocker);
 
-        if (blocker != null && activeYields.TryGetValue(blocker, out YieldState current) && current == state)
+        if (activeYields.TryGetValue(blocker, out YieldState current) && current == state)
             activeYields.Remove(blocker);
+        if(blocker.Interest != null) MovementActions.StartTurnOrLook(blocker, () => blocker.Interest.transform.position, .5f);
+        // Face the interest point instead of whatever direction the walk ended in
+        //if ( && blocker.Interest != null)
+        //blocker.Interest.FaceInterest();
     }
 
     static void PruneDestroyedEntries()

@@ -48,7 +48,6 @@ public class LookCast : MonoBehaviour
         string text = choice.label;
         if (text == shown) return;
         shown = text;
-        Debug.Log("Look cast: " + shown);
     }
 
     public bool TryChoose(string sentence, out NPC nurse, out string reason)

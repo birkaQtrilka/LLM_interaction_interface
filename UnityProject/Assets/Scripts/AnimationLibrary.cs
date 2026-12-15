@@ -89,6 +89,28 @@ public class AnimationLibrary : MonoBehaviour
             return error;
         }
 
+        // Interest timer: the NPC counts as busy from start() until end(). Both run exactly once per action,
+        // also when the action is cancelled, because Cancel() only calls end() if start() ran.
+        //InterestPointController interest = agent.Interest;
+        //if (interest != null)
+        //{
+        //    Action innerStart = result.start;
+        //    Action innerEnd = result.end;
+
+        //    Action wrappedStart = () =>
+        //    {
+        //        interest.NotifyActionStarted();
+        //        innerStart?.Invoke();
+        //    };
+        //    Action wrappedEnd = () =>
+        //    {
+        //        innerEnd?.Invoke();
+        //        interest.NotifyActionEnded();   // after the action's own end(), so the idle time counts from here
+        //    };
+
+        //    result = new AnimAction(result.data, wrappedStart, result.behavior, wrappedEnd);
+        //}
+
         return ExecuteAction(result, planId);
     }
 

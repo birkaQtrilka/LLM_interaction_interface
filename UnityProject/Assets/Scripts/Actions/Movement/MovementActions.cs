@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using static Codice.Client.Common.EventTracking.TrackFeatureUseEvent.Features.DesktopGUI.Filters;
 
 static class MovementActions
 {
@@ -191,6 +192,7 @@ static class MovementActions
                     yield break;
                 }
                 agent.StartCoroutine( BlendToIdle(agent));
+                if(pos.transform != null) agent.Interest = pos.transform;
 
                 yield return StartTurnOrLook(agent, GetLookPos, 2);
             }

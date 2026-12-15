@@ -103,10 +103,11 @@ public class ContextLibrary : MonoBehaviour
 
         string context = "";
         context = GetNpcContext(context);
+        context += $"\nThe player/user is at {Player.position} and looking at {Player.forward}.";
 
-        if(animations != null && animations.Count > 0 && includePlayingAnimations)
+        if (animations != null && animations.Count > 0 && includePlayingAnimations)
         {
-            context += "These are all currently playing animations:";
+            context += "\nThese are all currently playing animations:";
             foreach (var anim in animations)
             {
                 context += $"\n- {anim}";
