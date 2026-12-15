@@ -67,11 +67,22 @@ public class TrayUse : UseInteractionProfile
         if (ctx.IsEnded || targetNpc == null)
             yield break;
 
+        // Target NPC looks at the tray while it is presented. Runs on the target so it ends on its own even if the use is cancelled
+        Transform tray = ctx.Held.Exists ? ctx.Held.Transform : ctx.Npc.Npc.Head;
+        targetNpc.StartCoroutine(LookFor(targetNpc, tray, _npcClip.length / _speed));
+
         var motion = ctx.Npc.StartClip(_npcClip, _speed, _contactTime);
         yield return motion.WaitStarted();
         StandardUseTriggers.Fire(ctx, UseTiming.Start, _heldItemTrigger, _heldItemTiming, _targetTrigger, _targetTiming);
         yield return motion.WaitContact();
         StandardUseTriggers.Fire(ctx, UseTiming.Contact, _heldItemTrigger, _heldItemTiming, _targetTrigger, _targetTiming);
         yield return motion.WaitDone();
+    }
+
+    static IEnumerator LookFor(NPC npc, Transform target, float seconds)
+    {
+        LookHandle handle = npc.Look.Request(() => target.position);
+        yield return new WaitForSeconds(seconds);
+        npc.Look.Release(handle, npc.LookProfile.GrabLinger); // short linger so the head does not snap back
     }
 }
