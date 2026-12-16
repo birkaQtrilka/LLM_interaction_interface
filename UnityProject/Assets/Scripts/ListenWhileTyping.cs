@@ -12,8 +12,12 @@ public class ListenWhileTyping : MonoBehaviour
     [SerializeField] float minGap = 2.5f;
     [SerializeField] float maxGap = 5f;
 
+    [SerializeField] float look_minGap = 0.1f;
+    [SerializeField] float look_maxGap = 0.5f;
+
     LookCast look;
     float timer;
+    float look_timer;
 
     void Start()
     {
@@ -33,13 +37,20 @@ public class ListenWhileTyping : MonoBehaviour
         {
             // So the first nod comes a little after typing starts, not on the first key
             timer = Random.Range(minGap, maxGap);
+            look_timer = Random.Range(look_minGap, look_maxGap);
             return;
         }
 
         NPC listener = look.LookedAt;
         if (listener == null) return;
-
+        look_timer -= Time.deltaTime;
         timer -= Time.deltaTime;
+
+        if (look_timer <= 0f)
+        {
+            look_timer = Random.Range(look_minGap, look_maxGap);
+            MovementActions.StartTurnOrLook(listener, () => system.contextLibrary.Player.transform.position, look_timer);
+        }
         if (timer > 0f) return;
         timer = Random.Range(minGap, maxGap);
 

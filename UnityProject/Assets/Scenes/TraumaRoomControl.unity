@@ -1894,6 +1894,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 8987745623237966511, guid: de981f06969fd4620b880669a4a8bec5, type: 3}
+      propertyPath: distance
+      value: 4.46
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
