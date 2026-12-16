@@ -155,13 +155,36 @@ static class MovementActions
             else
             {
                 PathYieldHandler.ClearPathFor(agent, forceCheck: true);
-                yield return WaitForTurn(agent);
+
+                // ClearPathFor may have re-planned the path, so wait for it before reading the steering target
+                while (agent.Nav.pathPending)
+                    yield return null;
+
+                // Turn toward where the NPC will actually start walking (first corner of the path), not the final target
+                if (agent.Nav.hasPath)
+                {
+                    Vector3 walkDir = agent.Nav.steeringTarget - agent.transform.position;
+                    walkDir.y = 0f;
+
+                    // Fall back to the destination if the first corner is basically underfoot
+                    if (walkDir.sqrMagnitude < 0.0025f)
+                    {
+                        walkDir = agent.Nav.destination - agent.transform.position;
+                        walkDir.y = 0f;
+                    }
+
+                    if (walkDir.sqrMagnitude > 0.0001f)
+                    {
+                        // Goes through the turn queue, so it also waits for any turn already in progress
+                        yield return StartTurn(agent, agent.transform.position + walkDir, releaseOnTransition: false);
+                    }
+                }
 
                 if (lookTransform != null) look = agent.Look.Request(GetLookPos, requireSight: true);
                 walkRoutine = agent.StartCoroutine(WalkAndFace(agent, lookPos));
 
                 yield return WaitForArrivalOrStuck(agent, () => PathYieldHandler.ClearPathFor(agent));
-                
+
                 if (walkRoutine != null)
                 {
                     agent.StopCoroutine(walkRoutine);
@@ -194,7 +217,7 @@ static class MovementActions
                 agent.StartCoroutine( BlendToIdle(agent));
                 if(pos.transform != null) agent.Interest = pos.transform;
 
-                yield return StartTurnOrLook(agent, GetLookPos, 2);
+                yield return StartTurnOrLook(agent, GetLookPos, agent.LookProfile.WalkLinger);
             }
 
             arrived = true;
@@ -525,18 +548,18 @@ static class MovementActions
         return pos.position;
     }
 
-    public static Coroutine StartTurn(NPC agent, Vector3 targetPosition)
+    public static Coroutine StartTurn(NPC agent, Vector3 targetPosition, bool releaseOnTransition = false)
     {
         activeTurns.TryGetValue(agent, out var previous);
-        var routine = agent.StartCoroutine(SerialTurn(agent, previous, targetPosition));
+        var routine = agent.StartCoroutine(SerialTurn(agent, previous, targetPosition, releaseOnTransition));
         activeTurns[agent] = routine;
         return routine;
     }
 
-    static IEnumerator SerialTurn(NPC agent, Coroutine previous, Vector3 targetPosition)
+    static IEnumerator SerialTurn(NPC agent, Coroutine previous, Vector3 targetPosition, bool releaseOnTransition = false)
     {
         if (previous != null) yield return previous;
-        yield return TurnTowards(agent, targetPosition);
+        yield return TurnTowards(agent, targetPosition, releaseOnTransition);
     }
 
     // Like StartTurn, but when the target is already within agent.LookOnlyAngle the NPC only looks at it.
@@ -612,10 +635,10 @@ static class MovementActions
     }
 
     
-    public static IEnumerator TurnTowards(NPC agent, Vector3 targetPosition)
+    public static IEnumerator TurnTowards(NPC agent, Vector3 targetPosition, bool releaseOnTransition = false)
     {
         Vector3 dir = targetPosition - agent.transform.position;
-        return TurnTowardsDirection(agent, dir);
+        return TurnTowardsDirection(agent, dir, releaseOnTransition);
     }
 
     public static IEnumerator TurnTowardsDirection(NPC agent, Vector3 direction, bool releaseOnTransition = false)
@@ -644,6 +667,7 @@ static class MovementActions
 
         float targetYaw = Quaternion.LookRotation(direction, Vector3.up).eulerAngles.y;
         var receiver = agent.GrabReceiver;
+        agent.GetComponentInChildren<EmotionalTickPlayer>()?.CancelTick();
         receiver.BeginTurnCorrection(targetYaw);
 
         yield return Utils.MonitorAnimatorState(agent.Anim, TurnInPlaceHash, exitOnTransition: releaseOnTransition);
@@ -713,44 +737,5 @@ static class MovementActions
 
             yield return null;
         }
-    }
-    static bool IsBlockedByNPCAtDestination(NPC agent, out bool blockerIsYielding)
-    {
-        blockerIsYielding = false;
-        var nav = agent.Nav;
-        if (!nav.hasPath) return false;
-
-        float arrivalGrace = nav.stoppingDistance + agent.StoppingDistOffset + 0.5f;
-        if (nav.remainingDistance > arrivalGrace) return false;
-
-        NPC[] npcs = Object.FindObjectsByType<NPC>(); // or cache/pass your NPC list
-        Vector3 myPos = agent.transform.position;
-        Vector3 toDest = nav.destination - myPos;
-        toDest.y = 0f;
-
-        foreach (NPC other in npcs)
-        {
-            if (other == null || other == agent || !other.gameObject.activeInHierarchy || other.Nav == null)
-                continue;
-
-            Vector3 toOther = other.transform.position - myPos;
-            toOther.y = 0f;
-            float minSeparation = agent.Nav.radius + other.Nav.radius + 0.2f;
-
-            if (toOther.sqrMagnitude <= minSeparation * minSeparation)
-            {
-                // Confirm the other NPC is actually between us and the destination (or at the destination)
-                if (toDest.sqrMagnitude < 0.001f || Vector3.Dot(toOther.normalized, toDest.normalized) > 0.25f)
-                {
-                    if (PathYieldHandler.IsYielding(other))
-                    {
-                        blockerIsYielding = true;
-                        return true;
-                    }
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 }
