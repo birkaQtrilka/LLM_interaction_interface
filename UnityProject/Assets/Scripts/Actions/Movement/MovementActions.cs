@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 using static Codice.Client.Common.EventTracking.TrackFeatureUseEvent.Features.DesktopGUI.Filters;
@@ -30,6 +31,8 @@ static class MovementActions
     const float BlockedAtDestSeconds = 0.25f;
     const float MaxYieldWaitSeconds = 1.5f;
     const float BlockerCheckInterval = 0.1f;
+    // next to the other consts
+
 
     public static AnimAction Build(NPC agent, TransOrPos pos, ActionData action, AgentSystem context = null)
     {
@@ -156,32 +159,35 @@ static class MovementActions
             {
                 PathYieldHandler.ClearPathFor(agent, forceCheck: true);
 
-                // ClearPathFor may have re-planned the path, so wait for it before reading the steering target
-                while (agent.Nav.pathPending)
-                    yield return null;
+                bool turned = false;
+                Vector3 walkDir = Vector3.zero;
 
-                // Turn toward where the NPC will actually start walking (first corner of the path), not the final target
                 if (agent.Nav.hasPath)
                 {
-                    Vector3 walkDir = agent.Nav.steeringTarget - agent.transform.position;
+                    walkDir = agent.Nav.steeringTarget - agent.transform.position;
                     walkDir.y = 0f;
-
-                    // Fall back to the destination if the first corner is basically underfoot
                     if (walkDir.sqrMagnitude < 0.0025f)
                     {
                         walkDir = agent.Nav.destination - agent.transform.position;
                         walkDir.y = 0f;
                     }
+                    float turnAngle = Vector3.SignedAngle(agent.transform.forward, walkDir, Vector3.up);
 
-                    if (walkDir.sqrMagnitude > 0.0001f)
+                    if (walkDir.sqrMagnitude > 0.0001f && Mathf.Abs(turnAngle) >= agent.AngleToActivateTurnOnWalk)
                     {
-                        // Goes through the turn queue, so it also waits for any turn already in progress
-                        yield return StartTurn(agent, agent.transform.position + walkDir, releaseOnTransition: false);
+                        yield return StartTurn(agent, agent.transform.position + walkDir, releaseOnTransition: true);
+                        turned = true;
                     }
                 }
 
                 if (lookTransform != null) look = agent.Look.Request(GetLookPos, requireSight: true);
-                walkRoutine = agent.StartCoroutine(WalkAndFace(agent, lookPos));
+
+                // Only pre-gas when we actually blended out of a turn, otherwise a standing start stays as it was
+                float gas = turned ? agent.PreGasVertical : 0f;
+                if (turned && agent.Nav.enabled && agent.Nav.isOnNavMesh)
+                    agent.Nav.velocity = walkDir.normalized * agent.Nav.speed * agent.NavKickFactor;
+
+                walkRoutine = agent.StartCoroutine(WalkAndFace(agent, lookPos, gas, agent.PreGasSeconds));
 
                 yield return WaitForArrivalOrStuck(agent, () => PathYieldHandler.ClearPathFor(agent));
 
@@ -696,24 +702,44 @@ static class MovementActions
         anim.SetFloat(MotionSpeedHash, 1f);
     }
 
-    static IEnumerator WalkAndFace(NPC agent, Vector3 pos)
+    static IEnumerator WalkAndFace(NPC agent, Vector3 pos, float preGas = 0f, float preGasSeconds = 0f)
     {
         var nav = agent.Nav;
         const float minWalkAnimSpeed = 0.15f;
+        float elapsed = 0f;
+
+        // Written undamped so the very first blend frame already sees walk values
+        if (preGas > 0f)
+        {
+            agent.Anim.SetFloat(VerticalHash, preGas);
+            agent.Anim.SetFloat(MotionSpeedHash, 1f);
+        }
 
         while (nav.remainingDistance > nav.stoppingDistance + agent.StoppingDistOffset)
         {
+            elapsed += Time.deltaTime;
+
+            // Floor decays to 0 so real velocity takes over smoothly
+            float gasFloor = (preGas > 0f && preGasSeconds > 0f)
+                ? Mathf.Lerp(preGas, 0f, elapsed / preGasSeconds)
+                : 0f;
+
             float currentSpeed = nav.isStopped ? 0f : nav.velocity.magnitude;
             float speedFactor = nav.speed > 0.01f ? Mathf.Clamp01(currentSpeed / nav.speed) : 0f;
 
             float h = 0f;
             float v = 0f;
+            bool walking = currentSpeed >= minWalkAnimSpeed || gasFloor > 0.01f;
 
-            if (currentSpeed >= minWalkAnimSpeed)
+            if (walking)
             {
                 Vector3 targetDir = nav.remainingDistance < agent.FaceDistance
                     ? pos - agent.transform.position
                     : nav.desiredVelocity;
+
+                // desiredVelocity can be ~0 right after un-stopping, so fall back to the next corner
+                if (targetDir.sqrMagnitude < 0.001f)
+                    targetDir = nav.steeringTarget - agent.transform.position;
                 targetDir.y = 0f;
 
                 if (targetDir.sqrMagnitude > 0.001f)
@@ -723,13 +749,11 @@ static class MovementActions
                     h = Mathf.Clamp(angle / agent.MaxTurnAngle, -1f, 1f);
                     v = Mathf.Max(0f, Vector3.Dot(agent.transform.forward, normTarget)) * speedFactor;
                 }
+                v = Mathf.Max(v, gasFloor);
             }
 
             float motionSpeed = (agent.WalkSpeedMult > 0.001f) ? (currentSpeed / agent.WalkSpeedMult) : 1f;
-            if (currentSpeed >= minWalkAnimSpeed)
-                motionSpeed = Mathf.Max(motionSpeed, 0.5f);
-            else
-                motionSpeed = 1f; // let Vertical=0 blend cleanly to Idle
+            motionSpeed = walking ? Mathf.Max(motionSpeed, 0.5f) : 1f;
 
             agent.Anim.SetFloat(HorizontalHash, h, agent.DampTime, Time.deltaTime);
             agent.Anim.SetFloat(VerticalHash, v, agent.DampTime, Time.deltaTime);

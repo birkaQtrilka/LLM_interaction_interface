@@ -1035,6 +1035,7 @@ MonoBehaviour:
   enableVerticalMovement: 1
   lockHeight: 0
   height: 1
+  boundary: {fileID: 0}
 --- !u!114 &330585549
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3973,6 +3974,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: NPC1
       objectReference: {fileID: 0}
+    - target: {fileID: 7329515217725834280, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: NavKickFactor
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 7329515217725834280, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: PreGasSeconds
+      value: 0.11
+      objectReference: {fileID: 0}
+    - target: {fileID: 7329515217725834280, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: PreGasVertical
+      value: 0.23
+      objectReference: {fileID: 0}
+    - target: {fileID: 7329515217725834280, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
+      propertyPath: <Interest>k__BackingField
+      value: 
+      objectReference: {fileID: 1456499505}
     - target: {fileID: 7732470079570419945, guid: 8785b5f5aec11ea4db94b08d32b79582, type: 3}
       propertyPath: _targetCamera
       value: 

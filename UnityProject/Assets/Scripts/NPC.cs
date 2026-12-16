@@ -28,6 +28,10 @@ public class NPC : MonoBehaviour
     [field: SerializeField] public float DampTime { get; private set; } = 0.15f;
     [Tooltip("Whether this NPC can move out of the way when blocking another walking agent's path")]
     [field: SerializeField] public bool CanYieldPath { get; set; } = true;
+    public float PreGasVertical = 0.4f;   // Vertical at the moment the blend starts
+    public float PreGasSeconds = 0.4f;   // how long the floor holds before real velocity takes over
+    public float NavKickFactor = 0.2f;   // fraction of nav.speed to start with
+    public float AngleToActivateTurnOnWalk = 60f;
     [Header("Reservation Tweaks")]
     [field: SerializeField, Tooltip("Extra gap when approaching an object")]
     public float ApproachGap { get; private set; } = 0.3f;
