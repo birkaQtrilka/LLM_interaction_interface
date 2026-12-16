@@ -7745,10 +7745,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: SpringDoor
       objectReference: {fileID: 0}
-    - target: {fileID: 3669506068394897618, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
-      propertyPath: m_Layer
-      value: 7
-      objectReference: {fileID: 0}
     - target: {fileID: 3967398491629827996, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
       propertyPath: m_LocalPosition.x
       value: -31.573
@@ -7788,26 +7784,6 @@ PrefabInstance:
     - target: {fileID: 3967398491629827996, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5407961086496514184, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
-      propertyPath: m_ConstrainProportionsScale
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5563111599159258314, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1.67
-      objectReference: {fileID: 0}
-    - target: {fileID: 5563111599159258314, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.14
-      objectReference: {fileID: 0}
-    - target: {fileID: 8206259021000398739, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
-      propertyPath: m_Center.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8414697185043394521, guid: f1897496351a61c41ac8d945f2160de1, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
