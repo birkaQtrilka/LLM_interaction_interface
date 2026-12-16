@@ -13644,6 +13644,7 @@ MonoBehaviour:
   aimConstraint: {fileID: 8532754819157914126}
   headPivot: {fileID: 0}
   bodyTransform: {fileID: 2814251552981399850}
+  controlMode: 0
 --- !u!114 &212027983533435923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13697,6 +13698,7 @@ MonoBehaviour:
   _horizontalParameter: Horizontal
   _turnTrigger: DoTurn
   _movementThreshold: 0.01
+  controlMode: 0
 --- !u!114 &7618907976410539552
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15681,6 +15683,8 @@ MonoBehaviour:
   gizmos: 0
   handForward: {x: -0.97, y: 0.24, z: 0.03}
   handUp: {x: 0, y: -1, z: 0}
+  _controlMode: 0
+  _controlReachOffset: {x: 0, y: -0.1, z: 0.45}
 --- !u!1 &2966557817098835737
 GameObject:
   m_ObjectHideFlags: 0
@@ -24058,6 +24062,8 @@ MonoBehaviour:
   gizmos: 0
   handForward: {x: 0.97, y: -0.24, z: -0.03}
   handUp: {x: 0, y: 1, z: 0}
+  _controlMode: 0
+  _controlReachOffset: {x: 0, y: -0.1, z: 0.45}
 --- !u!1 &4176274059025147445
 GameObject:
   m_ObjectHideFlags: 0
@@ -42641,6 +42647,10 @@ MonoBehaviour:
   <FaceDistance>k__BackingField: 0.2
   <DampTime>k__BackingField: 0.15
   <CanYieldPath>k__BackingField: 1
+  PreGasVertical: 0.23
+  PreGasSeconds: 0.11
+  NavKickFactor: 0.18
+  AngleToActivateTurnOnWalk: 60
   <ApproachGap>k__BackingField: 0.3
   <StandoffOffset>k__BackingField: 0.18
   <StoppingDistOffset>k__BackingField: 0.05
@@ -42649,6 +42659,7 @@ MonoBehaviour:
   <EmotionalStateHandler>k__BackingField: {fileID: 2168150618839496090}
   <Hand>k__BackingField: {fileID: 3104293997989802013}
   <tag>k__BackingField: {fileID: 7438203614180388228}
+  <Interest>k__BackingField: {fileID: 0}
   showGizmos: 1
   gizmoHeightOffset: -0.78
   gizmoRadius: 1.5
