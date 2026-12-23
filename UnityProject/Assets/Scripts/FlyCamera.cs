@@ -1,6 +1,8 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class FlyCamera : MonoBehaviour
 {
@@ -42,9 +44,11 @@ public class FlyCamera : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (mouse == null || keyboard == null) return;
 
+        bool inputFocused = IsTextInputFocused();
+
         if (mouse.leftButton.wasPressedThisFrame)
         {
-            looking = !PointerOverUi();
+            looking = !PointerOverUi() && !inputFocused;
         }
 
         if (mouse.leftButton.wasReleasedThisFrame)
@@ -52,17 +56,21 @@ public class FlyCamera : MonoBehaviour
             looking = false;
         }
 
-        if (!looking)
+        if (inputFocused)
         {
+            looking = false;
             velocity = Vector3.zero;
             return;
         }
 
-        Vector2 delta = mouse.delta.ReadValue();
-        yaw += delta.x * lookSensitivity;
-        pitch -= delta.y * lookSensitivity;
-        pitch = Mathf.Clamp(pitch, -89f, 89f);
-        transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+        if (looking)
+        {
+            Vector2 delta = mouse.delta.ReadValue();
+            yaw += delta.x * lookSensitivity;
+            pitch -= delta.y * lookSensitivity;
+            pitch = Mathf.Clamp(pitch, -89f, 89f);
+            transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+        }
 
         Vector3 wish = Vector3.zero;
 
@@ -116,6 +124,20 @@ public class FlyCamera : MonoBehaviour
         localPos.z = Mathf.Clamp(localPos.z, min.z, max.z);
 
         return boundary.transform.TransformPoint(localPos);
+    }
+
+    static bool IsTextInputFocused()
+    {
+        EventSystem eventSystem = EventSystem.current;
+        if (eventSystem == null || eventSystem.currentSelectedGameObject == null) return false;
+
+        GameObject selected = eventSystem.currentSelectedGameObject;
+        if (selected.TryGetComponent(out TMP_InputField tmpInput) && tmpInput.isFocused)
+            return true;
+        if (selected.TryGetComponent(out InputField legacyInput) && legacyInput.isFocused)
+            return true;
+
+        return false;
     }
 
     static bool PointerOverUi()
