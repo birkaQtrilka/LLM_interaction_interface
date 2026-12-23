@@ -21,6 +21,8 @@ public class LookAtIK : MonoBehaviour
     private Vector3 currentDir = Vector3.forward;
     private Vector3 lastValidTargetDir = Vector3.forward;
     private float behindYawSign = 1f;
+    private Transform neckParent;
+    private Quaternion neckToBodyRest = Quaternion.identity;
 
     [SerializeField] private bool controlMode;
 
@@ -106,6 +108,8 @@ public class LookAtIK : MonoBehaviour
             if (bodyTransform == null)
                 bodyTransform = rigBuilder != null ? rigBuilder.transform : transform;
 
+            CaptureNeckReference();
+
             if (rigBuilder != null)
                 rigBuilder.Build();
         }
@@ -114,8 +118,22 @@ public class LookAtIK : MonoBehaviour
             bodyTransform = transform;
         }
 
+        CaptureNeckReference();
+
         lastValidTargetDir = bodyTransform.forward;
         currentDir = bodyTransform.forward;
+    }
+
+    // Captures the rest relationship between headPivot's parent (e.g. neck_02) and bodyTransform so
+    // look clamping works in any bone axis convention (including imported MetaHuman skeletons).
+    private void CaptureNeckReference()
+    {
+        if (neckParent != null || headPivot == null || bodyTransform == null) return;
+        Transform parent = headPivot.parent;
+        if (parent == null || parent == bodyTransform) return;
+
+        neckParent = parent;
+        neckToBodyRest = Quaternion.Inverse(bodyTransform.rotation) * neckParent.rotation;
     }
 
     private Vector3 currentLocal = Vector3.forward;
@@ -133,6 +151,7 @@ public class LookAtIK : MonoBehaviour
         lastValidTargetDir = rawTargetDir;
 
         Vector3 targetLocal = ClampLocal(refT.InverseTransformDirection(rawTargetDir), true);
+        targetLocal = ClampToNeck(targetLocal, refT, false);
 
         bool snap = aimConstraint == null || aimConstraint.weight < 0.005f;
         if (snap)
@@ -152,7 +171,25 @@ public class LookAtIK : MonoBehaviour
             : desired;
 
         currentLocal = ClampLocal(currentLocal, false);
+        currentLocal = ClampToNeck(currentLocal, refT, false);
         PlaceFloater(origin, refT);
+    }
+
+    // Clamps a body-space look direction relative to the live neck bone so additive posture/ticks
+    // on the spine and neck cannot stack with LookAtIK and over-bend the neck_02 -> head joint.
+    private Vector3 ClampToNeck(Vector3 bodyDir, Transform refT, bool updateHysteresis)
+    {
+        if (neckParent == null || bodyDir.sqrMagnitude < 0.0001f) return bodyDir;
+
+        Vector3 worldDir = refT.TransformDirection(bodyDir);
+        Vector3 neckLocal = Quaternion.Inverse(neckParent.rotation) * worldDir;
+        Vector3 neckRel = neckToBodyRest * neckLocal;
+
+        Vector3 clampedRel = ClampLocal(neckRel, updateHysteresis);
+
+        Vector3 clampedWorld = neckParent.rotation * (Quaternion.Inverse(neckToBodyRest) * clampedRel);
+        Vector3 result = refT.InverseTransformDirection(clampedWorld);
+        return result.sqrMagnitude > 0.0001f ? result.normalized : bodyDir;
     }
 
     private void PlaceFloater(Vector3 origin, Transform refT)
@@ -250,8 +287,18 @@ public class LookAtIK : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (aimConstraint != null && weightRoutine == null && weightGoal >= 0f)
+        if (aimConstraint == null) return;
+        if (weightRoutine == null && weightGoal >= 0f)
             aimConstraint.weight = weightGoal;
+
+        // Keep the floater clamped to the current neck orientation (covers ticks and Disengage blend-out).
+        if (aimConstraint.weight > 0.005f && floater != null && neckParent != null)
+        {
+            Transform refT = bodyTransform != null ? bodyTransform : transform;
+            Vector3 origin = headPivot != null ? headPivot.position : transform.position;
+            currentLocal = ClampToNeck(ClampLocal(currentLocal, false), refT, false);
+            PlaceFloater(origin, refT);
+        }
     }
 
     private void BlendTo(float goal, float duration, AnimationCurve curve)
