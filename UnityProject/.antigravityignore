@@ -1,7 +1,26 @@
-Library/
-Temp/
-Logs/
-obj/
 UserSettings/
 Assets/Images
 Assets/TextMesh Pro
+
+# Unity-generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Mm]emoryCaptures/
+
+# IDE-generated files
+.vs/
+.idea/
+.vscode/
+
+# Version control
+.git/
+
+# Large generated files
+*.csproj
+*.sln
+*.suo
+*.user

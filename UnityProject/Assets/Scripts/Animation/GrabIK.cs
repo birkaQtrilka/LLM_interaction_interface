@@ -444,7 +444,7 @@ public class GrabIK : MonoBehaviour
         SetCrouch(appliedCrouchDepth, 1f);
     }
 
-    public IEnumerator ReachRoutine(Func<Pos> targetPoseProvider, GrabProfile profile, Action onContact = null, GrabIKTimings timings = null)
+    public IEnumerator ReachRoutine(Func<Pos> targetPoseProvider, GrabProfile profile, Action onContact = null, GrabIKTimings timings = null, Transform aimObject = null)
     {
         if (isGrabbing || !isActiveAndEnabled || targetPoseProvider == null || profile == null || armRig == null)
         {
@@ -494,14 +494,43 @@ public class GrabIK : MonoBehaviour
             Vector3 desiredHoldPos = desiredHoldPose.GetPosition();
 
             Vector3 startDir = (startPos - upperArm.position).normalized;
-            Vector3 targetDir = (desiredHoldPos - upperArm.position);
-            targetDir = targetDir.sqrMagnitude > 0.001f ? targetDir.normalized : Vector3.forward;
+            Vector3 fallbackForward = transform.root.forward.sqrMagnitude > 0.001f ? transform.root.forward : Vector3.forward;
 
-            Quaternion armSwing = Quaternion.FromToRotation(startDir, targetDir);
-            Quaternion targetRot = armSwing * startRot;
+            // If aiming a held item (e.g. a syringe), read its forward axis in hand-local space so
+            // bone-axis conventions (e.g. MetaHuman hand_r along X), holdPoint, GripSpot, and any
+            // profile offset are all accounted for automatically.
+            bool hasAimObject = !control && aimObject != null && aimObject.IsChildOf(hand);
+            Vector3 aimLocalAxis = Vector3.zero;
+            if (hasAimObject)
+            {
+                Vector3 localFwd = hand.InverseTransformDirection(aimObject.forward);
+                if (localFwd.sqrMagnitude > 0.0001f) aimLocalAxis = localFwd.normalized;
+                else hasAimObject = false;
+            }
 
-            Vector3 rightAxis = Vector3.Cross(Vector3.up, targetDir).normalized;
-            if (rightAxis.sqrMagnitude > 0.001f) targetRot = Quaternion.AngleAxis(-20f, rightAxis) * targetRot;
+            Quaternion ComputeTargetRotation(Vector3 reachDir)
+            {
+                if (hasAimObject)
+                {
+                    if (aimObject != null && aimObject.IsChildOf(hand))
+                    {
+                        Vector3 currentLocalFwd = hand.InverseTransformDirection(aimObject.forward);
+                        if (currentLocalFwd.sqrMagnitude > 0.0001f) aimLocalAxis = currentLocalFwd.normalized;
+                    }
+                    return GetHandRotationAligningAxis(aimLocalAxis, handUp, reachDir, Vector3.up);
+                }
+
+                Quaternion armSwing = Quaternion.FromToRotation(startDir, reachDir);
+                Quaternion rot = armSwing * startRot;
+                Vector3 rightAxis = Vector3.Cross(Vector3.up, reachDir).normalized;
+                if (rightAxis.sqrMagnitude > 0.001f) rot = Quaternion.AngleAxis(-20f, rightAxis) * rot;
+                return rot;
+            }
+
+            Vector3 targetDir = desiredHoldPos - upperArm.position;
+            targetDir = targetDir.sqrMagnitude > 0.001f ? targetDir.normalized : fallbackForward;
+
+            Quaternion targetRot = ComputeTargetRotation(targetDir);
 
             Vector3 localHoldPos = holdInHand.GetPosition();
             Vector3 targetPos = desiredHoldPos - (targetRot * localHoldPos);
@@ -528,12 +557,9 @@ public class GrabIK : MonoBehaviour
                 desiredHoldPose = PoseUtil.Matrix(gripTarget) * offset;
                 desiredHoldPos = desiredHoldPose.GetPosition();
 
-                targetDir = (desiredHoldPos - upperArm.position);
-                targetDir = targetDir.sqrMagnitude > 0.001f ? targetDir.normalized : Vector3.forward;
-                armSwing = Quaternion.FromToRotation(startDir, targetDir);
-                targetRot = armSwing * startRot;
-                rightAxis = Vector3.Cross(Vector3.up, targetDir).normalized;
-                if (rightAxis.sqrMagnitude > 0.001f) targetRot = Quaternion.AngleAxis(-20f, rightAxis) * targetRot;
+                targetDir = desiredHoldPos - upperArm.position;
+                targetDir = targetDir.sqrMagnitude > 0.001f ? targetDir.normalized : fallbackForward;
+                targetRot = ComputeTargetRotation(targetDir);
                 targetPos = desiredHoldPos - (targetRot * localHoldPos);
 
                 float progress = Mathf.Clamp01(elapsed / duration);
@@ -799,9 +825,31 @@ public class GrabIK : MonoBehaviour
 
     public Quaternion GetHandRotationFacing(Vector3 targetForward, Vector3 targetUp)
     {
-        Quaternion worldAim = Quaternion.LookRotation(targetForward.normalized, targetUp.normalized);
-        Quaternion localHandBasis = Quaternion.LookRotation(handForward, handUp);
-        return worldAim * Quaternion.Inverse(localHandBasis);
+        return GetHandRotationAligningAxis(handForward, handUp, targetForward, targetUp);
+    }
+
+    /// <summary>
+    /// Computes the world rotation for <see cref="hand"/> that points <paramref name="localAimAxis"/>
+    /// (expressed in <see cref="hand"/> local space) along <paramref name="targetForward"/>, while
+    /// keeping <paramref name="localUpAxis"/> aligned as closely as possible with <paramref name="targetUp"/>.
+    /// </summary>
+    public Quaternion GetHandRotationAligningAxis(Vector3 localAimAxis, Vector3 localUpAxis, Vector3 targetForward, Vector3 targetUp)
+    {
+        Vector3 fwd = targetForward.sqrMagnitude > 0.0001f ? targetForward.normalized : Vector3.forward;
+        Vector3 up = targetUp.sqrMagnitude > 0.0001f ? targetUp.normalized : Vector3.up;
+        if (Mathf.Abs(Vector3.Dot(fwd, up)) > 0.99f)
+            up = Mathf.Abs(Vector3.Dot(fwd, Vector3.forward)) < 0.99f ? Vector3.forward : Vector3.right;
+
+        Vector3 fallbackLocalFwd = handForward.sqrMagnitude > 0.0001f ? handForward.normalized : Vector3.right;
+        Vector3 localFwd = localAimAxis.sqrMagnitude > 0.0001f ? localAimAxis.normalized : fallbackLocalFwd;
+        Vector3 fallbackLocalUp = handUp.sqrMagnitude > 0.0001f ? handUp.normalized : Vector3.up;
+        Vector3 localUp = localUpAxis.sqrMagnitude > 0.0001f ? localUpAxis.normalized : fallbackLocalUp;
+        if (Mathf.Abs(Vector3.Dot(localFwd, localUp)) > 0.99f)
+            localUp = Mathf.Abs(Vector3.Dot(localFwd, Vector3.up)) < 0.99f ? Vector3.up : Vector3.right;
+
+        Quaternion worldAim = Quaternion.LookRotation(fwd, up);
+        Quaternion localBasis = Quaternion.LookRotation(localFwd, localUp);
+        return worldAim * Quaternion.Inverse(localBasis);
     }
 
     private float CalculateLeanWeight(Vector3 targetPos)

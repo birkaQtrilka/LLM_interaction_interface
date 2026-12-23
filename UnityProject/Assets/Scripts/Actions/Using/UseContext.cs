@@ -37,8 +37,8 @@ public sealed class UseActor
 
     /// <summary>Starts a ReachIK reach toward the target. Contact is the real IK contact.</summary>
     public MotionHandle StartReach(GrabProfile profile, GrabIKTimings timings,
-        ReachTargetMode targetMode = ReachTargetMode.InteractionPoint)
-        => _controller.BeginReach(_ctx, profile, timings, targetMode);
+        ReachTargetMode targetMode = ReachTargetMode.InteractionPoint, bool aimHeldObject = false)
+        => _controller.BeginReach(_ctx, profile, timings, targetMode, aimHeldObject);
 }
 
 /// <summary>The held item or the target of a use, as seen by a script. Never null; check Exists / HasAnimator.</summary>

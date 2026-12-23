@@ -169,7 +169,7 @@ public class NPCUseController : MonoBehaviour
         return StartClip(ctx, clip, speed, contactTime);
     }
 
-    internal MotionHandle BeginReach(UseContext ctx, GrabProfile profile, GrabIKTimings timings, ReachTargetMode mode)
+    internal MotionHandle BeginReach(UseContext ctx, GrabProfile profile, GrabIKTimings timings, ReachTargetMode mode, bool aimHeldObject = false)
     {
         if (ctx != _ctx || ctx.Error != null) return MotionHandle.Completed();
         if (_controlMode) return BeginControlMotion(ctx);
@@ -185,9 +185,10 @@ public class NPCUseController : MonoBehaviour
         if (point == null) return FailMotion(ctx, "Reach target has no valid interaction point.");
         if (proxy != null) _tempProxies.Add(proxy.gameObject);
 
+        Transform aimObject = aimHeldObject && ctx.Resolved.UsesHeldItem ? ctx.Resolved.HeldObject : null;
         _ownedReachIK = ik;
         var handle = new MotionHandle { Started = true };
-        StartCoroutine(ReachRoutine(ctx, ik, point, proxy, profile, timings, handle));
+        StartCoroutine(ReachRoutine(ctx, ik, point, proxy, profile, timings, handle, aimObject));
         return handle;
     }
 
@@ -274,7 +275,7 @@ public class NPCUseController : MonoBehaviour
     }
 
     private IEnumerator ReachRoutine(UseContext ctx, GrabIK ik, Transform point, Transform proxy,
-        GrabProfile profile, GrabIKTimings timings, MotionHandle handle)
+        GrabProfile profile, GrabIKTimings timings, MotionHandle handle, Transform aimObject)
     {
         Pos last = new Pos(point);
         Pos Evaluate()
@@ -288,7 +289,7 @@ public class NPCUseController : MonoBehaviour
             handle.Progress = 1f;
         }
 
-        yield return ik.ReachRoutine(Evaluate, profile, OnContact, timings);
+        yield return ik.ReachRoutine(Evaluate, profile, OnContact, timings, aimObject);
 
         if (proxy != null)
         {

@@ -47,7 +47,7 @@ public class SyringeUse : UseInteractionProfile
     public override IEnumerator Perform(UseContext ctx)
     {
         // 1. Reach
-        var reach = ctx.Npc.StartReach(_reachProfile, _reachTimings, _reachTargetMode);
+        var reach = ctx.Npc.StartReach(_reachProfile, _reachTimings, _reachTargetMode, aimHeldObject: true);
         yield return reach.WaitStarted();
         yield return reach.WaitContact();
 
